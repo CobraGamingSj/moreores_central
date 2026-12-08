@@ -1,5 +1,8 @@
+import json
+import os
 from pathlib import Path
 import secrets
+import urllib.request
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
@@ -11,14 +14,14 @@ from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from django.core.mail import send_mail
 
 from .forms import CommentForm, IssueForm, SignupForm
 from .models import Attachment, Comment, Issue, SiteState, TicketSequence
 
-import json
-import os
-import urllib.request
+ALLOWED_FILE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".log", ".zip"}
+MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_FILE_COUNT = 5
+
 
 def send_tracker_email(subject, message, recipient_list):
     api_key = os.environ.get("BREVO_API_KEY", "")
@@ -46,11 +49,6 @@ def send_tracker_email(subject, message, recipient_list):
             resp.read()
     except Exception as e:
         print("EMAIL ERROR:", repr(e))
-
-
-ALLOWED_FILE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".log", ".zip"}
-MAX_FILE_BYTES = 10 * 1024 * 1024
-MAX_FILE_COUNT = 5
 
 
 class TrackerLoginView(LoginView):
@@ -178,29 +176,25 @@ def create_issue(request):
             )
 
     if request.user.is_authenticated and getattr(request.user, "email", ""):
-        try:
-            issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
-            send_mail(
-                subject=f"[{issue.public_id}] Ticket Created: {issue.title}",
-                message=(
-                    f"Hi {request.user.username},\n\n"
-                    f"Your bug report for MoreOres+ has been created!\n\n"
-                    f"Ticket ID: {issue.public_id}\n"
-                    f"Loader / Version: {issue.get_loader_display()} {issue.version}\n"
-                    f"Title: {issue.title}\n"
-                    f"Status: Open\n\n"
-                    f"View or comment on your ticket here:\n{issue_url}\n\n"
-                    f"— MoreOres+ Issue Tracker"
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[request.user.email],
-                fail_silently=True,
-            )
-        except Exception:
-            pass
+        issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
+        send_tracker_email(
+            subject=f"[{issue.public_id}] Ticket Created: {issue.title}",
+            message=(
+                f"Hi {request.user.username},\n\n"
+                f"Your bug report for MoreOres+ has been created!\n\n"
+                f"Ticket ID: {issue.public_id}\n"
+                f"Loader / Version: {issue.get_loader_display()} {issue.version}\n"
+                f"Title: {issue.title}\n"
+                f"Status: Open\n\n"
+                f"View or comment on your ticket here:\n{issue_url}\n\n"
+                f"— MoreOres+ Issue Tracker"
+            ),
+            recipient_list=[request.user.email],
+        )
 
     messages.success(request, f"Issue {issue.public_id} was created.")
     return redirect("issue_detail", public_id=issue.public_id)
+
 
 def issue_detail(request, public_id):
     issue = get_object_or_404(Issue.objects.prefetch_related("attachments", "comments"), public_id=public_id)
@@ -222,7 +216,6 @@ def add_comment(request, public_id):
         Comment.objects.create(issue=issue, author=author, author_name=author_name[:80], body=comment_body)
         issue.save(update_fields=["updated_at"])
 
-        # Build list of people to notify (ticket creator + admin), skipping whoever just posted the comment
         recipients = set()
         if issue.created_by and getattr(issue.created_by, "email", "") and issue.created_by != author:
             recipients.add(issue.created_by.email)
@@ -230,73 +223,17 @@ def add_comment(request, public_id):
             recipients.add(settings.EMAIL_HOST_USER)
 
         if recipients:
-            try:
-                issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
-                send_mail(
-                    subject=f"[{issue.public_id}] New Comment: {issue.title}",
-                    message=(
-                        f"{author_name} commented on ticket {issue.public_id} ({issue.title}):\n\n"
-                        f"\"{comment_body}\"\n\n"
-                        f"View and reply here:\n{issue_url}\n\n"
-                        f"— MoreOres+ Issue Tracker"
-                    ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=list(recipients),
-                    fail_silently=False,
-                )
-            except Exception as e: 
-                print("EMAIL ERROR:", repr(e))
+            issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
+            send_tracker_email(
+                subject=f"[{issue.public_id}] New Comment: {issue.title}",
+                message=(
+                    f"{author_name} commented on ticket {issue.public_id} ({issue.title}):\n\n"
+                    f"\"{comment_body}\"\n\n"
+                    f"View and reply here:\n{issue_url}\n\n"
+                    f"— MoreOres+ Issue Tracker"
+                ),
+                recipient_list=list(recipients),
+            )
 
         messages.success(request, "Comment added.")
     else:
-        messages.error(request, "Enter a comment before submitting.")
-    return redirect("issue_detail", public_id=public_id)
-
-def is_admin(user):
-    return user.is_authenticated and user.is_staff
-
-
-@user_passes_test(is_admin)
-@require_POST
-def change_status(request, public_id):
-    issue = get_object_or_404(Issue, public_id=public_id)
-    new_status = request.POST.get("status")
-    if new_status not in {"open", "closed"}:
-        raise PermissionDenied
-    issue.status = new_status
-    issue.save(update_fields=["status", "updated_at"])
-
-    status_label = issue.get_status_display()
-    if issue.created_by and getattr(issue.created_by, "email", "") and issue.created_by != request.user:
-        try:
-            issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
-            send_mail(
-                subject=f"[{issue.public_id}] Status Updated ({status_label}): {issue.title}",
-                message=(
-                    f"Hi {issue.created_by.username},\n\n"
-                    f"The status of your MoreOres+ ticket has been updated to {status_label}.\n\n"
-                    f"Ticket ID: {issue.public_id}\n"
-                    f"Title: {issue.title}\n"
-                    f"New Status: {status_label}\n\n"
-                    f"View your ticket here:\n{issue_url}\n\n"
-                    f"— MoreOres+ Issue Tracker"
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[issue.created_by.email],
-                fail_silently=True,
-            )
-        except Exception:
-            pass
-
-    messages.success(request, f"Issue {issue.public_id} marked {status_label.lower()}.")
-    return redirect("issue_detail", public_id=public_id)
-
-def download_attachment(request, attachment_id):
-    attachment = get_object_or_404(Attachment.objects.select_related("issue"), pk=attachment_id)
-    try:
-        file_handle = attachment.file.open("rb")
-    except (OSError, ValueError):
-        raise Http404
-    response = FileResponse(file_handle, as_attachment=True, filename=Path(attachment.original_name).name)
-    response["X-Content-Type-Options"] = "nosniff"
-    return response
