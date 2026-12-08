@@ -1,8 +1,10 @@
 from django.urls import path
+from django.views.generic import TemplateView
 from . import views
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("privacy-policy/", TemplateView.as_view(template_name="tracker/privacy_policy.html"), name="privacy_policy"),
     path("guest/", views.guest_mode, name="guest"),
     path("issues/new/", views.create_issue, name="create_issue"),
     path("issues/<str:public_id>/", views.issue_detail, name="issue_detail"),
