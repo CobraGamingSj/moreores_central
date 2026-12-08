@@ -200,7 +200,6 @@ def issue_detail(request, public_id):
     issue = get_object_or_404(Issue.objects.prefetch_related("attachments", "comments"), public_id=public_id)
     return render(request, "tracker/detail.html", {"issue": issue, "comment_form": CommentForm()})
 
-
 @require_POST
 def add_comment(request, public_id):
     issue = get_object_or_404(Issue, public_id=public_id)
@@ -237,3 +236,5 @@ def add_comment(request, public_id):
 
         messages.success(request, "Comment added.")
     else:
+        messages.error(request, "Enter a comment before submitting.")
+    return redirect("issue_detail", public_id=public_id)
