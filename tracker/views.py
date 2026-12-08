@@ -11,6 +11,7 @@ from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
+from django.core.mail import send_mail
 
 from .forms import CommentForm, IssueForm, SignupForm
 from .models import Attachment, Comment, Issue, SiteState, TicketSequence
@@ -143,9 +144,31 @@ def create_issue(request):
                 author_name=issue.reporter_name,
                 body=initial_comment[:5000],
             )
+
+    if request.user.is_authenticated and getattr(request.user, "email", ""):
+        try:
+            issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
+            send_mail(
+                subject=f"[{issue.public_id}] Ticket Created: {issue.title}",
+                message=(
+                    f"Hi {request.user.username},\n\n"
+                    f"Your bug report for MoreOres+ has been created!\n\n"
+                    f"Ticket ID: {issue.public_id}\n"
+                    f"Loader / Version: {issue.get_loader_display()} {issue.version}\n"
+                    f"Title: {issue.title}\n"
+                    f"Status: Open\n\n"
+                    f"View or comment on your ticket here:\n{issue_url}\n\n"
+                    f"— MoreOres+ Issue Tracker"
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[request.user.email],
+                fail_silently=True,
+            )
+        except Exception:
+            pass
+
     messages.success(request, f"Issue {issue.public_id} was created.")
     return redirect("issue_detail", public_id=issue.public_id)
-
 
 def issue_detail(request, public_id):
     issue = get_object_or_404(Issue.objects.prefetch_related("attachments", "comments"), public_id=public_id)
