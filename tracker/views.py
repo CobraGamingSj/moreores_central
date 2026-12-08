@@ -22,10 +22,9 @@ ALLOWED_FILE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".log", 
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_FILE_COUNT = 5
 
-
 def send_tracker_email(subject, message, recipient_list):
-    api_key = os.environ.get("BREVO_API_KEY", "")
-    sender_email = getattr(settings, "EMAIL_HOST_USER", "")
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
     if not api_key or not sender_email or not recipient_list:
         return
     payload = json.dumps({
@@ -41,14 +40,18 @@ def send_tracker_email(subject, message, recipient_list):
             "accept": "application/json",
             "api-key": api_key,
             "content-type": "application/json",
+            "User-Agent": "Mozilla/5.0",
         },
         method="POST",
     )
     try:
         with urllib.request.urlopen(req, timeout=8) as resp:
             resp.read()
+    except urllib.error.HTTPError as e:
+        print("EMAIL ERROR:", e.code, e.read().decode("utf-8", errors="ignore"))
     except Exception as e:
         print("EMAIL ERROR:", repr(e))
+
 
 
 class TrackerLoginView(LoginView):
