@@ -16,6 +16,38 @@ from django.core.mail import send_mail
 from .forms import CommentForm, IssueForm, SignupForm
 from .models import Attachment, Comment, Issue, SiteState, TicketSequence
 
+import json
+import os
+import urllib.request
+
+def send_tracker_email(subject, message, recipient_list):
+    api_key = os.environ.get("BREVO_API_KEY", "")
+    sender_email = getattr(settings, "EMAIL_HOST_USER", "")
+    if not api_key or not sender_email or not recipient_list:
+        return
+    payload = json.dumps({
+        "sender": {"name": "MoreOres+ Issue Tracker", "email": sender_email},
+        "to": [{"email": addr} for addr in recipient_list],
+        "subject": subject,
+        "textContent": message,
+    }).encode("utf-8")
+    req = urllib.request.Request(
+        "https://brevo.com",
+        data=payload,
+        headers={
+            "accept": "application/json",
+            "api-key": api_key,
+            "content-type": "application/json",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            resp.read()
+    except Exception as e:
+        print("EMAIL ERROR:", repr(e))
+
+
 ALLOWED_FILE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".log", ".zip"}
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_FILE_COUNT = 5
