@@ -233,9 +233,31 @@ def change_status(request, public_id):
         raise PermissionDenied
     issue.status = new_status
     issue.save(update_fields=["status", "updated_at"])
-    messages.success(request, f"Issue {issue.public_id} marked {issue.get_status_display().lower()}.")
-    return redirect("issue_detail", public_id=public_id)
 
+    status_label = issue.get_status_display()
+    if issue.created_by and getattr(issue.created_by, "email", "") and issue.created_by != request.user:
+        try:
+            issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
+            send_mail(
+                subject=f"[{issue.public_id}] Status Updated ({status_label}): {issue.title}",
+                message=(
+                    f"Hi {issue.created_by.username},\n\n"
+                    f"The status of your MoreOres+ ticket has been updated to {status_label}.\n\n"
+                    f"Ticket ID: {issue.public_id}\n"
+                    f"Title: {issue.title}\n"
+                    f"New Status: {status_label}\n\n"
+                    f"View your ticket here:\n{issue_url}\n\n"
+                    f"— MoreOres+ Issue Tracker"
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[issue.created_by.email],
+                fail_silently=True,
+            )
+        except Exception:
+            pass
+
+    messages.success(request, f"Issue {issue.public_id} marked {status_label.lower()}.")
+    return redirect("issue_detail", public_id=public_id)
 
 def download_attachment(request, attachment_id):
     attachment = get_object_or_404(Attachment.objects.select_related("issue"), pk=attachment_id)
