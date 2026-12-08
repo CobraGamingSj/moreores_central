@@ -1,0 +1,33 @@
+# MoreOres+ Issue Tracker
+
+This is a Django-backed issue tracker with persistent accounts, tickets, comments, and uploaded attachments.
+
+## Start locally
+
+Use Python 3.12 or newer. From this folder:
+
+1. Create a virtual environment with: python -m venv .venv
+2. Activate it, then install dependencies with: python -m pip install -r requirements.txt
+3. Create the database tables with: python manage.py migrate
+4. On Windows, double-click `start-local.bat` to start the server. Leave its window open while using the site. Or start it manually with: python manage.py runserver 127.0.0.1:8000
+5. Open http://127.0.0.1:8000 and create the first account.
+
+The first registered account becomes the tracker administrator. Later sign-ups are regular accounts. The administrator can close and reopen tickets in the tracker and manage all tickets in Django admin at /admin/.
+
+The local server binds only to this computer. In local development, the first account automatically becomes administrator. For a public deployment, configure a private DJANGO_FIRST_ADMIN_SETUP_CODE before opening sign-ups; the first person with that code becomes administrator. Remove the setup code after creating the account.
+
+## Ticket behavior
+
+- Tickets receive IDs in the form FAB-version-number or NEO-version-number. The number increments separately for each loader and version.
+- Fabric and NeoForge are the supported loader tags.
+- Version accepts typed numeric versions and suggests 1.21.6 through 26.3.
+- Guests can file tickets and comments. Registered accounts are attached to their submissions.
+- Descriptions support headings, ordered and unordered lists, bold, italic, and inline code.
+- Up to five image, text, log, or zip files can be attached, each up to 10 MB.
+- The header theme switch follows the system appearance on first visit and remembers a manual light or dark choice in that browser.
+
+## Before public deployment
+
+The included runserver command is for local development. Before public use, configure a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=0, DJANGO_ALLOWED_HOSTS, HTTPS, a production WSGI server, and durable database and file storage. The settings file currently uses SQLite and local disk storage; change those settings for a hosted deployment. Follow Django's deployment checklist. Uploaded files are user-provided content; the app restricts extensions and size and serves them as downloads.
+
+The login flow uses Django's password hashing, session, CSRF, and permission systems. Email verification, password reset email, and login throttling need mail and deployment configuration before a public launch.

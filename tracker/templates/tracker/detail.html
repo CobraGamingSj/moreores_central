@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras %}
+{% block title %}{{ issue.public_id }} · MoreOres+{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'home' %}">Issues</a> / {{ issue.public_id }}</p>
+<section class="detail-box">
+  <div class="detail-header">
+    <div><div class="detail-badges"><span class="pill {% if issue.status == 'closed' %}closed{% else %}open{% endif %}">{{ issue.get_status_display }}</span><span class="pill {% if issue.loader == 'fabric' %}fabric{% else %}neo{% endif %}">{{ issue.get_loader_display }}</span><span class="issue-id">{{ issue.public_id }}</span></div><h1>{{ issue.title }}</h1></div>
+    {% if user.is_staff %}<form method="post" action="{% url 'change_status' issue.public_id %}">{% csrf_token %}{% if issue.status == 'open' %}<input type="hidden" name="status" value="closed"><button class="btn" type="submit">Close issue</button>{% else %}<input type="hidden" name="status" value="open"><button class="btn" type="submit">Reopen issue</button>{% endif %}</form>{% endif %}
+  </div>
+  <div class="detail-meta"><span>Version <strong>{{ issue.version }}</strong></span><span>Opened by <strong>{{ issue.reporter_name }}</strong></span><span>{{ issue.created_at|date:"M j, Y H:i" }}</span></div>
+  <div class="detail-description markdown-body">{{ issue.description|markdown }}</div>
+  {% with attachments=issue.attachments.all %}{% if attachments %}<section class="attachments"><h2>Files</h2>{% for attachment in attachments %}<a href="{% url 'download_attachment' attachment.pk %}">Download {{ attachment.original_name }}</a>{% endfor %}</section>{% endif %}{% endwith %}
+</section>
+<section class="comments-box"><h2>Comments <span class="count">{{ issue.comments.count }}</span></h2>
+  {% for comment in issue.comments.all %}<article class="comment"><header><strong>{{ comment.author_name }}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} ago</time></header><div class="comment-body">{{ comment.body }}</div></article>
+  {% empty %}<p class="muted">No comments yet.</p>{% endfor %}
+  <form class="comment-form" method="post" action="{% url 'add_comment' issue.public_id %}">{% csrf_token %}
+    {% if not user.is_authenticated %}<label class="field">Name<input name="guest_name" maxlength="80" placeholder="Guest (optional)"></label>{% endif %}
+    <label class="field">Add a comment<textarea name="body" rows="4" maxlength="5000" required></textarea></label>
+    <button class="btn primary" type="submit">Comment</button>
+  </form>
+</section>
+{% endblock %}

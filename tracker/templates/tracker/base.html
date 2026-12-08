@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}MoreOres+ Issue Tracker{% endblock %}</title><script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+<body>
+<header class="top"><div class="wrap top-inner">
+  <a href="{% url 'home' %}" class="brand"><span class="brand-mark">M</span><span>MoreOres+ <small>Issue Tracker</small></span></a>
+  <nav class="account-actions" aria-label="Account">
+    <button class="btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span class="theme-symbol" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span></button>
+    {% if user.is_authenticated %}
+      <span class="account-label">{% if user.is_superuser %}Admin{% else %}{{ user.username }}{% endif %}</span>
+      {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Manage tickets</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Log out</button></form>
+    {% else %}
+      <a class="btn" href="{% url 'login' %}">Log in</a>
+      <a class="btn" href="{% url 'signup' %}">Sign up</a>
+      {% if request.session.guest_mode %}<span class="account-label">Guest account</span>{% else %}<form method="post" action="{% url 'guest' %}">{% csrf_token %}<button class="btn" type="submit">Continue as guest</button></form>{% endif %}
+    {% endif %}
+  </nav>
+</div></header>
+<main class="wrap">
+  {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer><div class="wrap"><span>MoreOres+ · Issue Tracker</span><span>Report clearly. Help fix issues faster.</span></div></footer>
+</body>
+</html>

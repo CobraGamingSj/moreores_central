@@ -1,0 +1,18 @@
+{% extends "tracker/base.html" %}
+{% block title %}Sign up · MoreOres+{% endblock %}
+{% block content %}
+<section class="auth-card"><h1>Create an account</h1><p>The first account created becomes the tracker administrator.</p>
+  <form method="post" class="ticket-form">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% for field in form %}
+      {% if field.name != "admin_setup_code" %}
+      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}</div>
+      {% elif is_first_account and not debug %}
+      <div class="field"><label for="{{ field.id_for_label }}">One-time administrator setup code</label>{{ field }}<small>Use the code configured by the server owner for the first account.</small></div>
+      {% endif %}
+    {% endfor %}
+    <button class="btn primary" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
+</section>
+{% endblock %}

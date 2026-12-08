@@ -1,0 +1,46 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}Issues · MoreOres+{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Issues</h1><p>Report a problem, follow existing tickets, and add useful details.</p></div><a class="btn primary" href="#new-issue">＋ New issue</a></section>
+<section class="list-box" aria-label="Issue list">
+  <div class="list-toolbar">
+    <form class="search-form" method="get"><label class="search"><span class="sr-only">Search issues</span><input type="search" name="q" value="{{ query }}" placeholder="Search issues…"></label><input type="hidden" name="status" value="{{ status }}"><button class="btn" type="submit">Search</button></form>
+    <nav class="filters" aria-label="Filter issues">{% for key,label in status_options %}<a class="filter {% if status == key %}active{% endif %}" href="?status={{ key }}{% if query %}&q={{ query|urlencode }}{% endif %}">{{ label }}</a>{% endfor %}</nav>
+    <span class="issue-count">{{ issues|length }} issue{{ issues|length|pluralize }}</span>
+  </div>
+  <div class="table-head" aria-hidden="true"><span>Issue</span><span>Status</span><span>Comments</span><span>Updated</span></div>
+  <div class="issue-list">
+    {% for issue in issues %}
+    <article class="issue-row">
+      <div class="issue-primary">
+        <a class="issue-link" href="{% url 'issue_detail' issue.public_id %}">{{ issue.title }}</a>
+        <div class="issue-sub"><span class="issue-id">{{ issue.public_id }}</span><span>·</span><span class="pill {% if issue.loader == 'fabric' %}fabric{% else %}neo{% endif %}">{{ issue.get_loader_display }}</span><span class="pill version">v{{ issue.version }}</span></div>
+      </div>
+      <div class="row-status"><span class="pill {% if issue.status == 'closed' %}closed{% else %}open{% endif %}">{{ issue.get_status_display }}</span></div>
+      <div class="row-comments">◷ {{ issue.comments.count }} comments</div>
+      <time class="row-updated" datetime="{{ issue.updated_at|date:'c' }}">{{ issue.updated_at|timesince }} ago</time>
+    </article>
+    {% empty %}<div class="empty"><strong>No issues found</strong>{% if query %}Try a different search.{% else %}Create the first issue ticket.{% endif %}</div>{% endfor %}
+  </div>
+</section>
+<section class="new-issue" id="new-issue" aria-labelledby="new-title">
+  <div class="section-heading"><div><h2 id="new-title">Create an issue</h2><p>Ticket IDs use the mod loader, version, and an issue number.</p></div></div>
+  <form class="ticket-form" method="post" action="{% url 'create_issue' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="field"><label for="{{ issue_form.loader.id_for_label }}">Mod loader <span class="required">*</span></label>{{ issue_form.loader }}</div>
+      <div class="field"><label for="{{ issue_form.version.id_for_label }}">Version <span class="required">*</span></label>{{ issue_form.version }}<datalist id="versions">{% for version in suggested_versions %}<option value="{{ version }}">{% endfor %}</datalist><small>Type a version or choose one from 1.21.6 through 26.3.</small></div>
+      <div class="field"><label for="{{ issue_form.title.id_for_label }}">Issue name <span class="required">*</span></label>{{ issue_form.title }}</div>
+    </div>
+    <div class="field"><label for="{{ issue_form.description.id_for_label }}">Description <span class="required">*</span></label>{{ issue_form.description }}<small>Markdown supported: headings, lists, bold, italic, and inline code.</small></div>
+    <div class="form-row">
+      <div class="field"><label for="files">Upload files</label><input id="files" name="files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files, 10 MB each. Images, text, logs, and zip files.</small></div>
+      {% if not user.is_authenticated %}<div class="field"><label for="guest-name">Guest account name</label><input id="guest-name" name="guest_name" maxlength="80" placeholder="Guest (optional)"></div>{% endif %}
+    </div>
+    <div class="field"><label for="initial-comment">Comment on this issue</label><textarea id="initial-comment" name="initial_comment" rows="3" maxlength="5000" placeholder="Add extra context to start the discussion (optional)."></textarea></div>
+    <div class="form-actions"><button class="btn primary" type="submit">Create issue</button></div>
+  </form>
+</section>
+<script src="{% static 'tracker/app.js' %}" defer></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+from django.contrib import admin
+from django.urls import include, path
+from tracker import views
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("", include("tracker.urls")),
+    path("login/", views.TrackerLoginView.as_view(), name="login"),
+    path("logout/", views.TrackerLogoutView.as_view(), name="logout"),
+    path("signup/", views.signup, name="signup"),
+]
