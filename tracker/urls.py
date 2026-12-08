@@ -11,4 +11,5 @@ urlpatterns = [
     path("issues/<str:public_id>/comment/", views.add_comment, name="add_comment"),
     path("issues/<str:public_id>/status/", views.change_status, name="change_status"),
     path("attachments/<int:attachment_id>/", views.download_attachment, name="download_attachment"),
+    path("ads.txt", lambda request: HttpResponse("google.com, pub-3962401365591781, DIRECT, f08c47fec0942fa0\n", content_type="text/plain"))
 ]
