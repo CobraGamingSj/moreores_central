@@ -25,6 +25,7 @@ MAX_FILE_COUNT = 5
 def send_tracker_email(subject, message, recipient_list):
     api_key = os.environ.get("BREVO_API_KEY", "").strip()
     sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
+    print("BREVO CHECK:", bool(api_key), sender_email, recipient_list)
     if not api_key or not sender_email or not recipient_list:
         return
     payload = json.dumps({
