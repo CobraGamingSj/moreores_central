@@ -186,13 +186,39 @@ def add_comment(request, public_id):
         else:
             author = None
             author_name = form.cleaned_data["guest_name"].strip() or "Guest"
-        Comment.objects.create(issue=issue, author=author, author_name=author_name[:80], body=form.cleaned_data["body"])
+        comment_body = form.cleaned_data["body"]
+        Comment.objects.create(issue=issue, author=author, author_name=author_name[:80], body=comment_body)
         issue.save(update_fields=["updated_at"])
+
+        # Build list of people to notify (ticket creator + admin), skipping whoever just posted the comment
+        recipients = set()
+        if issue.created_by and getattr(issue.created_by, "email", "") and issue.created_by != author:
+            recipients.add(issue.created_by.email)
+        if settings.EMAIL_HOST_USER and (not author or author.email != settings.EMAIL_HOST_USER):
+            recipients.add(settings.EMAIL_HOST_USER)
+
+        if recipients:
+            try:
+                issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
+                send_mail(
+                    subject=f"[{issue.public_id}] New Comment: {issue.title}",
+                    message=(
+                        f"{author_name} commented on ticket {issue.public_id} ({issue.title}):\n\n"
+                        f"\"{comment_body}\"\n\n"
+                        f"View and reply here:\n{issue_url}\n\n"
+                        f"— MoreOres+ Issue Tracker"
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=list(recipients),
+                    fail_silently=True,
+                )
+            except Exception:
+                pass
+
         messages.success(request, "Comment added.")
     else:
         messages.error(request, "Enter a comment before submitting.")
     return redirect("issue_detail", public_id=public_id)
-
 
 def is_admin(user):
     return user.is_authenticated and user.is_staff
