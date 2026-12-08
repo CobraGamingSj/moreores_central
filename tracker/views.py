@@ -210,10 +210,10 @@ def add_comment(request, public_id):
                     ),
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=list(recipients),
-                    fail_silently=True,
+                    fail_silently=False,
                 )
-            except Exception:
-                pass
+            except Exception as e: 
+                print("EMAIL ERROR:", repr(e))
 
         messages.success(request, "Comment added.")
     else:
