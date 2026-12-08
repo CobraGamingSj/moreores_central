@@ -238,3 +238,53 @@ def add_comment(request, public_id):
     else:
         messages.error(request, "Enter a comment before submitting.")
     return redirect("issue_detail", public_id=public_id)
+
+def is_admin(user):
+    return user.is_authenticated and user.is_staff
+
+
+@user_passes_test(is_admin)
+@require_POST
+def change_status(request, public_id):
+    issue = get_object_or_404(Issue, public_id=public_id)
+    new_status = request.POST.get("status")
+    if new_status not in {"open", "closed"}:
+        raise PermissionDenied
+    issue.status = new_status
+    issue.save(update_fields=["status", "updated_at"])
+
+    status_label = issue.get_status_display()
+    recipients = set()
+    if issue.created_by and getattr(issue.created_by, "email", ""):
+        recipients.add(issue.created_by.email)
+    if settings.EMAIL_HOST_USER:
+        recipients.add(settings.EMAIL_HOST_USER)
+
+    if recipients:
+        issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
+        send_tracker_email(
+            subject=f"[{issue.public_id}] Status Updated ({status_label}): {issue.title}",
+            message=(
+                f"Hi {issue.reporter_name},\n\n"
+                f"The status of MoreOres+ ticket {issue.public_id} has been updated to {status_label}.\n\n"
+                f"Ticket ID: {issue.public_id}\n"
+                f"Title: {issue.title}\n"
+                f"New Status: {status_label}\n\n"
+                f"View your ticket here:\n{issue_url}\n\n"
+                f"— MoreOres+ Issue Tracker"
+            ),
+            recipient_list=list(recipients),
+        )
+
+    messages.success(request, f"Issue {issue.public_id} marked {status_label.lower()}.")
+    return redirect("issue_detail", public_id=public_id)
+
+
+def download_attachment(request, attachment_id):
+    attachment = get_object_or_404(Attachment.objects.select_related("issue"), pk=attachment_id)
+    try:
+        file_handle = attachment.file.open("rb")
+    except (OSError, ValueError):
+        raise Http404("Attachment file is missing.")
+    return FileResponse(file_handle, as_attachment=True, filename=attachment.original_name)
+
