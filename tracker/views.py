@@ -47,6 +47,7 @@ def send_tracker_email(subject, message, recipient_list):
     )
     try:
         with urllib.request.urlopen(req, timeout=8) as resp:
+            print("BREVO RESP:", resp.status, resp.read().decode("utf-8", errors="ignore"))
             resp.read()
     except urllib.error.HTTPError as e:
         print("EMAIL ERROR:", e.code, e.read().decode("utf-8", errors="ignore"))
