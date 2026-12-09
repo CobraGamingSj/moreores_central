@@ -2,3 +2,4 @@ Django==5.2.18
 whitenoise
 dj-database-url
 psycopg2-binary
+django-allauth[socialaccount]
