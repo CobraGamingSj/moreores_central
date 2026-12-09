@@ -25,7 +25,7 @@ INSTALLED_APPS = [
     "tracker.apps.TrackerConfig"
 ]
 
-SIDE_ID = 1
+SITE_ID = 1
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
