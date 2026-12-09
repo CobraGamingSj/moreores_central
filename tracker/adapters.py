@@ -36,16 +36,17 @@ class CentralSocialAccountAdapter(DefaultSocialAccountAdapter):
         candidate_ids = set(user_model.objects.filter(
             email_matches,
             is_staff=True,
-            is_superuser=True,
         ).values_list("pk", flat=True))
         candidate_ids.update(EmailAddress.objects.filter(
             email_matches,
             verified=True,
             user__is_staff=True,
-            user__is_superuser=True,
         ).values_list("user_id", flat=True))
         if len(candidate_ids) != 1:
-            logger.warning("Google sign-in email did not resolve to exactly one administrator; account link unchanged.")
+            logger.warning(
+                "Google sign-in email matched %s staff accounts; account link unchanged.",
+                len(candidate_ids),
+            )
             return
 
         admin_user = user_model.objects.get(pk=candidate_ids.pop())
