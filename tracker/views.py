@@ -35,7 +35,7 @@ def send_tracker_email(subject, message, recipient_list):
         "textContent": message,
     }).encode("utf-8")
     req = urllib.request.Request(
-        "https://brevo.com",
+        "https://api.brevo.com/v3/smtp/email",
         data=payload,
         headers={
             "accept": "application/json",
