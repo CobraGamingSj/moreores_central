@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
 
@@ -67,3 +68,138 @@ class Comment(models.Model):
 
     def __str__(self):
         return f"Comment on {self.issue.public_id}"
+
+
+class CommentAttachment(models.Model):
+    comment = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField(upload_to="issue-comment-files/%Y/%m/")
+    original_name = models.CharField(max_length=255)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_name
+
+
+class FeatureSuggestion(models.Model):
+    STATUS_CHOICES = [
+        ("open", "Open"),
+        ("planned", "Planned"),
+        ("implemented", "Implemented"),
+        ("declined", "Declined"),
+    ]
+    title = models.CharField(max_length=120)
+    description = models.TextField()
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="open")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="feature_suggestions")
+    author_name = models.CharField(max_length=80, default="Guest")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class SuggestionComment(models.Model):
+    suggestion = models.ForeignKey(FeatureSuggestion, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="suggestion_comments")
+    author_name = models.CharField(max_length=80, default="Guest")
+    body = models.TextField(max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Comment on suggestion {self.suggestion_id}"
+
+
+class SuggestionAttachment(models.Model):
+    suggestion = models.ForeignKey(FeatureSuggestion, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField(upload_to="suggestion-files/%Y/%m/")
+    original_name = models.CharField(max_length=255)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_name
+
+
+class SuggestionCommentAttachment(models.Model):
+    comment = models.ForeignKey(SuggestionComment, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField(upload_to="suggestion-comment-files/%Y/%m/")
+    original_name = models.CharField(max_length=255)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_name
+
+
+class FeaturePoll(models.Model):
+    title = models.CharField(max_length=180)
+    description = models.TextField(blank=True)
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="feature_polls")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+    def clean(self):
+        if self.is_active and FeaturePoll.objects.filter(is_active=True).exclude(pk=self.pk).count() >= 4:
+            raise ValidationError({"is_active": "There can be at most four active polls."})
+
+
+class PollOption(models.Model):
+    poll = models.ForeignKey(FeaturePoll, on_delete=models.CASCADE, related_name="options")
+    label = models.CharField(max_length=120)
+    position = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["position", "pk"]
+        constraints = [models.UniqueConstraint(fields=["poll", "label"], name="unique_poll_option_label")]
+
+    def __str__(self):
+        return self.label
+
+
+class PollVote(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="feature_poll_vote")
+    poll = models.ForeignKey(FeaturePoll, on_delete=models.CASCADE, related_name="votes")
+    option = models.ForeignKey(PollOption, on_delete=models.CASCADE, related_name="votes")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.user} · {self.poll}"
+
+
+class NewsPost(models.Model):
+    title = models.CharField(max_length=180)
+    body = models.TextField()
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="news_posts")
+    published_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-published_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class WikiPage(models.Model):
+    slug = models.SlugField(unique=True)
+    title = models.CharField(max_length=180)
+    content = models.TextField()
+    source_url = models.URLField(blank=True)
+    display_order = models.PositiveSmallIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["display_order", "title"]
+
+    def __str__(self):
+        return self.title

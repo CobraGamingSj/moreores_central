@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attachment, Comment, Issue
+from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, Issue, NewsPost, PollOption, PollVote, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, WikiPage
 
 
 class AttachmentInline(admin.TabularInline):
@@ -11,6 +11,25 @@ class AttachmentInline(admin.TabularInline):
 class CommentInline(admin.TabularInline):
     model = Comment
     extra = 0
+
+
+class SuggestionAttachmentInline(admin.TabularInline):
+    model = SuggestionAttachment
+    extra = 0
+
+
+class SuggestionCommentInline(admin.TabularInline):
+    model = SuggestionComment
+    extra = 0
+
+
+class PollOptionInline(admin.TabularInline):
+    model = PollOption
+    extra = 2
+    min_num = 2
+    max_num = 8
+    validate_min = True
+    validate_max = True
 
 
 @admin.register(Issue)
@@ -26,3 +45,32 @@ class IssueAdmin(admin.ModelAdmin):
 class AttachmentAdmin(admin.ModelAdmin):
     list_display = ("original_name", "issue", "uploaded_at")
     search_fields = ("original_name", "issue__public_id")
+
+
+@admin.register(FeatureSuggestion)
+class FeatureSuggestionAdmin(admin.ModelAdmin):
+    list_display = ("title", "status", "author_name", "updated_at")
+    list_filter = ("status",)
+    search_fields = ("title", "description", "author_name")
+    inlines = (SuggestionAttachmentInline, SuggestionCommentInline)
+
+
+@admin.register(FeaturePoll)
+class FeaturePollAdmin(admin.ModelAdmin):
+    list_display = ("title", "is_active", "created_by", "created_at")
+    list_filter = ("is_active",)
+    search_fields = ("title", "description")
+    inlines = (PollOptionInline,)
+
+
+@admin.register(NewsPost)
+class NewsPostAdmin(admin.ModelAdmin):
+    list_display = ("title", "author", "published_at")
+    search_fields = ("title", "body")
+
+
+@admin.register(WikiPage)
+class WikiPageAdmin(admin.ModelAdmin):
+    list_display = ("title", "slug", "display_order", "updated_at")
+    list_editable = ("display_order",)
+    search_fields = ("title", "content")

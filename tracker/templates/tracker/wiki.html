@@ -1,0 +1,8 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras %}
+{% block title %}Wiki · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Wiki</h1><p>Guides and reference notes for MoreOres+.</p></div></section>
+<nav class="wiki-index" aria-label="Wiki pages">{% for page in pages %}<a href="#{{ page.slug }}">{{ page.title }}</a>{% endfor %}</nav>
+{% for page in pages %}<article class="detail-box wiki-page" id="{{ page.slug }}"><h2>{{ page.title }}</h2><div class="markdown-body">{{ page.content|markdown }}</div>{% if page.source_url %}<p class="wiki-source">Source: <a href="{{ page.source_url }}" target="_blank" rel="noopener noreferrer">Original MoreOres+ Wiki page</a></p>{% endif %}</article>{% empty %}<div class="empty list-box"><strong>No wiki pages yet</strong>Documentation will be added here.</div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras %}
+{% block title %}News &amp; Updates · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>News &amp; Updates</h1><p>Announcements, development notes, and release updates from the MoreOres+ team.</p></div></section>
+{% if user.is_staff %}<section class="new-issue news-create"><div class="section-heading"><div><h2>Publish an update</h2><p>Only the administrator can publish news.</p></div></div><form class="ticket-form" method="post" action="{% url 'create_news_post' %}">{% csrf_token %}{% for field in news_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}<div class="form-actions"><button class="btn primary" type="submit">Publish update</button></div></form></section>{% endif %}
+<section class="news-list" aria-label="Updates">{% for post in posts %}<article class="detail-box news-post"><div class="news-meta"><time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:"M j, Y · H:i" }}</time>{% if post.author %}<span>by {{ post.author.username }}</span>{% endif %}</div><h2>{{ post.title }}</h2><div class="markdown-body">{{ post.body|markdown }}</div></article>{% empty %}<div class="empty list-box"><strong>No updates posted yet</strong>The MoreOres+ team will share development news here.</div>{% endfor %}</section>
+{% endblock %}

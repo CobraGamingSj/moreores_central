@@ -1,8 +1,8 @@
 {% extends "tracker/base.html" %}
 {% load socialaccount %}
-{% block title %}Log in · MoreOres+{% endblock %}
+{% block title %}Log in · MoreOres+ Central{% endblock %}
 {% block content %}
-<section class="auth-card"><h1>Log in</h1><p>Use your MoreOres+ issue tracker account.</p>
+<section class="auth-card"><h1>Log in</h1><p>Use your MoreOres+ Central account.</p>
   <form method="post" class="ticket-form">{% csrf_token %}
     {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
     <div class="field"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>

@@ -1,0 +1,34 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}Feature Suggestions · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Feature Suggestions</h1><p>Share ideas with the community and discuss what MoreOres+ should build next.</p></div><a class="btn primary" href="#new-suggestion">＋ New suggestion</a></section>
+<section class="list-box" aria-label="Feature suggestions">
+  <div class="list-toolbar">
+    <form class="search-form" method="get"><label class="search"><span class="sr-only">Search suggestions</span><input type="search" name="q" value="{{ query }}" placeholder="Search suggestions…"></label><button class="btn" type="submit">Search</button></form>
+    <span class="issue-count">{{ suggestions|length }} suggestion{{ suggestions|length|pluralize }}</span>
+  </div>
+  <div class="table-head suggestion-table-head" aria-hidden="true"><span>Suggestion</span><span>Status</span><span>Comments</span><span>Updated</span></div>
+  <div class="issue-list">
+    {% for suggestion in suggestions %}
+    <article class="issue-row suggestion-row">
+      <div class="issue-primary"><a class="issue-link" href="{% url 'suggestion_detail' suggestion.pk %}">{{ suggestion.title }}</a><div class="issue-sub"><span>by {{ suggestion.author_name }}</span><span>·</span><span>{{ suggestion.created_at|date:"M j, Y" }}</span></div></div>
+      <div class="row-status"><span class="pill suggestion-status {{ suggestion.status }}">{{ suggestion.get_status_display }}</span></div>
+      <div class="row-comments">◷ {{ suggestion.comments.count }} comments</div>
+      <time class="row-updated" datetime="{{ suggestion.updated_at|date:'c' }}">{{ suggestion.updated_at|timesince }} ago</time>
+    </article>
+    {% empty %}<div class="empty"><strong>No suggestions yet</strong>{% if query %}Try another search.{% else %}Share the first idea with the community.{% endif %}</div>{% endfor %}
+  </div>
+</section>
+<section class="new-issue" id="new-suggestion" aria-labelledby="new-suggestion-title">
+  <div class="section-heading"><div><h2 id="new-suggestion-title">Suggest a feature</h2><p>Describe the idea and why it would be useful. You can include files and start the discussion.</p></div></div>
+  <form class="ticket-form" method="post" action="{% url 'create_suggestion' %}" enctype="multipart/form-data">{% csrf_token %}
+    <div class="field"><label for="{{ suggestion_form.title.id_for_label }}">Suggestion name <span class="required">*</span></label>{{ suggestion_form.title }}</div>
+    <div class="field"><label for="{{ suggestion_form.description.id_for_label }}">Description <span class="required">*</span></label>{{ suggestion_form.description }}<small>Markdown supported: headings, lists, bold, italic, and inline code.</small></div>
+    <div class="form-row"><div class="field"><label for="suggestion-files">Upload files</label><input id="suggestion-files" type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files, 10 MB each.</small></div>{% if not user.is_authenticated %}<div class="field"><label for="suggestion-guest-name">Name</label><input id="suggestion-guest-name" name="guest_name" maxlength="80" placeholder="Guest (optional)"></div>{% endif %}</div>
+    <div class="field"><label for="suggestion-initial-comment">Start the discussion <span class="muted">(optional)</span></label><textarea id="suggestion-initial-comment" name="initial_comment" rows="3" maxlength="5000" placeholder="Add context or a question."></textarea></div>
+    <div class="form-actions"><button class="btn primary" type="submit">Post suggestion</button></div>
+  </form>
+</section>
+<script src="{% static 'tracker/app.js' %}" defer></script>
+{% endblock %}

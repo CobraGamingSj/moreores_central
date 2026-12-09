@@ -1,0 +1,24 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras %}
+{% block title %}{{ suggestion.title }} · MoreOres+ Central{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'suggestions' %}">Feature Suggestions</a> / {{ suggestion.title }}</p>
+<section class="detail-box">
+  <div class="detail-header"><div><div class="detail-badges"><span class="pill suggestion-status {{ suggestion.status }}">{{ suggestion.get_status_display }}</span><span class="muted">Feature suggestion</span></div><h1>{{ suggestion.title }}</h1></div>
+    {% if user.is_staff %}<form class="inline-status-form" method="post" action="{% url 'change_suggestion_status' suggestion.pk %}">{% csrf_token %}<select name="status" aria-label="Suggestion status">{% for key,label in suggestion.STATUS_CHOICES %}<option value="{{ key }}" {% if suggestion.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn" type="submit">Update status</button></form>{% endif %}
+  </div>
+  <div class="detail-meta"><span>Suggested by <strong>{{ suggestion.author_name }}</strong></span><span>{{ suggestion.created_at|date:"M j, Y H:i" }}</span></div>
+  <div class="detail-description markdown-body">{{ suggestion.description|markdown }}</div>
+  {% if suggestion.attachments.all %}<section class="attachments"><h2>Files</h2>{% for attachment in suggestion.attachments.all %}<a href="{% url 'download_suggestion_attachment' attachment.pk %}">Download {{ attachment.original_name }}</a>{% endfor %}</section>{% endif %}
+</section>
+<section class="comments-box"><h2>Discussion <span class="count">{{ suggestion.comments.count }}</span></h2>
+  {% for comment in suggestion.comments.all %}<article class="comment"><header><strong>{{ comment.author_name }}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} ago</time></header><div class="comment-body">{{ comment.body }}</div>{% if comment.attachments.all %}<div class="comment-files">{% for attachment in comment.attachments.all %}<a href="{% url 'download_suggestion_comment_attachment' attachment.pk %}">Download {{ attachment.original_name }}</a>{% endfor %}</div>{% endif %}</article>
+  {% empty %}<p class="muted">No comments yet. Start the discussion.</p>{% endfor %}
+  <form class="comment-form" method="post" enctype="multipart/form-data" action="{% url 'add_suggestion_comment' suggestion.pk %}">{% csrf_token %}
+    {% if not user.is_authenticated %}<label class="field">Name<input name="guest_name" maxlength="80" placeholder="Guest (optional)"></label>{% endif %}
+    <label class="field">Add a comment<textarea name="body" rows="4" maxlength="5000" required></textarea></label>
+    <label class="field">Attach files<input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files, 10 MB each.</small></label>
+    <button class="btn primary" type="submit">Comment</button>
+  </form>
+</section>
+{% endblock %}

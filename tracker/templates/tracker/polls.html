@@ -1,0 +1,27 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras %}
+{% block title %}Feature Polls · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Feature Polls</h1><p>Vote on ideas that could shape the next MoreOres+ updates.</p></div></section>
+{% if not user.is_authenticated %}<div class="message">Log in to cast a vote. Your choice can be changed later in the same poll.</div>{% endif %}
+{% for entry in poll_entries %}
+<section class="poll-card">
+  <div class="poll-heading"><div><h2>{{ entry.poll.title }}</h2>{% if entry.poll.description %}<div class="poll-description markdown-body">{{ entry.poll.description|markdown }}</div>{% endif %}<p class="poll-total">{{ entry.total_votes }} vote{{ entry.total_votes|pluralize }}</p></div>
+    {% if user.is_staff %}<form method="post" action="{% url 'set_poll_active' entry.poll.pk %}">{% csrf_token %}<input type="hidden" name="active" value="{% if entry.poll.is_active %}0{% else %}1{% endif %}"><button class="btn" type="submit">{% if entry.poll.is_active %}Close poll{% else %}Activate poll{% endif %}</button></form>{% endif %}
+  </div>
+  <div class="poll-options">
+    {% for option_data in entry.options %}<div class="poll-option {% if user_vote and user_vote.poll_id == entry.poll.pk and user_vote.option_id == option_data.option.pk %}chosen{% endif %}"><div class="poll-result-label"><span>{{ option_data.option.label }}</span><strong>{{ option_data.votes }} · {{ option_data.percent }}%</strong></div><div class="poll-bar"><span style="width:{{ option_data.percent }}%"></span></div></div>{% endfor %}
+  </div>
+  {% if entry.poll.is_active %}
+    {% if user.is_authenticated %}
+      {% if not user_vote or user_vote.poll_id == entry.poll.pk %}<form class="vote-form" method="post" action="{% url 'cast_vote' entry.poll.pk %}">{% csrf_token %}<div class="vote-choices">{% for option_data in entry.options %}<label><input type="radio" name="option" value="{{ option_data.option.pk }}" {% if user_vote and user_vote.option_id == option_data.option.pk %}checked{% endif %} required><span>{{ option_data.option.label }}</span></label>{% endfor %}</div><button class="btn primary" type="submit">{% if user_vote %}Change vote{% else %}Vote{% endif %}</button></form>{% elif user_vote %}<p class="muted">You voted in “{{ user_vote.poll.title }}”. You can change your choice in that poll.</p>{% endif %}
+    {% else %}<p class="muted"><a href="{% url 'login' %}">Log in</a> to vote.</p>{% endif %}
+  {% else %}<p class="muted">This poll is closed.</p>{% endif %}
+</section>
+{% empty %}<section class="empty list-box"><strong>No active polls</strong>Check back when the next feature poll opens.</section>{% endfor %}
+{% if user.is_staff %}
+<section class="new-issue poll-create"><div class="section-heading"><div><h2>Create a feature poll</h2><p>{{ active_poll_count }} of 4 active poll slots used.</p></div></div>
+  {% if active_poll_count < 4 %}<form class="ticket-form" method="post" action="{% url 'create_poll' %}" >{% csrf_token %}{% for field in poll_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}<div class="form-actions"><button class="btn primary" type="submit">Create poll</button></div></form>{% else %}<p class="muted">Close an active poll before creating another.</p>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

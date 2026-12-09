@@ -1,6 +1,6 @@
-# MoreOres+ Issue Tracker
+# MoreOres+ Central
 
-This is a Django-backed issue tracker with persistent accounts, tickets, comments, and uploaded attachments.
+MoreOres+ Central is a Django-backed community hub with an issue tracker, feature suggestions, feature polls, news, a wiki, and persistent user accounts.
 
 ## Start locally
 
@@ -12,7 +12,7 @@ Use Python 3.12 or newer. From this folder:
 4. On Windows, double-click `start-local.bat` to start the server. Leave its window open while using the site. Or start it manually with: python manage.py runserver 127.0.0.1:8000
 5. Open http://127.0.0.1:8000 and create the first account.
 
-The first registered account becomes the tracker administrator. Later sign-ups are regular accounts. The administrator can close and reopen tickets in the tracker and manage all tickets in Django admin at /admin/.
+The first registered account becomes the tracker administrator. Later sign-ups are regular accounts. Admins can manage tickets and suggestions, create up to four active polls, and publish updates. Polls require a signed-in account; each account can vote in one poll and revise its choice there.
 
 The local server binds only to this computer. In local development, the first account automatically becomes administrator. For a public deployment, configure a private DJANGO_FIRST_ADMIN_SETUP_CODE before opening sign-ups; the first person with that code becomes administrator. Remove the setup code after creating the account.
 
@@ -25,6 +25,14 @@ The local server binds only to this computer. In local development, the first ac
 - Descriptions support headings, ordered and unordered lists, bold, italic, and inline code.
 - Up to five image, text, log, or zip files can be attached, each up to 10 MB.
 - The header theme switch follows the system appearance on first visit and remembers a manual light or dark choice in that browser.
+
+## Community pages
+
+- The header links to the Issue Tracker, Polls, Feature Suggestions, News & Updates, Wiki, and the official Discord server.
+- Feature suggestions have discussion threads and support file attachments on posts and comments.
+- Issue and suggestion comments accept up to five image, text, log, or zip files, each up to 10 MB.
+- The Wiki starts with the Gem Purifier / Gem Polisher guide imported from the [MoreOres+ GitHub Wiki](https://github.com/CobraGamingSj/MoreOres-Fabric-1.21/wiki/Gem-Polisher). Admins can add or update pages in Django admin at `/admin/`.
+- Google sign-in links to the existing administrator when Google reports a verified email address matching that admin account.
 
 ## Before public deployment
 

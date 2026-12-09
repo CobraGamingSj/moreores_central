@@ -7,17 +7,25 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3962401365591781"
      crossorigin="anonymous"></script>
   <meta name="google-site-verification" content="PJuJhu6Rmk4o1Yqg87n3Z7YRYpC3GYpc7JFSU5uqV6I" />
-  <title>{% block title %}MoreOres+ Issue Tracker{% endblock %}
+  <title>{% block title %}MoreOres+ Central{% endblock %}
   </title>
-  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=central"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
 <body>
 <header class="top"><div class="wrap top-inner">
-  <a href="{% url 'home' %}" class="brand"><span class="brand-mark">M</span><span>MoreOres+ <small>Issue Tracker</small></span></a>
+  <a href="{% url 'home' %}" class="brand"><span class="brand-mark">M</span><span>MoreOres+ <small>Central</small></span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="{% url 'home' %}">Issue Tracker</a>
+    <a href="{% url 'polls' %}">Polls</a>
+    <a href="{% url 'suggestions' %}">Feature Suggestions</a>
+    <a href="{% url 'news' %}">News &amp; Updates</a>
+    <a href="{% url 'wiki' %}">Wiki</a>
+    <a href="https://discord.gg/2kZwPWk5q" target="_blank" rel="noopener noreferrer">Discord</a>
+  </nav>
   <nav class="account-actions" aria-label="Account">
     <button class="btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span class="theme-symbol" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span></button>
     {% if user.is_authenticated %}
       <span class="account-label">{% if user.is_superuser %}Admin{% else %}{{ user.username }}{% endif %}</span>
-      {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Manage tickets</a>{% endif %}
+      {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Admin</a>{% endif %}
       <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Log out</button></form>
     {% else %}
       <a class="btn" href="{% url 'login' %}">Log in</a>
@@ -30,6 +38,6 @@
   {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
   {% block content %}{% endblock %}
 </main>
-<footer><div class="wrap"><span>MoreOres+ · Issue Tracker</span><span>Report clearly. Help fix issues faster.</span></div></footer>
+<footer><div class="wrap"><span>MoreOres+ · Central</span><span>Community, updates, documentation, and support.</span></div></footer>
 </body>
 </html>
