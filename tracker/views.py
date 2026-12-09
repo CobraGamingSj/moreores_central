@@ -150,7 +150,7 @@ def home(request):
         "query": query,
         "issue_form": IssueForm(),
         "status_options": [("open", "Open"), ("closed", "Closed"), ("all", "All")],
-        "suggested_versions": ["1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "26.1", "26.2", "26.3"],
+        "suggested_versions": ["1.21.6", "1.21.7", "1.21.8", "1.21.9", "1.21.10", "1.21.11", "26.1", "26.2", "26.3"],
     })
 
 
