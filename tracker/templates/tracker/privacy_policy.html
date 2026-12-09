@@ -1,41 +1,32 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy - MoreOres+ Bug Reports</title>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}">
-  <script src="{% static 'tracker/theme.js' %}"></script>
-</head>
-<body>
-  <main style="max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.65;">
-    <h1>Privacy Policy – MoreOres+ Issue Tracker</h1>
-    <p><strong>Last Updated:</strong> December 2026</p>
+{% extends "tracker/base.html" %}
+{% block title %}Privacy Policy · MoreOres+ Central{% endblock %}
+{% block content %}
+<section style="max-width: 820px; margin: 24px auto; line-height: 1.65;">
+  <h1>Privacy Policy – MoreOres+ Central</h1>
+  <p><strong>Last Updated:</strong> December 2026</p>
 
-    <p>This Privacy Policy explains how the MoreOres+ Issue Tracker (accessible at <strong>https://vercel.app</strong>) collects, uses, and protects your information when you browse issues, sign in, or submit bug reports.</p>
+  <p>This Privacy Policy explains how <strong>MoreOres+ Central</strong> (accessible at <strong>https://vercel.app</strong>) collects, uses, and protects your information when you browse documentation, vote in polls, or submit bug reports and feature suggestions.</p>
 
-    <h2>1. Information We Collect</h2>
-    <ul>
-      <li><strong>Registered Accounts:</strong> When you register or log in, we collect your username, email address (if provided), and encrypted authentication credentials.</li>
-      <li><strong>Guest Sessions:</strong> When you continue as a guest, a temporary session identifier is stored in your browser so you can submit and view your reports without creating a permanent account.</li>
-      <li><strong>Bug Reports &amp; Logs:</strong> Any issue titles, descriptions, mod versions, or crash logs you submit are stored in our database to help investigate and fix mod bugs. Please avoid including sensitive personal information (such as system usernames or private file paths) inside pasted crash logs.</li>
-    </ul>
+  <h2>1. Information We Collect</h2>
+  <ul>
+    <li><strong>Registered &amp; Google Sign-In Accounts:</strong> When you register or sign in with Google OAuth, we collect your username/display name, email address, and encrypted authentication credentials.</li>
+    <li><strong>Guest Sessions:</strong> When you continue as a guest, a temporary session identifier is stored in your browser so you can submit reports, suggestions, or comments without creating an account.</li>
+    <li><strong>User Submissions &amp; Attachments:</strong> Any bug reports, feature suggestions, comments, crash logs, or uploaded files you submit are stored in our database. Please avoid including sensitive personal information (such as system usernames or private file paths) inside crash logs.</li>
+  </ul>
 
-    <h2>2. How We Use Your Information</h2>
-    <p>We use your information strictly to authenticate your session, display and manage submitted bug reports, and prevent spam or abuse.</p>
+  <h2>2. How We Use Your Information</h2>
+  <p>We use your information strictly to authenticate your account, display and manage community posts, send email notifications regarding your tickets or comments, and prevent spam or abuse.</p>
 
-    <h2>3. Cookies, Local Storage, and Third-Party Ads</h2>
-    <p>We use essential browser cookies and <code>localStorage</code> to keep you signed in and remember your light/dark theme preference.</p>
-    <p>If advertisements are displayed on this site, third-party ad networks (such as Adsterra, Monetag, or Google AdSense) may use cookies, JavaScript, or web beacons to serve relevant ads and measure performance. You can disable cookies in your browser settings at any time.</p>
+  <h2>3. Cookies, Local Storage, and Advertising</h2>
+  <p>We use essential browser cookies and <code>localStorage</code> to keep you signed in and remember your light/dark theme preference.</p>
+  <p>Third-party vendors, including Google AdSense, use cookies to serve ads based on a user's prior visits to this website or other websites. You may opt out of personalized advertising by visiting <a href="https://myadcenter.google.com/customize" target="_blank" rel="noopener noreferrer">Google Ads Settings</a>.</p>
 
-    <h2>4. Third-Party Infrastructure</h2>
-    <p>This tracker is hosted on Vercel and stores issue data on Neon PostgreSQL. These providers process technical request data (such as IP addresses and server logs) according to their own privacy policies.</p>
+  <h2>4. Third-Party Services &amp; Infrastructure</h2>
+  <p>MoreOres+ Central is hosted on <strong>Vercel</strong>, stores database records on <strong>Neon PostgreSQL</strong>, authenticates optional social logins via <strong>Google OAuth</strong>, and delivers transactional email notifications via <strong>Brevo</strong>. These providers process technical data (such as IP addresses and delivery logs) under their respective privacy policies.</p>
 
-    <h2>5. Data Deletion &amp; Contact</h2>
-    <p>If you want to delete your account or remove personal information from a submitted bug report, contact us at: <strong>[Insert your contact email or Discord handle here]</strong></p>
+  <h2>5. Data Deletion &amp; Contact</h2>
+  <p>To request account deletion or removal of personal information from a post, contact us at <strong>cobragamingsj@gmail.com</strong> or via our <a href="https://discord.gg/2kZwPWk5q" target="_blank" rel="noopener noreferrer">MoreOres+ Discord server</a>.</p>
 
-    <p style="margin-top: 28px;"><a href="{% url 'home' %}">← Back to MoreOres+ Issue Tracker</a></p>
-  </main>
-</body>
-</html>
+  <p style="margin-top: 28px;"><a href="{% url 'home' %}">← Back to MoreOres+ Central</a></p>
+</section>
+{% endblock %}
