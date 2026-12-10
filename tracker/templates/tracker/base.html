@@ -7,12 +7,27 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3962401365591781"
      crossorigin="anonymous"></script>
   <meta name="google-site-verification" content="PJuJhu6Rmk4o1Yqg87n3Z7YRYpC3GYpc7JFSU5uqV6I" />
-  <title>{% block title %}MoreOres+ Central{% endblock %}
-  </title>
-  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=central-nav-12"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+  <title>{% block title %}MoreOres+ Central{% endblock %}</title>
+  <meta name="application-name" content="MoreOres+ Central">
+  <meta name="description" content="The MoreOres+ community hub for issue tracking, feature suggestions, polls, news, and wiki guides.">
+  <meta property="og:site_name" content="MoreOres+ Central">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://moreores-issue-tracker.vercel.app/">
+  <link rel="icon" type="image/png" sizes="512x512" href="{% static 'tracker/moreores-gem.png' %}?v=brand-1">
+  <link rel="apple-touch-icon" href="{% static 'tracker/moreores-gem.png' %}?v=brand-1">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "MoreOres+ Central",
+      "alternateName": "MoreOres+",
+      "url": "https://moreores-issue-tracker.vercel.app/"
+    }
+  </script>
+  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=central-brand-1"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
 <body>
 <header class="top"><div class="wrap top-inner">
-  <a href="{% url 'home' %}" class="brand"><span class="brand-mark">M</span><span>MoreOres+ <small>Central</small></span></a>
+  <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
   <nav class="main-nav" aria-label="Main navigation">
     <a href="{% url 'home' %}">Issue Tracker</a>
     <a href="{% url 'polls' %}">Polls</a>
