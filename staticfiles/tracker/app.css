@@ -64,3 +64,4 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
 .poll-created{margin:0 0 7px;color:var(--muted);font-size:10px}
 .home-intro{margin:0 0 17px;color:var(--muted);font-size:13px;line-height:1.5}
 .home-intro strong{color:var(--text);font-weight:600}
+.password-control{display:flex;align-items:stretch;gap:6px;width:100%}.password-control input{flex:1;min-width:0}.password-toggle{font-size:11px}.password-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
