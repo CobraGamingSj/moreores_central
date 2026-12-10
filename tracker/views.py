@@ -229,13 +229,19 @@ def save_attachments(attachment_model, parent_field, parent, uploads):
             original_name=Path(uploaded.name).name,
         )
 
-def send_tracker_email(subject, message, recipient_list, html_body: str | None = None):
+def send_tracker_email(
+    subject,
+    message,
+    recipient_list,
+    html_body: str | None = None,
+    sender_name: str = "MoreOres+ Central",
+):
     api_key = os.environ.get("BREVO_API_KEY", "").strip()
     sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
     if not api_key or not sender_email or not recipient_list:
         return False
     payload = {
-        "sender": {"name": "MoreOres+ Central", "email": sender_email},
+        "sender": {"name": sender_name, "email": sender_email},
         "to": [{"email": addr} for addr in recipient_list],
         "subject": subject,
         "textContent": message,
@@ -643,6 +649,7 @@ def create_issue(request):
                 f"— MoreOres+ Issue Tracker"
             ),
             recipient_list=[request.user.email],
+            sender_name="MoreOres+ Issue Tracker",
         )
 
     messages.success(request, f"Issue {issue.public_id} was created.")
@@ -691,6 +698,7 @@ def add_comment(request, public_id):
                     f"— MoreOres+ Issue Tracker"
                 ),
                 recipient_list=list(recipients),
+                sender_name="MoreOres+ Issue Tracker",
             )
 
         messages.success(request, "Comment added.")
@@ -726,6 +734,7 @@ def change_status(request, public_id):
                 f"— MoreOres+ Issue Tracker"
             ),
             recipient_list=[issue.created_by.email],
+            sender_name="MoreOres+ Issue Tracker",
         )
 
     messages.success(request, f"Issue {issue.public_id} marked {status_label.lower()}.")
