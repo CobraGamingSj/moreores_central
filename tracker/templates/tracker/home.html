@@ -19,7 +19,7 @@
       </div>
       <div class="row-status"><span class="pill {% if issue.status == 'closed' %}closed{% else %}open{% endif %}">{{ issue.get_status_display }}</span></div>
       <div class="row-comments">◷ {{ issue.comments.count }} comments</div>
-      <time class="row-updated" datetime="{{ issue.updated_at|date:'c' }}">{{ issue.updated_at|timesince }} ago</time>
+      <time class="row-updated" datetime="{{ issue.updated_at|date:'c' }}">{{ issue.updated_at|timesince }} ago · At {{ issue.updated_at|date:"g:i A" }} IST</time>
     </article>
     {% empty %}<div class="empty"><strong>No issues found</strong>{% if query %}Try a different search.{% else %}Create the first issue ticket.{% endif %}</div>{% endfor %}
   </div>

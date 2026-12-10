@@ -12,10 +12,10 @@
   <div class="issue-list">
     {% for suggestion in suggestions %}
     <article class="issue-row suggestion-row">
-      <div class="issue-primary"><a class="issue-link" href="{% url 'suggestion_detail' suggestion.pk %}">{{ suggestion.title }}</a><div class="issue-sub"><span>by {{ suggestion.author_name }}</span><span>·</span><span>{{ suggestion.created_at|date:"M j, Y" }}</span></div></div>
+      <div class="issue-primary"><a class="issue-link" href="{% url 'suggestion_detail' suggestion.pk %}">{{ suggestion.title }}</a><div class="issue-sub"><span>by {{ suggestion.author_name }}</span><span>·</span><span>{{ suggestion.created_at|date:"M j, Y · g:i A" }} IST</span></div></div>
       <div class="row-status"><span class="pill suggestion-status {{ suggestion.status }}">{{ suggestion.get_status_display }}</span></div>
       <div class="row-comments">◷ {{ suggestion.comments.count }} comments</div>
-      <time class="row-updated" datetime="{{ suggestion.updated_at|date:'c' }}">{{ suggestion.updated_at|timesince }} ago</time>
+      <time class="row-updated" datetime="{{ suggestion.updated_at|date:'c' }}">{{ suggestion.updated_at|timesince }} ago · At {{ suggestion.updated_at|date:"g:i A" }} IST</time>
     </article>
     {% empty %}<div class="empty"><strong>No suggestions yet</strong>{% if query %}Try another search.{% else %}Share the first idea with the community.{% endif %}</div>{% endfor %}
   </div>
