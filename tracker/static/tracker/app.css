@@ -62,3 +62,5 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
 .issue-times span{display:block;overflow-wrap:anywhere}
 .issue-times strong{color:var(--text);font-weight:550}
 .poll-created{margin:0 0 7px;color:var(--muted);font-size:10px}
+.home-intro{margin:0 0 17px;color:var(--muted);font-size:13px;line-height:1.5}
+.home-intro strong{color:var(--text);font-weight:600}
