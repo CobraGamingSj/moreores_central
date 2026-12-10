@@ -20,6 +20,7 @@ from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.html import escape
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -99,7 +100,41 @@ def issue_email_otp(email: str, purpose: str, user=None):
         "If you did not request it, you can safely ignore this email.\n\n"
         "— MoreOres+ Central"
     )
-    if not send_tracker_email(subject, body, [email]):
+    safe_code = escape(raw_code)
+    safe_action = escape(action_label)
+    html_body = f"""<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background-color:#0f172a;color:#e2e8f0;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background-color:#0f172a;margin:0;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background-color:#1e293b;border:1px solid #334155;border-radius:14px;">
+          <tr>
+            <td style="padding:32px 28px 28px;">
+              <p style="margin:0 0 8px;color:#93c5fd;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">MoreOres+ Central</p>
+              <h1 style="margin:0 0 14px;color:#60a5fa;font-size:24px;line-height:1.3;font-weight:700;">Your verification code</h1>
+              <p style="margin:0 0 22px;color:#cbd5e1;font-size:15px;line-height:1.6;">Use this code to {safe_action}.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background-color:#0f172a;border:1px solid #334155;border-radius:10px;">
+                <tr>
+                  <td align="center" style="padding:22px 12px;">
+                    <code style="color:#f8fafc;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:28px;font-weight:700;letter-spacing:6px;line-height:1.4;word-break:break-all;">{safe_code}</code>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:20px 0 6px;color:#fbbf24;font-size:14px;font-weight:700;line-height:1.5;">This code expires in 5 minutes.</p>
+              <p style="margin:0;color:#cbd5e1;font-size:14px;line-height:1.5;">You have up to 5 attempts to enter it.</p>
+              <p style="margin:22px 0 0;padding-top:18px;border-top:1px solid #334155;color:#94a3b8;font-size:12px;line-height:1.6;">If you didn’t request this code, you can ignore this email.</p>
+            </td>
+          </tr>
+        </table>
+        <p style="margin:16px 0 0;color:#64748b;font-size:11px;line-height:1.5;">MoreOres+ Central</p>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
+    if not send_tracker_email(subject, body, [email], html_body=html_body):
         EmailOTP.objects.filter(pk=challenge.pk, used_at__isnull=True).update(invalidated_at=timezone.now())
         return False, 0, challenge
     return True, 0, challenge
@@ -194,17 +229,20 @@ def save_attachments(attachment_model, parent_field, parent, uploads):
             original_name=Path(uploaded.name).name,
         )
 
-def send_tracker_email(subject, message, recipient_list):
+def send_tracker_email(subject, message, recipient_list, html_body: str | None = None):
     api_key = os.environ.get("BREVO_API_KEY", "").strip()
     sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
     if not api_key or not sender_email or not recipient_list:
         return False
-    payload = json.dumps({
-        "sender": {"name": "MoreOres+ Issue Tracker", "email": sender_email},
+    payload = {
+        "sender": {"name": "MoreOres+ Central", "email": sender_email},
         "to": [{"email": addr} for addr in recipient_list],
         "subject": subject,
         "textContent": message,
-    }).encode("utf-8")
+    }
+    if html_body is not None:
+        payload["htmlContent"] = html_body
+    payload = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         "https://api.brevo.com/v3/smtp/email",
         data=payload,
