@@ -6,7 +6,19 @@
     {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
     {% for field in form %}
       {% if field.name != "admin_setup_code" %}
-      <div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}</div>
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {% if field.name == "password1" or field.name == "password2" %}
+          <div class="password-control">
+            {{ field }}
+            <button class="btn password-toggle" type="button" data-password-toggle data-password-label="{{ field.label|lower }}" aria-label="Show {{ field.label|lower }}" aria-pressed="false">Show</button>
+          </div>
+        {% else %}
+          {{ field }}
+        {% endif %}
+        {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+        {% for error in field.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+      </div>
       {% elif is_first_account and not debug %}
       <div class="field"><label for="{{ field.id_for_label }}">One-time administrator setup code</label>{{ field }}<small>Use the code configured by the server owner for the first account.</small></div>
       {% endif %}
