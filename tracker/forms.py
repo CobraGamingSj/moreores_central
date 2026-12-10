@@ -113,12 +113,13 @@ class IssueForm(forms.ModelForm):
             "description": forms.Textarea(attrs={
                 "rows": 7,
                 "placeholder": "What happened? What did you expect? Add steps to reproduce. Markdown is supported.",
+                "data-markdown-preview": "true",
             }),
         }
 
 
 class CommentForm(forms.Form):
-    body = forms.CharField(max_length=5000, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Add a comment… Markdown is supported."}))
+    body = forms.CharField(max_length=5000, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Add a comment… Markdown is supported.", "data-markdown-preview": "true"}))
     guest_name = forms.CharField(max_length=80, required=False, widget=forms.TextInput(attrs={"placeholder": "Name shown with your comment (optional)"}))
 
 
@@ -128,7 +129,7 @@ class FeatureSuggestionForm(forms.ModelForm):
         fields = ("title", "description")
         widgets = {
             "title": forms.TextInput(attrs={"maxlength": 120, "placeholder": "Short feature idea"}),
-            "description": forms.Textarea(attrs={"rows": 7, "placeholder": "Explain the feature and how it would help. Markdown is supported."}),
+            "description": forms.Textarea(attrs={"rows": 7, "placeholder": "Explain the feature and how it would help. Markdown is supported.", "data-markdown-preview": "true"}),
         }
 
 
@@ -140,7 +141,7 @@ class PollForm(forms.ModelForm):
         fields = ("title", "description")
         widgets = {
             "title": forms.TextInput(attrs={"maxlength": 180, "placeholder": "What feature should we build next?"}),
-            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "Optional context for voters. Markdown is supported."}),
+            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "Optional context for voters. Markdown is supported.", "data-markdown-preview": "true"}),
         }
 
 
@@ -154,7 +155,7 @@ class PollOptionForm(forms.Form):
         label="Choice description",
         max_length=5000,
         required=False,
-        widget=forms.Textarea(attrs={"rows": 4, "placeholder": "Describe this choice. Markdown is supported."}),
+        widget=forms.Textarea(attrs={"rows": 4, "placeholder": "Describe this choice. Markdown is supported.", "data-markdown-preview": "true"}),
     )
 
     def clean_label(self):
@@ -167,5 +168,5 @@ class NewsPostForm(forms.ModelForm):
         fields = ("title", "body")
         widgets = {
             "title": forms.TextInput(attrs={"maxlength": 180, "placeholder": "Announcement title"}),
-            "body": forms.Textarea(attrs={"rows": 8, "placeholder": "Share a development update or announcement. Markdown is supported."}),
+            "body": forms.Textarea(attrs={"rows": 8, "placeholder": "Share a development update or announcement. Markdown is supported.", "data-markdown-preview": "true"}),
         }

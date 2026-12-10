@@ -43,9 +43,8 @@
       <div class="field"><label for="files">Upload files</label><input id="files" name="files" type="file" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files, 10 MB each. Images, text, logs, and zip files.</small></div>
       {% if not user.is_authenticated %}<div class="field"><label for="guest-name">Guest account name</label><input id="guest-name" name="guest_name" maxlength="80" placeholder="Guest (optional)"></div>{% endif %}
     </div>
-    <div class="field"><label for="initial-comment">Comment on this issue</label><textarea id="initial-comment" name="initial_comment" rows="3" maxlength="5000" placeholder="Add extra context to start the discussion (optional)."></textarea></div>
+    <div class="field"><label for="initial-comment">Comment on this issue</label><textarea id="initial-comment" name="initial_comment" rows="3" maxlength="5000" placeholder="Add extra context to start the discussion (optional)." data-markdown-preview="true"></textarea></div>
     <div class="form-actions"><button class="btn primary" type="submit">Create issue</button></div>
   </form>
 </section>
-<script src="{% static 'tracker/app.js' %}" defer></script>
 {% endblock %}

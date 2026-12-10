@@ -17,7 +17,7 @@
   {% empty %}<p class="muted">No comments yet.</p>{% endfor %}
   <form class="comment-form" method="post" enctype="multipart/form-data" action="{% url 'add_comment' issue.public_id %}">{% csrf_token %}
     {% if not user.is_authenticated %}<label class="field">Name<input name="guest_name" maxlength="80" placeholder="Guest (optional)"></label>{% endif %}
-    <label class="field">Add a comment<textarea name="body" rows="4" maxlength="5000" placeholder="Markdown supported." required></textarea></label>
+    <div class="field"><label for="issue-comment-body">Add a comment</label><textarea id="issue-comment-body" name="body" rows="4" maxlength="5000" placeholder="Markdown supported." data-markdown-preview="true" required></textarea></div>
     <label class="field">Attach files<input type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files, 10 MB each.</small></label>
     <button class="btn primary" type="submit">Comment</button>
   </form>

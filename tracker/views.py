@@ -17,7 +17,7 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Q
-from django.http import FileResponse, Http404, HttpResponse
+from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import escape
@@ -44,6 +44,7 @@ from .models import (
     FeaturePoll,
     FeatureSuggestion,
     Issue,
+    NewsAttachment,
     NewsPost,
     PollOption,
     PollOptionAttachment,
@@ -55,6 +56,7 @@ from .models import (
     TicketSequence,
     WikiPage,
 )
+from .templatetags.markdown_extras import markdown as render_markdown
 
 logger = logging.getLogger(__name__)
 
@@ -805,6 +807,10 @@ def download_poll_option_attachment(request, attachment_id):
     return download_file_attachment(request, PollOptionAttachment, attachment_id)
 
 
+def download_news_attachment(request, attachment_id):
+    return download_file_attachment(request, NewsAttachment, attachment_id)
+
+
 def suggestions(request):
     query = request.GET.get("q", "").strip()
     queryset = FeatureSuggestion.objects.select_related("created_by").prefetch_related("comments")
@@ -1019,19 +1025,34 @@ def cast_vote(request, poll_id):
 
 def news(request):
     return render(request, "tracker/news.html", {
-        "posts": NewsPost.objects.select_related("author").all(),
+        "posts": NewsPost.objects.select_related("author").prefetch_related("attachments").all(),
         "news_form": NewsPostForm(),
     })
+
+
+@require_POST
+def markdown_preview(request):
+    source = request.POST.get("markdown", "")
+    if len(source) > 10000:
+        return HttpResponseBadRequest("Markdown preview is limited to 10,000 characters.")
+    return JsonResponse({"html": str(render_markdown(source))})
 
 
 @user_passes_test(is_admin)
 @require_POST
 def create_news_post(request):
+    uploads = request.FILES.getlist("files")
+    upload_error = validate_uploads(uploads)
+    if upload_error:
+        messages.error(request, upload_error)
+        return redirect("news")
     form = NewsPostForm(request.POST)
     if form.is_valid():
-        post = form.save(commit=False)
-        post.author = request.user
-        post.save()
+        with transaction.atomic():
+            post = form.save(commit=False)
+            post.author = request.user
+            post.save()
+            save_attachments(NewsAttachment, "news_post", post, uploads)
         messages.success(request, "News update published.")
     else:
         for errors in form.errors.values():
