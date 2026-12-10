@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import xml.etree.ElementTree as ET
 import urllib.request
 
 from django.contrib import messages
@@ -11,8 +12,9 @@ from django.contrib.auth.views import LoginView, LogoutView
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import CommentForm, FeatureSuggestionForm, IssueForm, NewsPostForm, PollForm, SignupForm
@@ -21,6 +23,7 @@ from .models import Attachment, Comment, CommentAttachment, FeaturePoll, Feature
 ALLOWED_FILE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".log", ".zip"}
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_FILE_COUNT = 5
+SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
 def validate_uploads(uploads):
@@ -33,6 +36,40 @@ def validate_uploads(uploads):
         if uploaded.size > MAX_FILE_BYTES:
             return f"{uploaded.name}: each attachment must be 10 MB or smaller."
     return ""
+
+
+def sitemap(request):
+    ET.register_namespace("", SITEMAP_NAMESPACE)
+    root = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
+    pages = [
+        ("home", [], None),
+        ("polls", [], None),
+        ("suggestions", [], None),
+        ("news", [], None),
+        ("wiki", [], None),
+        ("privacy_policy", [], None),
+    ]
+    pages.extend(
+        ("issue_detail", [issue.public_id], issue.updated_at)
+        for issue in Issue.objects.all()
+    )
+    pages.extend(
+        ("suggestion_detail", [suggestion.pk], suggestion.updated_at)
+        for suggestion in FeatureSuggestion.objects.all()
+    )
+    for url_name, args, updated_at in pages:
+        location = reverse(url_name, args=args)
+        url_node = ET.SubElement(root, f"{{{SITEMAP_NAMESPACE}}}url")
+        ET.SubElement(url_node, f"{{{SITEMAP_NAMESPACE}}}loc").text = f"{settings.SITE_URL}{location}"
+        if updated_at:
+            ET.SubElement(url_node, f"{{{SITEMAP_NAMESPACE}}}lastmod").text = updated_at.isoformat()
+    xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    return HttpResponse(xml, content_type="application/xml; charset=utf-8")
+
+
+def robots_txt(request):
+    body = f"User-agent: *\nAllow: /\nSitemap: {settings.SITE_URL}/sitemap.xml\n"
+    return HttpResponse(body, content_type="text/plain; charset=utf-8")
 
 
 def save_attachments(attachment_model, parent_field, parent, uploads):

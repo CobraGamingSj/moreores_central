@@ -10,9 +10,10 @@
   <title>{% block title %}MoreOres+ Central{% endblock %}</title>
   <meta name="application-name" content="MoreOres+ Central">
   <meta name="description" content="The MoreOres+ community hub for issue tracking, feature suggestions, polls, news, and wiki guides.">
+  <link rel="canonical" href="https://moreores-central.vercel.app{{ request.path }}">
   <meta property="og:site_name" content="MoreOres+ Central">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://moreores-issue-tracker.vercel.app/">
+  <meta property="og:url" content="https://moreores-central.vercel.app{{ request.path }}">
   <link rel="icon" type="image/png" sizes="512x512" href="{% static 'tracker/moreores-gem.png' %}?v=brand-1">
   <link rel="apple-touch-icon" href="{% static 'tracker/moreores-gem.png' %}?v=brand-1">
   <script type="application/ld+json">
@@ -21,7 +22,7 @@
       "@type": "WebSite",
       "name": "MoreOres+ Central",
       "alternateName": "MoreOres+",
-      "url": "https://moreores-issue-tracker.vercel.app/"
+      "url": "https://moreores-central.vercel.app/"
     }
   </script>
   <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=central-brand-1"><script src="{% static 'tracker/theme.js' %}" defer></script></head>

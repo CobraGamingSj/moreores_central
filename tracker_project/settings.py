@@ -9,6 +9,7 @@ FIRST_ADMIN_SETUP_CODE = os.environ.get("DJANGO_FIRST_ADMIN_SETUP_CODE", "")
 if not DEBUG and SECRET_KEY == "local-development-key-change-before-deploy":
     raise RuntimeError("Set DJANGO_SECRET_KEY before running with DJANGO_DEBUG=0.")
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if host.strip()]
+SITE_URL = os.environ.get("SITE_URL", "https://moreores-central.vercel.app").rstrip("/")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
