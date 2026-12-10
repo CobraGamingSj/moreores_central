@@ -9,17 +9,21 @@
     <nav class="filters" aria-label="Filter issues">{% for key,label in status_options %}<a class="filter {% if status == key %}active{% endif %}" href="?status={{ key }}{% if query %}&q={{ query|urlencode }}{% endif %}">{{ label }}</a>{% endfor %}</nav>
     <span class="issue-count">{{ issues|length }} issue{{ issues|length|pluralize }}</span>
   </div>
-  <div class="table-head" aria-hidden="true"><span>Issue</span><span>Status</span><span>Comments</span><span>Updated</span></div>
+  <div class="table-head" aria-hidden="true"><span>Issue</span><span>Status</span><span>Comments</span><span>Updated / Created</span></div>
   <div class="issue-list">
     {% for issue in issues %}
     <article class="issue-row">
       <div class="issue-primary">
+        <span class="issue-author">by {{ issue.reporter_name }}</span>
         <a class="issue-link" href="{% url 'issue_detail' issue.public_id %}">{{ issue.title }}</a>
         <div class="issue-sub"><span class="issue-id">{{ issue.public_id }}</span><span>·</span><span class="pill {% if issue.loader == 'fabric' %}fabric{% else %}neo{% endif %}">{{ issue.get_loader_display }}</span><span class="pill version">v{{ issue.version }}</span></div>
       </div>
       <div class="row-status"><span class="pill {% if issue.status == 'closed' %}closed{% else %}open{% endif %}">{{ issue.get_status_display }}</span></div>
       <div class="row-comments">◷ {{ issue.comments.count }} comments</div>
-      <time class="row-updated" datetime="{{ issue.updated_at|date:'c' }}">{{ issue.updated_at|timesince }} ago · At {{ issue.updated_at|date:"g:i A" }} IST</time>
+      <div class="row-updated issue-times">
+        <span><strong>Updated:</strong> <time datetime="{{ issue.updated_at|date:'c' }}">{{ issue.updated_at|timesince }} ago · At {{ issue.updated_at|date:"g:i A" }} IST</time></span>
+        <span><strong>Created:</strong> <time datetime="{{ issue.created_at|date:'c' }}">{{ issue.created_at|date:"M j, Y · g:i A" }} IST</time></span>
+      </div>
     </article>
     {% empty %}<div class="empty"><strong>No issues found</strong>{% if query %}Try a different search.{% else %}Create the first issue ticket.{% endif %}</div>{% endfor %}
   </div>

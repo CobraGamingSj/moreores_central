@@ -57,3 +57,7 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
 [data-theme="dark"] .suggestion-status.open,[data-theme="dark"] .suggestion-status.implemented{color:#7ee787;background:#173621;border-color:#238636}[data-theme="dark"] .suggestion-status.planned{color:#79c0ff;background:#0c2d43;border-color:#1f6feb}[data-theme="dark"] .suggestion-status.declined{color:#ffb3ae;background:#3d1618;border-color:#da3633}
 [data-theme="dark"] .inline-status-form select{background:#0d1117;border-color:#3d444d;color:#e6edf3}[data-theme="dark"] .poll-card,[data-theme="dark"] .wiki-index{background:var(--paper);border-color:var(--line)}[data-theme="dark"] .poll-option{border-color:#30363d}[data-theme="dark"] .poll-option.chosen{border-color:#1f6feb}[data-theme="dark"] .vote-choices label{border-color:#3d444d}[data-theme="dark"] .wiki-index a{background:#21262d;color:#79c0ff}[data-theme="dark"] .wiki-source{border-color:#30363d}
 @media(max-width:480px){[data-theme="dark"] .account-actions{flex-wrap:wrap;justify-content:flex-end}}
+.issue-author{display:block;max-width:100%;margin-bottom:1px;overflow:hidden;color:var(--muted);font-size:10px;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+.issue-times{display:grid;gap:3px;min-width:0;line-height:1.35}
+.issue-times span{display:block;overflow-wrap:anywhere}
+.issue-times strong{color:var(--text);font-weight:550}
