@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, Issue, NewsPost, PollOption, PollVote, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, WikiPage
+from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, Issue, NewsPost, PollOption, PollOptionAttachment, PollVote, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, WikiPage
 
 
 class AttachmentInline(admin.TabularInline):
@@ -61,6 +61,12 @@ class FeaturePollAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
     search_fields = ("title", "description")
     inlines = (PollOptionInline,)
+
+
+@admin.register(PollOptionAttachment)
+class PollOptionAttachmentAdmin(admin.ModelAdmin):
+    list_display = ("original_name", "option", "uploaded_at")
+    search_fields = ("original_name", "option__label", "option__poll__title")
 
 
 @admin.register(NewsPost)

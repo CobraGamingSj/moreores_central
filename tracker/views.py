@@ -31,6 +31,7 @@ from .forms import (
     ForgotPasswordForm,
     IssueForm,
     NewsPostForm,
+    PollOptionForm,
     PasswordResetOTPForm,
     PollForm,
     SignupForm,
@@ -45,6 +46,7 @@ from .models import (
     Issue,
     NewsPost,
     PollOption,
+    PollOptionAttachment,
     PollVote,
     SiteState,
     SuggestionAttachment,
@@ -240,14 +242,42 @@ def send_tracker_email(
     sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
     if not api_key or not sender_email or not recipient_list:
         return False
+    if html_body is None:
+        display_message = message.rstrip()
+        signature = f"— {sender_name}"
+        if display_message.endswith(signature):
+            display_message = display_message[:-len(signature)].rstrip()
+        safe_subject = escape(subject)
+        safe_sender_name = escape(sender_name)
+        safe_message = escape(display_message).replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>\n")
+        html_body = f"""<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background-color:#0f172a;color:#e2e8f0;font-family:Arial,Helvetica,sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;background-color:#0f172a;margin:0;padding:24px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px;background-color:#1e293b;border:1px solid #334155;border-radius:14px;">
+          <tr>
+            <td style="padding:32px 28px 28px;">
+              <p style="margin:0 0 8px;color:#93c5fd;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;">{safe_sender_name}</p>
+              <h1 style="margin:0 0 18px;color:#60a5fa;font-size:22px;line-height:1.35;font-weight:700;overflow-wrap:anywhere;">{safe_subject}</h1>
+              <div style="color:#cbd5e1;font-size:14px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word;">{safe_message}</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
     payload = {
         "sender": {"name": sender_name, "email": sender_email},
         "to": [{"email": addr} for addr in recipient_list],
         "subject": subject,
         "textContent": message,
     }
-    if html_body is not None:
-        payload["htmlContent"] = html_body
+    payload["htmlContent"] = html_body
     payload = json.dumps(payload).encode("utf-8")
     req = urllib.request.Request(
         "https://api.brevo.com/v3/smtp/email",
@@ -771,6 +801,10 @@ def download_suggestion_comment_attachment(request, attachment_id):
     return download_file_attachment(request, SuggestionCommentAttachment, attachment_id)
 
 
+def download_poll_option_attachment(request, attachment_id):
+    return download_file_attachment(request, PollOptionAttachment, attachment_id)
+
+
 def suggestions(request):
     query = request.GET.get("q", "").strip()
     queryset = FeatureSuggestion.objects.select_related("created_by").prefetch_related("comments")
@@ -867,27 +901,31 @@ def change_suggestion_status(request, suggestion_id):
 
 
 def polls(request):
-    queryset = FeaturePoll.objects.prefetch_related("options__votes")
+    queryset = FeaturePoll.objects.prefetch_related("options__votes", "options__attachments")
     if not request.user.is_staff:
         queryset = queryset.filter(is_active=True)
     poll_entries = []
     for poll in queryset:
         options = list(poll.options.all())
-        total_votes = sum(option.votes.count() for option in options)
+        vote_records = {option.pk: sorted(option.votes.all(), key=lambda vote: vote.created_at, reverse=True) for option in options}
+        total_votes = sum(len(vote_records[option.pk]) for option in options)
         poll_entries.append({
             "poll": poll,
             "total_votes": total_votes,
             "options": [{
                 "option": option,
-                "votes": option.votes.count(),
-                "percent": round(option.votes.count() * 100 / total_votes) if total_votes else 0,
+                "votes": len(vote_records[option.pk]),
+                "percent": round(len(vote_records[option.pk]) * 100 / total_votes) if total_votes else 0,
+                "vote_records": vote_records[option.pk],
+                "attachments": list(option.attachments.all()),
             } for option in options],
         })
     user_vote = PollVote.objects.select_related("poll", "option").filter(user=request.user).first() if request.user.is_authenticated else None
     return render(request, "tracker/polls.html", {
         "poll_entries": poll_entries,
         "user_vote": user_vote,
-        "poll_form": PollForm(),
+        "poll_form": PollForm(initial={"option_count": 2}),
+        "option_forms": [PollOptionForm(prefix=f"option-{index}") for index in range(2)],
         "active_poll_count": FeaturePoll.objects.filter(is_active=True).count(),
     })
 
@@ -901,6 +939,31 @@ def create_poll(request):
             for error in errors:
                 messages.error(request, error)
         return redirect("polls")
+    option_forms = [
+        PollOptionForm(request.POST, prefix=f"option-{index}")
+        for index in range(form.cleaned_data["option_count"])
+    ]
+    if not all(option_form.is_valid() for option_form in option_forms):
+        for option_form in option_forms:
+            for errors in option_form.errors.values():
+                for error in errors:
+                    messages.error(request, error)
+        return redirect("polls")
+
+    option_labels = [option_form.cleaned_data["label"] for option_form in option_forms]
+    if len({label.casefold() for label in option_labels}) != len(option_labels):
+        messages.error(request, "Poll choice names must be unique.")
+        return redirect("polls")
+
+    files_by_option = [
+        request.FILES.getlist(f"option-files-{index}")
+        for index in range(len(option_forms))
+    ]
+    upload_error = validate_uploads([uploaded for files in files_by_option for uploaded in files])
+    if upload_error:
+        messages.error(request, upload_error)
+        return redirect("polls")
+
     with transaction.atomic():
         SiteState.objects.select_for_update().get(pk=1)
         active_count = FeaturePoll.objects.filter(is_active=True).count()
@@ -910,8 +973,14 @@ def create_poll(request):
         poll = form.save(commit=False)
         poll.created_by = request.user
         poll.save()
-        for position, label in enumerate(form.cleaned_data["options"]):
-            PollOption.objects.create(poll=poll, label=label, position=position)
+        for position, option_form in enumerate(option_forms):
+            option = PollOption.objects.create(
+                poll=poll,
+                label=option_form.cleaned_data["label"],
+                description=option_form.cleaned_data["description"],
+                position=position,
+            )
+            save_attachments(PollOptionAttachment, "option", option, files_by_option[position])
     messages.success(request, "Feature poll created.")
     return redirect("polls")
 

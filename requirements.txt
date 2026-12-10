@@ -3,3 +3,6 @@ whitenoise
 dj-database-url
 psycopg2-binary
 django-allauth[socialaccount]
+Markdown>=3.7,<4
+bleach>=6,<7
+pymdown-extensions>=10,<12

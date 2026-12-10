@@ -1,5 +1,5 @@
 {% extends "tracker/base.html" %}
-{% load markdown_extras %}
+{% load static markdown_extras %}
 {% block title %}Feature Polls · MoreOres+ Central{% endblock %}
 {% block content %}
 <section class="heading"><div><h1>Feature Polls</h1><p>Vote on ideas that could shape the next MoreOres+ updates.</p></div></section>
@@ -10,18 +10,60 @@
     {% if user.is_staff %}<form method="post" action="{% url 'set_poll_active' entry.poll.pk %}">{% csrf_token %}<input type="hidden" name="active" value="{% if entry.poll.is_active %}0{% else %}1{% endif %}"><button class="btn" type="submit">{% if entry.poll.is_active %}Close poll{% else %}Activate poll{% endif %}</button></form>{% endif %}
   </div>
   <div class="poll-options">
-    {% for option_data in entry.options %}<div class="poll-option {% if user_vote and user_vote.poll_id == entry.poll.pk and user_vote.option_id == option_data.option.pk %}chosen{% endif %}"><div class="poll-result-label"><span>{{ option_data.option.label }}</span><strong>{{ option_data.votes }} · {{ option_data.percent }}%</strong></div><div class="poll-bar"><span style="width:{{ option_data.percent }}%"></span></div></div>{% endfor %}
+    {% for option_data in entry.options %}
+      <article class="poll-option {% if user_vote and user_vote.poll_id == entry.poll.pk and user_vote.option_id == option_data.option.pk %}chosen{% endif %}">
+        <div class="poll-result-label"><span>{{ option_data.option.label }}</span><strong>{{ option_data.votes }} · {{ option_data.percent }}%</strong></div>
+        <div class="poll-bar"><span style="width:{{ option_data.percent }}%"></span></div>
+        {% if option_data.option.description %}<div class="poll-option-description markdown-body">{{ option_data.option.description|markdown }}</div>{% endif %}
+        {% if option_data.attachments %}<div class="attachments poll-option-files"><strong>Files</strong>{% for attachment in option_data.attachments %}<a href="{% url 'download_poll_option_attachment' attachment.pk %}">{{ attachment.original_name }}</a>{% endfor %}</div>{% endif %}
+        {% if option_data.vote_records %}<details class="poll-vote-times"><summary>Vote times ({{ option_data.votes }})</summary><ul>{% for vote_record in option_data.vote_records %}<li><time datetime="{{ vote_record.created_at|date:'c' }}">{{ vote_record.created_at|date:"M j, Y · g:i:s A" }} IST</time></li>{% endfor %}</ul></details>{% endif %}
+      </article>
+    {% endfor %}
   </div>
   {% if entry.poll.is_active %}
     {% if user.is_authenticated %}
-      {% if not user_vote or user_vote.poll_id == entry.poll.pk %}<form class="vote-form" method="post" action="{% url 'cast_vote' entry.poll.pk %}">{% csrf_token %}<div class="vote-choices">{% for option_data in entry.options %}<label><input type="radio" name="option" value="{{ option_data.option.pk }}" {% if user_vote and user_vote.option_id == option_data.option.pk %}checked{% endif %} required><span>{{ option_data.option.label }}</span></label>{% endfor %}</div><button class="btn primary" type="submit">{% if user_vote %}Change vote{% else %}Vote{% endif %}</button></form>{% elif user_vote %}<p class="muted">You voted in “{{ user_vote.poll.title }}”. You can change your choice in that poll.</p>{% endif %}
+      {% if not user_vote or user_vote.poll_id == entry.poll.pk %}
+        <form class="vote-form" method="post" action="{% url 'cast_vote' entry.poll.pk %}">{% csrf_token %}
+          <div class="vote-choices">{% for option_data in entry.options %}<div class="vote-choice"><label><input type="radio" name="option" value="{{ option_data.option.pk }}" {% if user_vote and user_vote.option_id == option_data.option.pk %}checked{% endif %} required><span>{{ option_data.option.label }}</span></label>{% if option_data.option.description %}<div class="vote-choice-description markdown-body">{{ option_data.option.description|markdown }}</div>{% endif %}</div>{% endfor %}</div>
+          <button class="btn primary" type="submit">{% if user_vote %}Change vote{% else %}Vote{% endif %}</button>
+        </form>
+      {% elif user_vote %}<p class="muted">You voted in “{{ user_vote.poll.title }}”. You can change your choice in that poll.</p>{% endif %}
     {% else %}<p class="muted"><a href="{% url 'login' %}">Log in</a> to vote.</p>{% endif %}
   {% else %}<p class="muted">This poll is closed.</p>{% endif %}
 </section>
 {% empty %}<section class="empty list-box"><strong>No active polls</strong>Check back when the next feature poll opens.</section>{% endfor %}
 {% if user.is_staff %}
 <section class="new-issue poll-create"><div class="section-heading"><div><h2>Create a feature poll</h2><p>{{ active_poll_count }} of 4 active poll slots used.</p></div></div>
-  {% if active_poll_count < 4 %}<form class="ticket-form" method="post" action="{% url 'create_poll' %}" >{% csrf_token %}{% for field in poll_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</div>{% endfor %}<div class="form-actions"><button class="btn primary" type="submit">Create poll</button></div></form>{% else %}<p class="muted">Close an active poll before creating another.</p>{% endif %}
+  {% if active_poll_count < 4 %}
+    <form class="ticket-form" method="post" enctype="multipart/form-data" action="{% url 'create_poll' %}">{% csrf_token %}
+      <div class="field"><label for="{{ poll_form.title.id_for_label }}">{{ poll_form.title.label }}</label>{{ poll_form.title }}</div>
+      <div class="field"><label for="{{ poll_form.description.id_for_label }}">{{ poll_form.description.label }}</label>{{ poll_form.description }}<small>Markdown supported: headings, lists, links, tables, code, blockquotes, and more.</small></div>
+      {{ poll_form.option_count }}
+      <div class="poll-entry-section"><div class="poll-entry-section-heading"><div><h3>Choices</h3><p class="muted">Add 2 to 8 choices. Each can include a Markdown description and files.</p></div><button class="btn" type="button" id="add-poll-option">＋ Add choice</button></div>
+        <div id="poll-option-list">
+          {% for option_form in option_forms %}
+            <fieldset class="poll-entry" data-poll-option>
+              <legend>Choice <span data-option-number>{{ forloop.counter }}</span></legend>
+              <button class="btn poll-remove-option" type="button" data-remove-option aria-label="Remove choice {{ forloop.counter }}">− Remove</button>
+              {% for field in option_form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.name == "description" %}<small>Markdown supported. Add headings with #, ##, or ###.</small>{% endif %}</div>{% endfor %}
+              <div class="field"><label for="option-files-{{ forloop.counter0 }}">Attach files</label><input id="option-files-{{ forloop.counter0 }}" type="file" name="option-files-{{ forloop.counter0 }}" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files total, 10 MB each.</small></div>
+            </fieldset>
+          {% endfor %}
+        </div>
+        <template id="poll-option-template">
+          <fieldset class="poll-entry" data-poll-option>
+            <legend>Choice <span data-option-number>__NUMBER__</span></legend>
+            <button class="btn poll-remove-option" type="button" data-remove-option aria-label="Remove choice __NUMBER__">− Remove</button>
+            <div class="field"><label for="id_option-__INDEX__-label">Choice name</label><input type="text" name="option-__INDEX__-label" maxlength="120" required id="id_option-__INDEX__-label" placeholder="Choice name"></div>
+            <div class="field"><label for="id_option-__INDEX__-description">Choice description</label><textarea name="option-__INDEX__-description" rows="4" maxlength="5000" id="id_option-__INDEX__-description" placeholder="Describe this choice. Markdown is supported."></textarea><small>Markdown supported. Add headings with #, ##, or ###.</small></div>
+            <div class="field"><label for="option-files-__INDEX__">Attach files</label><input id="option-files-__INDEX__" type="file" name="option-files-__INDEX__" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files total, 10 MB each.</small></div>
+          </fieldset>
+        </template>
+      </div>
+      <div class="form-actions"><button class="btn primary" type="submit">Create poll</button></div>
+    </form>
+  {% else %}<p class="muted">Close an active poll before creating another.</p>{% endif %}
 </section>
 {% endif %}
+<script src="{% static 'tracker/poll-options.js' %}" defer></script>
 {% endblock %}

@@ -157,6 +157,7 @@ class FeaturePoll(models.Model):
 class PollOption(models.Model):
     poll = models.ForeignKey(FeaturePoll, on_delete=models.CASCADE, related_name="options")
     label = models.CharField(max_length=120)
+    description = models.TextField(blank=True)
     position = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -167,10 +168,21 @@ class PollOption(models.Model):
         return self.label
 
 
+class PollOptionAttachment(models.Model):
+    option = models.ForeignKey(PollOption, on_delete=models.CASCADE, related_name="attachments")
+    file = models.FileField(upload_to="poll-option-files/%Y/%m/")
+    original_name = models.CharField(max_length=255)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.original_name
+
+
 class PollVote(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="feature_poll_vote")
     poll = models.ForeignKey(FeaturePoll, on_delete=models.CASCADE, related_name="votes")
     option = models.ForeignKey(PollOption, on_delete=models.CASCADE, related_name="votes")
+    created_at = models.DateTimeField(default=timezone.now, editable=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

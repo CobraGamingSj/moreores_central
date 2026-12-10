@@ -21,6 +21,7 @@ urlpatterns = [
     path("suggestions/<int:suggestion_id>/status/", views.change_suggestion_status, name="change_suggestion_status"),
     path("suggestion-files/<int:attachment_id>/", views.download_suggestion_attachment, name="download_suggestion_attachment"),
     path("suggestion-comment-files/<int:attachment_id>/", views.download_suggestion_comment_attachment, name="download_suggestion_comment_attachment"),
+    path("poll-option-files/<int:attachment_id>/", views.download_poll_option_attachment, name="download_poll_option_attachment"),
     path("polls/", views.polls, name="polls"),
     path("polls/new/", views.create_poll, name="create_poll"),
     path("polls/<int:poll_id>/vote/", views.cast_vote, name="cast_vote"),

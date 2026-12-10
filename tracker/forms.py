@@ -118,7 +118,7 @@ class IssueForm(forms.ModelForm):
 
 
 class CommentForm(forms.Form):
-    body = forms.CharField(max_length=5000, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Add a comment…"}))
+    body = forms.CharField(max_length=5000, widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Add a comment… Markdown is supported."}))
     guest_name = forms.CharField(max_length=80, required=False, widget=forms.TextInput(attrs={"placeholder": "Name shown with your comment (optional)"}))
 
 
@@ -133,29 +133,32 @@ class FeatureSuggestionForm(forms.ModelForm):
 
 
 class PollForm(forms.ModelForm):
-    options = forms.CharField(
-        label="Poll choices",
-        help_text="Add 2 to 8 choices, one per line.",
-        widget=forms.Textarea(attrs={"rows": 5, "placeholder": "Choice one\nChoice two"}),
-    )
+    option_count = forms.IntegerField(min_value=2, max_value=8, initial=2, widget=forms.HiddenInput())
 
     class Meta:
         model = FeaturePoll
         fields = ("title", "description")
         widgets = {
             "title": forms.TextInput(attrs={"maxlength": 180, "placeholder": "What feature should we build next?"}),
-            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "Optional context for voters."}),
+            "description": forms.Textarea(attrs={"rows": 3, "placeholder": "Optional context for voters. Markdown is supported."}),
         }
 
-    def clean_options(self):
-        options = [line.strip() for line in self.cleaned_data["options"].splitlines() if line.strip()]
-        if not 2 <= len(options) <= 8:
-            raise forms.ValidationError("Add between 2 and 8 poll choices.")
-        if len({option.casefold() for option in options}) != len(options):
-            raise forms.ValidationError("Poll choices must be unique.")
-        if any(len(option) > 120 for option in options):
-            raise forms.ValidationError("Each poll choice must be 120 characters or fewer.")
-        return options
+
+class PollOptionForm(forms.Form):
+    label = forms.CharField(
+        label="Choice name",
+        max_length=120,
+        widget=forms.TextInput(attrs={"maxlength": 120, "placeholder": "Choice name"}),
+    )
+    description = forms.CharField(
+        label="Choice description",
+        max_length=5000,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 4, "placeholder": "Describe this choice. Markdown is supported."}),
+    )
+
+    def clean_label(self):
+        return self.cleaned_data["label"].strip()
 
 
 class NewsPostForm(forms.ModelForm):
