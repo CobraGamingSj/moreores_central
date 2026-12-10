@@ -1,30 +1,144 @@
 import json
+import logging
 import os
+from datetime import timedelta
 from pathlib import Path
 import secrets
-import xml.etree.ElementTree as ET
+import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
+from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.views import LoginView, LogoutView
-from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from .forms import CommentForm, FeatureSuggestionForm, IssueForm, NewsPostForm, PollForm, SignupForm
-from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, Issue, NewsPost, PollOption, PollVote, SiteState, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, TicketSequence, WikiPage
+from .forms import (
+    CommentForm,
+    EmailOTPCodeForm,
+    FeatureSuggestionForm,
+    ForgotPasswordForm,
+    IssueForm,
+    NewsPostForm,
+    PasswordResetOTPForm,
+    PollForm,
+    SignupForm,
+)
+from .models import (
+    Attachment,
+    Comment,
+    CommentAttachment,
+    EmailOTP,
+    FeaturePoll,
+    FeatureSuggestion,
+    Issue,
+    NewsPost,
+    PollOption,
+    PollVote,
+    SiteState,
+    SuggestionAttachment,
+    SuggestionComment,
+    SuggestionCommentAttachment,
+    TicketSequence,
+    WikiPage,
+)
+
+logger = logging.getLogger(__name__)
 
 ALLOWED_FILE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".log", ".zip"}
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_FILE_COUNT = 5
 SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
+
+OTP_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+def issue_email_otp(email: str, purpose: str, user=None):
+    """Create and email a new hashed OTP, returning (sent, wait, challenge)."""
+    email = email.strip().lower()
+    now = timezone.now()
+    challenge_scope = EmailOTP.objects.filter(email__iexact=email, purpose=purpose, user=user)
+    with transaction.atomic():
+        latest = challenge_scope.select_for_update().order_by("-created_at").first()
+        if latest:
+            wait = latest.cooldown_remaining(now)
+            if wait:
+                return False, wait, latest
+
+        challenge_scope.filter(
+            used_at__isnull=True,
+            invalidated_at__isnull=True,
+        ).update(invalidated_at=now)
+
+        raw_code = "".join(secrets.choice(OTP_ALPHABET) for _ in range(8))
+        challenge = EmailOTP.objects.create(
+            email=email,
+            user=user,
+            purpose=purpose,
+            code_hash=make_password(raw_code),
+            expires_at=now + timedelta(minutes=5),
+        )
+
+    action_label = "verify your new account" if purpose == EmailOTP.PURPOSE_SIGNUP else "reset your password"
+    subject = "MoreOres+ Central · Your verification code"
+    body = (
+        "Hello,\n\n"
+        f"Use this 8-character code to {action_label} on MoreOres+ Central:\n\n"
+        f"    {raw_code}\n\n"
+        "The code expires in 5 minutes and allows up to 5 attempts.\n"
+        "If you did not request it, you can safely ignore this email.\n\n"
+        "— MoreOres+ Central"
+    )
+    if not send_tracker_email(subject, body, [email]):
+        EmailOTP.objects.filter(pk=challenge.pk, used_at__isnull=True).update(invalidated_at=timezone.now())
+        return False, 0, challenge
+    return True, 0, challenge
+
+
+def verify_email_otp(challenge_id: int, purpose: str, submitted_code: str, *, email=None, user=None):
+    """Check one session-bound challenge and atomically consume or count an attempt."""
+    with transaction.atomic():
+        try:
+            challenge = EmailOTP.objects.select_for_update().get(pk=challenge_id, purpose=purpose)
+        except EmailOTP.DoesNotExist:
+            return False, "The code is invalid or expired. Request a new code and try again."
+
+        if email is not None and challenge.email.casefold() != email.casefold():
+            return False, "The code is invalid or expired. Request a new code and try again."
+        if user is not None and challenge.user_id != user.pk:
+            return False, "The code is invalid or expired. Request a new code and try again."
+        if challenge.used_at or challenge.invalidated_at or challenge.is_expired():
+            if not challenge.used_at and not challenge.invalidated_at:
+                challenge.invalidated_at = timezone.now()
+                challenge.save(update_fields=["invalidated_at"])
+            return False, "The code is invalid or expired. Request a new code and try again."
+        if challenge.attempts >= 5:
+            challenge.invalidated_at = timezone.now()
+            challenge.save(update_fields=["invalidated_at"])
+            return False, "The code is invalid or expired. Request a new code and try again."
+
+        if not check_password(submitted_code, challenge.code_hash):
+            challenge.attempts += 1
+            update_fields = ["attempts"]
+            if challenge.attempts >= 5:
+                challenge.invalidated_at = timezone.now()
+                update_fields.append("invalidated_at")
+            challenge.save(update_fields=update_fields)
+            return False, "The code is invalid or expired. Request a new code and try again."
+
+        challenge.used_at = timezone.now()
+        challenge.save(update_fields=["used_at"])
+        return True, ""
 
 def validate_uploads(uploads):
     if len(uploads) > MAX_FILE_COUNT:
@@ -83,9 +197,8 @@ def save_attachments(attachment_model, parent_field, parent, uploads):
 def send_tracker_email(subject, message, recipient_list):
     api_key = os.environ.get("BREVO_API_KEY", "").strip()
     sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
-    print("BREVO CHECK:", bool(api_key), sender_email, recipient_list)
     if not api_key or not sender_email or not recipient_list:
-        return
+        return False
     payload = json.dumps({
         "sender": {"name": "MoreOres+ Issue Tracker", "email": sender_email},
         "to": [{"email": addr} for addr in recipient_list],
@@ -105,12 +218,12 @@ def send_tracker_email(subject, message, recipient_list):
     )
     try:
         with urllib.request.urlopen(req, timeout=8) as resp:
-            print("BREVO RESP:", resp.status, resp.read().decode("utf-8", errors="ignore"))
-            resp.read()
-    except urllib.error.HTTPError as e:
-        print("EMAIL ERROR:", e.code, e.read().decode("utf-8", errors="ignore"))
-    except Exception as e:
-        print("EMAIL ERROR:", repr(e))
+            return 200 <= resp.status < 300
+    except urllib.error.HTTPError as exc:
+        logger.warning("Brevo email request failed with HTTP status %s", exc.code)
+    except Exception:
+        logger.exception("Brevo email request failed")
+    return False
 
 
 
@@ -128,33 +241,43 @@ def signup(request):
         return redirect("home")
     form = SignupForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            state = SiteState.objects.select_for_update().get(pk=1)
-            is_first_account = not state.admin_bootstrapped and not get_user_model().objects.exists()
-            if is_first_account and not settings.DEBUG:
-                provided_code = form.cleaned_data.get("admin_setup_code", "")
-                setup_code = settings.FIRST_ADMIN_SETUP_CODE
-                if not setup_code or not secrets.compare_digest(provided_code.encode("utf-8"), setup_code.encode("utf-8")):
-                    form.add_error(None, "The first account needs the one-time administrator setup code configured on the server.")
-                    return render(request, "registration/signup.html", {
-                        "form": form,
-                        "is_first_account": True,
-                        "debug": settings.DEBUG,
-                    })
-            user = form.save(commit=False)
-            if is_first_account:
-                user.is_staff = True
-                user.is_superuser = True
-            user.save()
-            if is_first_account:
-                state.admin_bootstrapped = True
-                state.save(update_fields=["admin_bootstrapped"])
-        login(request, user)
-        if is_first_account:
-            messages.success(request, "Your account is the tracker administrator.")
+        UserModel = get_user_model()
+        state = SiteState.objects.get(pk=1)
+        is_first_account = not state.admin_bootstrapped and not UserModel.objects.exists()
+        admin_setup_approved = settings.DEBUG or not is_first_account
+        if is_first_account and not settings.DEBUG:
+            provided_code = form.cleaned_data.get("admin_setup_code", "")
+            setup_code = settings.FIRST_ADMIN_SETUP_CODE
+            if not setup_code or not secrets.compare_digest(provided_code.encode("utf-8"), setup_code.encode("utf-8")):
+                form.add_error(None, "The first account needs the one-time administrator setup code configured on the server.")
+                return render(request, "registration/signup.html", {
+                    "form": form,
+                    "is_first_account": True,
+                    "debug": settings.DEBUG,
+                })
+            admin_setup_approved = True
+
+        pending_user = form.save(commit=False)
+        request.session["pending_signup"] = {
+            "username": pending_user.username,
+            "email": form.cleaned_data["email"],
+            "password_hash": pending_user.password,
+            "admin_setup_approved": admin_setup_approved,
+        }
+        request.session.set_expiry(30 * 60)
+        sent, wait, challenge = issue_email_otp(
+            form.cleaned_data["email"], EmailOTP.PURPOSE_SIGNUP
+        )
+        if challenge:
+            request.session["signup_otp_id"] = challenge.pk
+        if sent:
+            messages.info(request, "A verification code was sent to your email address.")
+        elif wait:
+            messages.info(request, "A verification code was recently requested. Use it or wait for the resend timer.")
         else:
-            messages.success(request, "Your account has been created.")
-        return redirect("home")
+            messages.error(request, "We could not send the email right now. You can try again when the resend timer ends.")
+        return redirect("signup_verify")
+
     state = SiteState.objects.get(pk=1)
     is_first_account = not state.admin_bootstrapped and not get_user_model().objects.exists()
     return render(request, "registration/signup.html", {
@@ -163,6 +286,242 @@ def signup(request):
         "debug": settings.DEBUG,
     })
 
+
+def signup_verify_view(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    pending = request.session.get("pending_signup")
+    if not pending:
+        return redirect("signup")
+
+    email = pending["email"]
+    challenge_id = request.session.get("signup_otp_id")
+    challenge = EmailOTP.objects.filter(
+        pk=challenge_id,
+        email__iexact=email,
+        purpose=EmailOTP.PURPOSE_SIGNUP,
+    ).first() if challenge_id else None
+
+    if request.method == "POST" and request.POST.get("action") == "resend":
+        sent, wait, new_challenge = issue_email_otp(email, EmailOTP.PURPOSE_SIGNUP)
+        if new_challenge:
+            request.session["signup_otp_id"] = new_challenge.pk
+        if sent:
+            messages.success(request, "A new verification code was sent to your email address.")
+        elif wait:
+            messages.warning(request, f"Please wait {wait} seconds before requesting another code.")
+        else:
+            messages.error(request, "We could not send the email right now. Please try again when the timer ends.")
+        return redirect("signup_verify")
+
+    form = EmailOTPCodeForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        UserModel = get_user_model()
+        from allauth.account.models import EmailAddress
+
+        error = ""
+        user = None
+        with transaction.atomic():
+            state = SiteState.objects.select_for_update().get(pk=1)
+            is_first_account = not state.admin_bootstrapped and not UserModel.objects.exists()
+            if UserModel.objects.filter(username__iexact=pending["username"]).exists():
+                error = "That username was just taken. Please start signup again."
+            elif UserModel.objects.filter(email__iexact=email).exists() or EmailAddress.objects.filter(email__iexact=email).exists():
+                error = "An account with this email address was just created. Please log in instead."
+            elif is_first_account and not pending.get("admin_setup_approved") and not settings.DEBUG:
+                error = "The first account needs the administrator setup code. Please restart signup."
+            elif not challenge_id:
+                error = "The code is invalid or expired. Request a new code and try again."
+            else:
+                ok, error = verify_email_otp(
+                    challenge_id,
+                    EmailOTP.PURPOSE_SIGNUP,
+                    form.cleaned_data["otp_code"],
+                    email=email,
+                )
+                if ok:
+                    user = UserModel(
+                        username=pending["username"],
+                        email=email,
+                        password=pending["password_hash"],
+                        is_staff=is_first_account,
+                        is_superuser=is_first_account,
+                    )
+                    user.save()
+                    EmailAddress.objects.create(
+                        user=user,
+                        email=email,
+                        primary=True,
+                        verified=True,
+                    )
+                    if is_first_account:
+                        state.admin_bootstrapped = True
+                        state.save(update_fields=["admin_bootstrapped"])
+
+        if error:
+            messages.error(request, error)
+        else:
+            request.session.pop("pending_signup", None)
+            request.session.pop("signup_otp_id", None)
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            if user.is_superuser:
+                messages.success(request, "Email verified. Your account is the MoreOres+ Central administrator.")
+            else:
+                messages.success(request, "Email verified and account created. Welcome to MoreOres+ Central.")
+            return redirect("home")
+    elif request.method == "POST":
+        if form.errors.get("otp_code") and challenge_id:
+            verify_email_otp(
+                challenge_id,
+                EmailOTP.PURPOSE_SIGNUP,
+                "",
+                email=email,
+            )
+        messages.error(request, "Enter the 8-character code from your email.")
+
+    challenge = EmailOTP.objects.filter(
+        pk=request.session.get("signup_otp_id"),
+        email__iexact=email,
+        purpose=EmailOTP.PURPOSE_SIGNUP,
+    ).first() if request.session.get("signup_otp_id") else None
+    return render(request, "tracker/signup_verify.html", {
+        "form": form,
+        "email": email,
+        "cooldown": challenge.cooldown_remaining() if challenge else 0,
+    })
+
+
+def _find_password_reset_user(identifier):
+    UserModel = get_user_model()
+    matches = list(
+        UserModel.objects.filter(
+            Q(username__iexact=identifier) | Q(email__iexact=identifier),
+            is_active=True,
+        ).exclude(email="").distinct()[:2]
+    )
+    if len(matches) == 1 and matches[0].email.strip():
+        return matches[0]
+    return None
+
+
+def _reset_challenge_state(request):
+    pending = request.session.get("password_reset") or {}
+    UserModel = get_user_model()
+    user = UserModel.objects.filter(pk=pending.get("user_id"), is_active=True).first() if pending.get("user_id") else None
+    challenge = EmailOTP.objects.filter(
+        pk=pending.get("otp_id"),
+        purpose=EmailOTP.PURPOSE_RESET,
+        user=user,
+    ).first() if user and pending.get("otp_id") else None
+    if challenge:
+        cooldown = challenge.cooldown_remaining()
+    else:
+        resend_after = pending.get("resend_after", 0)
+        cooldown = max(0, int(float(resend_after) - timezone.now().timestamp() + 0.999))
+    return pending, user, challenge, cooldown
+
+
+def forgot_password_view(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    form = ForgotPasswordForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        user = _find_password_reset_user(form.cleaned_data["identifier"].strip())
+        now = timezone.now()
+        challenge = None
+        if user:
+            sent, wait, challenge = issue_email_otp(user.email, EmailOTP.PURPOSE_RESET, user=user)
+            if not challenge:
+                challenge = EmailOTP.objects.filter(
+                    user=user,
+                    purpose=EmailOTP.PURPOSE_RESET,
+                ).order_by("-created_at").first()
+            resend_after = now.timestamp() + (wait or 60)
+        else:
+            resend_after = now.timestamp() + 60
+
+        request.session["password_reset"] = {
+            "user_id": user.pk if user else None,
+            "otp_id": challenge.pk if challenge else None,
+            "resend_after": resend_after,
+        }
+        request.session.set_expiry(30 * 60)
+        messages.info(request, "If an active account matches those details, an email with next steps will arrive shortly.")
+        return redirect("reset_password_verify")
+
+    return render(request, "tracker/forgot_password.html", {"form": form})
+
+
+def reset_password_verify_view(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    pending, user, challenge, cooldown = _reset_challenge_state(request)
+    if not pending:
+        return redirect("forgot_password")
+
+    if request.method == "POST" and request.POST.get("action") == "resend":
+        now = timezone.now()
+        if user:
+            sent, wait, new_challenge = issue_email_otp(user.email, EmailOTP.PURPOSE_RESET, user=user)
+            if new_challenge:
+                pending["otp_id"] = new_challenge.pk
+            if wait:
+                pending["resend_after"] = now.timestamp() + wait
+            else:
+                pending["resend_after"] = now.timestamp() + 60
+        else:
+            pending["resend_after"] = now.timestamp() + 60
+        request.session["password_reset"] = pending
+        messages.info(request, "If an active account matches those details, you can use the recent code or request another when the timer ends.")
+        return redirect("reset_password_verify")
+
+    form = PasswordResetOTPForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        if not user or not challenge:
+            messages.error(request, "The code is invalid or expired. Request a new code and try again.")
+        else:
+            with transaction.atomic():
+                locked_user = get_user_model().objects.select_for_update().filter(pk=user.pk, is_active=True).first()
+                if not locked_user:
+                    verified = False
+                else:
+                    verified, _ = verify_email_otp(
+                        challenge.pk,
+                        EmailOTP.PURPOSE_RESET,
+                        form.cleaned_data["otp_code"],
+                        email=locked_user.email,
+                        user=locked_user,
+                    )
+                    if verified:
+                        locked_user.set_password(form.cleaned_data["new_password"])
+                        locked_user.save(update_fields=["password"])
+            if verified:
+                request.session.pop("password_reset", None)
+                messages.success(request, "Your password has been reset. You can now log in.")
+                return redirect("login")
+            messages.error(request, "The code is invalid or expired. Request a new code and try again.")
+    elif request.method == "POST":
+        if form.errors.get("otp_code") and user and challenge:
+            with transaction.atomic():
+                locked_user = get_user_model().objects.select_for_update().filter(pk=user.pk, is_active=True).first()
+                if locked_user:
+                    verify_email_otp(
+                        challenge.pk,
+                        EmailOTP.PURPOSE_RESET,
+                        "",
+                        email=locked_user.email,
+                        user=locked_user,
+                    )
+        messages.error(request, "Please correct the errors below.")
+
+    _, user, challenge, cooldown = _reset_challenge_state(request)
+    return render(request, "tracker/reset_password.html", {
+        "form": form,
+        "cooldown": cooldown,
+    })
 
 @require_POST
 def guest_mode(request):

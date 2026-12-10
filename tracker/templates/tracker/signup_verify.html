@@ -1,0 +1,26 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}Verify email · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="auth-card">
+  <h1>Verify your email</h1>
+  <p>Enter the 8-character code sent to <strong>{{ email }}</strong>. It expires in 5 minutes.</p>
+  <form method="post" class="ticket-form">
+    {% csrf_token %}
+    <div class="field">
+      <label for="{{ form.otp_code.id_for_label }}">{{ form.otp_code.label }}</label>
+      {{ form.otp_code }}
+      {% for error in form.otp_code.errors %}<span class="form-error">{{ error }}</span>{% endfor %}
+    </div>
+    <button class="btn primary" type="submit">Verify email and create account</button>
+  </form>
+  <form method="post" class="ticket-form" style="margin-top: 12px">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="resend">
+    <button class="btn" type="submit" data-otp-resend data-cooldown="{{ cooldown }}">Resend code</button>
+    <small class="muted" data-otp-countdown aria-live="polite"></small>
+  </form>
+  <p class="auth-switch">Wrong details? <a href="{% url 'signup' %}">Start signup again</a>.</p>
+</section>
+<script src="{% static 'tracker/otp-cooldown.js' %}" defer></script>
+{% endblock %}

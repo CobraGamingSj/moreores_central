@@ -30,4 +30,7 @@ urlpatterns = [
     path("wiki/", views.wiki, name="wiki"),
     path("ads.txt", views.ads_txt, name="ads_txt"),
     path("favicon.ico", RedirectView.as_view(url="/static/tracker/moreores-gem.png", permanent=True)),
+    path("signup/verify/", views.signup_verify_view, name="signup_verify"),
+    path("forgot-password/", views.forgot_password_view, name="forgot_password"),
+    path("reset-password/", views.reset_password_verify_view, name="reset_password_verify"),
 ]

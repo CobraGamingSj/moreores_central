@@ -1,17 +1,18 @@
+import math
+
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models
+from django.utils import timezone
 
 VERSION_VALIDATOR = RegexValidator(
     regex=r"^\d+(?:\.\d+)*$",
     message="Enter a version using numbers and dots, such as 1.21.6 or 26.3.",
 )
 
-
 class SiteState(models.Model):
     admin_bootstrapped = models.BooleanField(default=False)
-
 
 class TicketSequence(models.Model):
     LOADER_CHOICES = [("fabric", "Fabric"), ("neoforge", "NeoForge")]
@@ -21,7 +22,6 @@ class TicketSequence(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["loader", "version"], name="unique_loader_version_sequence")]
-
 
 class Issue(models.Model):
     LOADER_CHOICES = [("fabric", "Fabric"), ("neoforge", "NeoForge")]
@@ -203,3 +203,41 @@ class WikiPage(models.Model):
 
     def __str__(self):
         return self.title
+
+class EmailOTP(models.Model):
+    PURPOSE_SIGNUP = "signup"
+    PURPOSE_RESET = "reset"
+    PURPOSE_CHOICES = [
+        (PURPOSE_SIGNUP, "Signup Verification"),
+        (PURPOSE_RESET, "Password Reset"),
+    ]
+
+    email = models.EmailField(db_index=True)
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="email_otps",
+    )
+    purpose = models.CharField(max_length=16, choices=PURPOSE_CHOICES)
+    code_hash = models.CharField(max_length=128)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    expires_at = models.DateTimeField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    invalidated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [
+            models.Index(fields=["email", "purpose", "created_at"], name="emailotp_email_purpose_idx"),
+            models.Index(fields=["user", "purpose", "created_at"], name="emailotp_user_purpose_idx"),
+        ]
+
+    def is_expired(self):
+        return timezone.now() >= self.expires_at
+
+    def cooldown_remaining(self, now=None):
+        now = now or timezone.now()
+        remaining = 60 - (now - self.created_at).total_seconds()
+        return max(0, math.ceil(remaining))

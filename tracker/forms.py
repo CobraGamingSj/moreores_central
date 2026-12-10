@@ -1,6 +1,9 @@
 from django import forms
+from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 from .models import FeaturePoll, FeatureSuggestion, Issue, NewsPost, VERSION_VALIDATOR
 
@@ -18,6 +21,76 @@ class SignupForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("username", "email", "password1", "password2")
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        if get_user_model().objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("A user with that username already exists.")
+        return username
+
+    def clean_email(self):
+        email = self.cleaned_data["email"].strip().lower()
+        UserModel = get_user_model()
+        if UserModel.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("An account with this email address already exists.")
+        from allauth.account.models import EmailAddress
+        if EmailAddress.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("An account with this email address already exists.")
+        return email
+
+
+class ForgotPasswordForm(forms.Form):
+    identifier = forms.CharField(
+        label="Username or email address",
+        max_length=254,
+        widget=forms.TextInput(attrs={"autocomplete": "username", "autocapitalize": "none"}),
+    )
+
+
+class EmailOTPCodeForm(forms.Form):
+    otp_code = forms.RegexField(
+        label="8-character verification code",
+        regex=r"(?i)^[A-HJ-NP-Z2-9]{8}$",
+        error_messages={"invalid": "Enter the 8-character code from your email."},
+        strip=True,
+        max_length=8,
+        widget=forms.TextInput(attrs={
+            "autocomplete": "one-time-code",
+            "autocapitalize": "characters",
+            "maxlength": "8",
+            "placeholder": "ABCD2345",
+            "spellcheck": "false",
+        }),
+    )
+
+    def clean_otp_code(self):
+        return self.cleaned_data["otp_code"].upper()
+
+
+class PasswordResetOTPForm(EmailOTPCodeForm):
+    new_password = forms.CharField(
+        label="New password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+    confirm_password = forms.CharField(
+        label="Confirm new password",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        new_password = cleaned_data.get("new_password")
+        confirm_password = cleaned_data.get("confirm_password")
+        if new_password and confirm_password and new_password != confirm_password:
+            self.add_error("confirm_password", "The passwords do not match.")
+        if new_password:
+            try:
+                validate_password(new_password)
+            except ValidationError as exc:
+                self.add_error("new_password", exc)
+        return cleaned_data
 
 
 class IssueForm(forms.ModelForm):
