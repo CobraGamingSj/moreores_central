@@ -26,9 +26,8 @@
     <div class="field"><label for="{{ suggestion_form.title.id_for_label }}">Suggestion name <span class="required">*</span></label>{{ suggestion_form.title }}</div>
     <div class="field"><label for="{{ suggestion_form.description.id_for_label }}">Description <span class="required">*</span></label>{{ suggestion_form.description }}<small>Markdown supported: headings, lists, bold, italic, and inline code.</small></div>
     <div class="form-row"><div class="field"><label for="suggestion-files">Upload files</label><input id="suggestion-files" type="file" name="files" multiple accept=".png,.jpg,.jpeg,.gif,.webp,.txt,.log,.zip"><small>Up to 5 files, 10 MB each.</small></div>{% if not user.is_authenticated %}<div class="field"><label for="suggestion-guest-name">Name</label><input id="suggestion-guest-name" name="guest_name" maxlength="80" placeholder="Guest (optional)"></div>{% endif %}</div>
-    <div class="field"><label for="suggestion-initial-comment">Start the discussion <span class="muted">(optional)</span></label><textarea id="suggestion-initial-comment" name="initial_comment" rows="3" maxlength="5000" placeholder="Add context or a question."></textarea></div>
+    <div class="field"><label for="suggestion-initial-comment">Start the discussion <span class="muted">(optional)</span></label><textarea id="suggestion-initial-comment" name="initial_comment" rows="3" maxlength="5000" placeholder="Add context or a question." data-markdown-preview="true"></textarea></div>
     <div class="form-actions"><button class="btn primary" type="submit">Post suggestion</button></div>
   </form>
 </section>
-<script src="{% static 'tracker/app.js' %}" defer></script>
 {% endblock %}

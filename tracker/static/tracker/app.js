@@ -1,75 +1,90 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const description = document.getElementById("id_description");
-  if (!description) return;
-  const preview = document.createElement("div");
-  preview.className = "markdown-preview";
-  preview.hidden = true;
-  const tabs = document.createElement("div");
-  tabs.className = "editor-tabs";
-  const write = document.createElement("button");
-  const show = document.createElement("button");
-  write.type = show.type = "button";
-  write.textContent = "Write";
-  show.textContent = "Preview";
-  write.className = "selected";
-  tabs.append(write, show);
-  description.parentNode.insertBefore(tabs, description);
-  description.insertAdjacentElement("afterend", preview);
-  function escapeText(value) {
-    return value.replace(/[&<>"']/g, function (c) {
-      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
-    });
+  const previewUrl = document.body.dataset.markdownPreviewUrl;
+
+  function setSelectedButton(button, selected) {
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", selected ? "true" : "false");
   }
-  function renderMarkdown(value) {
-    const tick = String.fromCharCode(96);
-    let listType = null;
-    let output = "";
-    escapeText(value).split(/\r?\n/).forEach(function (line) {
-      let match = line.match(/^[-*] (.*)$/);
-      let kind = "ul";
-      if (!match) {
-        match = line.match(/^\d+\. (.*)$/);
-        kind = "ol";
-      }
-      if (match) {
-        if (listType !== kind) {
-          if (listType) output += "</" + listType + ">";
-          output += "<" + kind + ">";
-          listType = kind;
-        }
-        output += "<li>" + match[1] + "</li>";
-        return;
-      }
-      if (listType) {
-        output += "</" + listType + ">";
-        listType = null;
-      }
-      if (!line) return;
-      let heading = line.match(/^(#{1,3}) (.*)$/);
-      if (heading) {
-        output += "<h" + heading[1].length + ">" + heading[2] + "</h" + heading[1].length + ">";
-        return;
-      }
-      const codePattern = new RegExp(tick + "([^" + tick + "]+)" + tick, "g");
-      const text = line.replace(codePattern, "<code>$1</code>")
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g, "<em>$1</em>");
-      output += "<p>" + text + "</p>";
-    });
-    if (listType) output += "</" + listType + ">";
-    return output;
-  }
-  show.addEventListener("click", function () {
-    preview.innerHTML = renderMarkdown(description.value);
-    description.hidden = true;
-    preview.hidden = false;
-    show.classList.add("selected");
-    write.classList.remove("selected");
-  });
-  write.addEventListener("click", function () {
-    description.hidden = false;
+
+  function initializeEditor(textarea) {
+    if (textarea.dataset.markdownPreviewReady === "true") return;
+    textarea.dataset.markdownPreviewReady = "true";
+
+    const tabs = document.createElement("div");
+    tabs.className = "editor-tabs";
+    tabs.setAttribute("role", "group");
+
+    const write = document.createElement("button");
+    const show = document.createElement("button");
+    write.type = show.type = "button";
+    write.textContent = "Write";
+    show.textContent = "Preview";
+    setSelectedButton(write, true);
+    setSelectedButton(show, false);
+    tabs.append(write, show);
+
+    const preview = document.createElement("div");
+    preview.className = "markdown-preview markdown-body";
     preview.hidden = true;
-    write.classList.add("selected");
-    show.classList.remove("selected");
+    preview.setAttribute("role", "region");
+    preview.setAttribute("aria-label", "Markdown preview");
+    preview.setAttribute("aria-live", "polite");
+
+    textarea.parentNode.insertBefore(tabs, textarea);
+    textarea.insertAdjacentElement("afterend", preview);
+
+    write.addEventListener("click", function () {
+      textarea.hidden = false;
+      preview.hidden = true;
+      setSelectedButton(write, true);
+      setSelectedButton(show, false);
+      textarea.focus();
+    });
+
+    show.addEventListener("click", async function () {
+      textarea.hidden = true;
+      preview.hidden = false;
+      preview.textContent = "Rendering preview…";
+      setSelectedButton(write, false);
+      setSelectedButton(show, true);
+
+      const form = textarea.closest("form");
+      const csrfToken = form?.querySelector('[name="csrfmiddlewaretoken"]')?.value;
+      if (!previewUrl || !csrfToken) {
+        preview.textContent = "Preview is unavailable for this form.";
+        return;
+      }
+
+      try {
+        const response = await fetch(previewUrl, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+            "X-CSRFToken": csrfToken
+          },
+          body: new URLSearchParams({ markdown: textarea.value })
+        });
+        if (!response.ok) throw new Error("Preview request failed");
+        const result = await response.json();
+        preview.innerHTML = result.html;
+      } catch (error) {
+        preview.textContent = "Preview could not be loaded. Switch to Write and try again.";
+      }
+    });
+  }
+
+  function initializeEditorsWithin(node) {
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+    if (node.matches("textarea[data-markdown-preview]")) initializeEditor(node);
+    node.querySelectorAll("textarea[data-markdown-preview]").forEach(initializeEditor);
+  }
+
+  initializeEditorsWithin(document.body);
+  const observer = new MutationObserver(function (records) {
+    records.forEach(function (record) {
+      record.addedNodes.forEach(initializeEditorsWithin);
+    });
   });
+  observer.observe(document.body, { childList: true, subtree: true });
 });
