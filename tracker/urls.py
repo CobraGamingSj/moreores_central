@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from django.views.generic import RedirectView, TemplateView
 
 urlpatterns = [
     path("sitemap.xml", views.sitemap, name="sitemap"),
@@ -28,4 +29,5 @@ urlpatterns = [
     path("news/new/", views.create_news_post, name="create_news_post"),
     path("wiki/", views.wiki, name="wiki"),
     path("ads.txt", views.ads_txt, name="ads_txt"),
+    path("favicon.ico", RedirectView.as_view(url="/static/tracker/moreores-gem.png", permanent=True)),
 ]
