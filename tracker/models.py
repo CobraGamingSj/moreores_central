@@ -190,7 +190,18 @@ class PollVote(models.Model):
 
 
 class NewsPost(models.Model):
+    PRIORITY_NORMAL = "normal"
+    PRIORITY_IMPORTANT = "important"
+    PRIORITY_CRITICAL = "critical"
+    PRIORITY_CHOICES = [
+        (PRIORITY_NORMAL, "Normal"),
+        (PRIORITY_IMPORTANT, "Important"),
+        (PRIORITY_CRITICAL, "Critical"),
+    ]
+
     title = models.CharField(max_length=180)
+    summary = models.CharField(max_length=280, blank=True, default="")
+    priority = models.CharField(max_length=12, choices=PRIORITY_CHOICES, default=PRIORITY_NORMAL)
     body = models.TextField()
     author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="news_posts")
     published_at = models.DateTimeField(auto_now_add=True)
@@ -200,6 +211,39 @@ class NewsPost(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class CommunityNotification(models.Model):
+    TYPE_POLL = "poll"
+    TYPE_ANNOUNCEMENT = "announcement"
+    TYPE_CHOICES = [
+        (TYPE_POLL, "Poll"),
+        (TYPE_ANNOUNCEMENT, "Announcement"),
+    ]
+    PRIORITY_NORMAL = "normal"
+    PRIORITY_IMPORTANT = "important"
+    PRIORITY_CRITICAL = "critical"
+    PRIORITY_CHOICES = [
+        (PRIORITY_NORMAL, "Normal"),
+        (PRIORITY_IMPORTANT, "Important"),
+        (PRIORITY_CRITICAL, "Critical"),
+    ]
+
+    source_type = models.CharField(max_length=16, choices=TYPE_CHOICES)
+    source_id = models.PositiveBigIntegerField()
+    title = models.CharField(max_length=180)
+    summary = models.CharField(max_length=280, blank=True, default="")
+    priority = models.CharField(max_length=12, choices=PRIORITY_CHOICES, default=PRIORITY_NORMAL)
+    target_path = models.CharField(max_length=512)
+    published_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [models.UniqueConstraint(fields=["source_type", "source_id"], name="unique_notification_source")]
+        indexes = [models.Index(fields=["published_at", "id"], name="notification_pub_id_idx")]
+
+    def __str__(self):
+        return f"{self.get_source_type_display()}: {self.title}"
 
 
 class NewsAttachment(models.Model):

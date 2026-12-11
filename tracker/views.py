@@ -22,7 +22,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.html import escape
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
     CommentForm,
@@ -40,6 +40,7 @@ from .models import (
     Attachment,
     Comment,
     CommentAttachment,
+    CommunityNotification,
     EmailOTP,
     FeaturePoll,
     FeatureSuggestion,
@@ -1072,4 +1073,47 @@ def ads_txt(request):
 
 def privacy_policy(request):
     return render(request, "tracker/privacy_policy.html")
+
+
+@require_GET
+def api_notifications(request):
+    def json_response(data, status=200):
+        response = JsonResponse(data, status=status)
+        response["Cache-Control"] = "public, max-age=60, s-maxage=60"
+        return response
+
+    raw_limit = request.GET.get("limit", "50")
+    try:
+        limit = int(raw_limit)
+    except (TypeError, ValueError):
+        return json_response({"error": "limit must be an integer."}, status=400)
+    limit = min(max(limit, 1), 100)
+
+    published = CommunityNotification.objects.filter(published_at__lte=timezone.now())
+    raw_cursor = request.GET.get("after_id")
+    if raw_cursor is None:
+        cursor = published.order_by("-id").values_list("id", flat=True).first() or 0
+        return json_response({"items": [], "next_cursor": cursor, "has_more": False})
+
+    try:
+        cursor = int(raw_cursor)
+    except (TypeError, ValueError):
+        return json_response({"error": "after_id must be a non-negative integer."}, status=400)
+    if cursor < 0:
+        return json_response({"error": "after_id must be a non-negative integer."}, status=400)
+
+    records = list(published.filter(id__gt=cursor).order_by("id")[:limit + 1])
+    has_more = len(records) > limit
+    records = records[:limit]
+    items = [{
+        "id": record.pk,
+        "type": record.source_type,
+        "title": record.title,
+        "summary": record.summary,
+        "priority": record.priority,
+        "url": f"{settings.SITE_URL.rstrip('/')}{record.target_path}",
+        "published_at": record.published_at.isoformat().replace("+00:00", "Z"),
+    } for record in records]
+    next_cursor = records[-1].pk if records else cursor
+    return json_response({"items": items, "next_cursor": next_cursor, "has_more": has_more})
 

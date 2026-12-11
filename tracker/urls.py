@@ -3,6 +3,7 @@ from . import views
 from django.views.generic import RedirectView, TemplateView
 
 urlpatterns = [
+    path("api/v1/notifications/", views.api_notifications, name="api_notifications"),
     path("sitemap.xml", views.sitemap, name="sitemap"),
     path("robots.txt", views.robots_txt, name="robots_txt"),
     path("", views.home, name="home"),

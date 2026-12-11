@@ -163,9 +163,15 @@ class PollOptionForm(forms.Form):
 
 
 class NewsPostForm(forms.ModelForm):
+    summary = forms.CharField(
+        label="Short description",
+        max_length=280,
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "A short summary shown in game."}),
+    )
+
     class Meta:
         model = NewsPost
-        fields = ("title", "body")
+        fields = ("title", "summary", "priority", "body")
         widgets = {
             "title": forms.TextInput(attrs={"maxlength": 180, "placeholder": "Announcement title"}),
             "body": forms.Textarea(attrs={"rows": 8, "placeholder": "Share a development update or announcement. Markdown is supported.", "data-markdown-preview": "true"}),
