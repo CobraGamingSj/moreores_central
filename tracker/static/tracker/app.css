@@ -107,3 +107,6 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
         margin: 0 auto;
     }
 }
+ins.adsbygoogle[data-ad-status="unfilled"] {
+    display: none !important;
+}
