@@ -25,7 +25,7 @@
       "url": "https://moreores-central.vercel.app/"
     }
   </script>
-  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=central-markdown-5"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=central-markdown-6"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
@@ -40,20 +40,42 @@
   <nav class="account-actions" aria-label="Account">
     <button class="btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span class="theme-symbol" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span></button>
     {% if user.is_authenticated %}
-      <span class="account-label">{% if user.is_superuser %}Admin{% else %}{{ user.username }}{% endif %}</span>
-      {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Admin</a>{% endif %}
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Log out</button></form>
+    <span class="account-label">{% if user.is_superuser %}Admin{% else %}{{ user.username }}{% endif %}</span>
+    {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Admin</a>{% endif %}
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Log out</button></form>
     {% else %}
-      <a class="btn" href="{% url 'login' %}">Log in</a>
-      <a class="btn" href="{% url 'signup' %}">Sign up</a>
-      {% if request.session.guest_mode %}<span class="account-label">Guest account</span>{% else %}<form method="post" action="{% url 'guest' %}">{% csrf_token %}<button class="btn" type="submit">Continue as guest</button></form>{% endif %}
+    <a class="btn" href="{% url 'login' %}">Log in</a>
+    <a class="btn" href="{% url 'signup' %}">Sign up</a>
+    {% if request.session.guest_mode %}<span class="account-label">Guest account</span>{% else %}<form method="post" action="{% url 'guest' %}">{% csrf_token %}<button class="btn" type="submit">Continue as guest</button></form>{% endif %}
     {% endif %}
   </nav>
 </div></header>
-<main class="wrap">
-  {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
-  {% block content %}{% endblock %}
-</main>
+
+<div class="page-shell">
+  {% block page_ads_left %}
+  <aside class="ad-rail ad-rail-left" aria-label="Advertisement">
+    <div class="ad-slot">
+      <!-- Side banner ad -->
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-3962401365591781"
+           data-ad-slot="4223954377"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>
+        (adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </div>
+  </aside>
+  {% endblock %}
+
+  <main class="wrap">
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block page_ads_right %}{% endblock %}
+</div>
 <footer>
   <div class="wrap">
     <span>MoreOres+ · Central</span>
