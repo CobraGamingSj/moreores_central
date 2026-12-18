@@ -1,0 +1,31 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras %}
+{% block title %}Releases · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Releases</h1><p>Versions and changelogs from the official MoreOres+ Modrinth project.</p></div></section>
+<form class="detail-box release-filters" method="get">
+  <label class="field">Mod loader<select name="loader"><option value="">All loaders</option>{% for value in loaders %}<option value="{{ value }}" {% if loader == value %}selected{% endif %}>{{ value|capfirst }}</option>{% endfor %}</select></label>
+  <label class="field">Minecraft version<select name="version"><option value="">All versions</option>{% for value in game_versions %}<option value="{{ value }}" {% if game == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+  <label class="field">Channel<select name="channel"><option value="">All channels</option><option value="alpha" {% if channel == 'alpha' %}selected{% endif %}>Alpha</option><option value="beta" {% if channel == 'beta' %}selected{% endif %}>Beta</option><option value="release" {% if channel == 'release' %}selected{% endif %}>Release</option></select></label>
+  <label class="field">Per page<input name="per_page" type="number" min="1" max="100" value="{{ per_page }}" required></label>
+  <div class="release-filter-actions"><button class="btn primary" type="submit">Apply</button><a class="btn" href="{% url 'releases' %}">Reset</a></div>
+</form>
+{% if not available %}<div class="message">Modrinth is temporarily unavailable. {% if versions %}Showing the last cached releases.{% else %}Please try again later.{% endif %}</div>{% endif %}
+{% if available or versions %}<p class="muted">{{ page.paginator.count }} matching releases · Page {{ page.number }} of {{ page.paginator.num_pages }}</p>{% endif %}
+<section class="news-list" aria-label="Modrinth releases">
+{% for version in versions %}
+  <article class="detail-box news-post">
+    <div class="news-meta"><span>{{ version.type|capfirst }}</span>{% if version.published %}<time datetime="{{ version.published|date:'c' }}">{{ version.published|date:"M j, Y · g:i A" }} IST</time>{% endif %}</div>
+    <h2>{{ version.name }}</h2>
+    <div class="detail-meta"><span>Version {{ version.number }}</span><span>{{ version.loaders|join:", " }}</span><span>Minecraft {{ version.game_versions|join:", " }}</span></div>
+    <div class="form-actions release-actions">{% if version.download_url %}<a class="btn primary" href="{{ version.download_url }}">Download</a>{% endif %}<a class="btn" href="{{ version.page_url }}" target="_blank" rel="noopener noreferrer">View on Modrinth</a></div>
+    <h3>Changelog</h3>{% if version.changelog %}<div class="markdown-body">{{ version.changelog|markdown }}</div>{% else %}<p class="muted">No changelog provided.</p>{% endif %}
+  </article>
+{% empty %}{% if available %}<div class="empty list-box"><strong>No releases found</strong>Check back later.</div>{% endif %}{% endfor %}
+</section>
+{% if page.has_other_pages %}<nav class="release-pagination" aria-label="Release pages">
+  {% if previous_url %}<a class="btn" href="{{ previous_url }}" aria-label="Previous page">&lt;</a>{% else %}<span class="btn" aria-disabled="true">&lt;</span>{% endif %}
+  {% for link in page_links %}{% if link.url %}{% if link.number == page.number %}<span class="btn primary" aria-current="page">{{ link.number }}</span>{% else %}<a class="btn" href="{{ link.url }}">{{ link.number }}</a>{% endif %}{% else %}<span>…</span>{% endif %}{% endfor %}
+  {% if next_url %}<a class="btn" href="{{ next_url }}" aria-label="Next page">&gt;</a>{% else %}<span class="btn" aria-disabled="true">&gt;</span>{% endif %}
+</nav>{% endif %}
+{% endblock %}

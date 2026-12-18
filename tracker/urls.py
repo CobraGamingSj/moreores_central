@@ -32,6 +32,7 @@ urlpatterns = [
     path("polls/<int:poll_id>/active/", views.set_poll_active, name="set_poll_active"),
     path("polls/<int:poll_id>/edit/", views.edit_poll, name="edit_poll"),
     path("news/", views.news, name="news"),
+    path("releases/", views.releases, name="releases"),
     path("news/new/", views.create_news_post, name="create_news_post"),
     path("markdown-preview/", views.markdown_preview, name="markdown_preview"),
     path("wiki/", views.wiki, name="wiki"),

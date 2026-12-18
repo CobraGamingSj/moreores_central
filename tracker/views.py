@@ -15,6 +15,7 @@ from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.views import LoginView, LogoutView
 from django.core.exceptions import PermissionDenied
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
@@ -64,6 +65,7 @@ from .models import (
     WikiPage,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
+from .modrinth import get_releases
 
 logger = logging.getLogger(__name__)
 
@@ -206,6 +208,7 @@ def sitemap(request):
         ("polls", [], None),
         ("suggestions", [], None),
         ("news", [], None),
+        ("releases", [], None),
         ("wiki", [], None),
         ("privacy_policy", [], None),
     ]
@@ -1037,6 +1040,46 @@ def news(request):
     return render(request, "tracker/news.html", {
         "posts": NewsPost.objects.select_related("author").prefetch_related("attachments").all(),
         "news_form": NewsPostForm(),
+    })
+
+
+@require_GET
+def releases(request):
+    versions, available = get_releases()
+    loaders = sorted({loader for item in versions for loader in item["loaders"]})
+    game_versions = sorted({game for item in versions for game in item["game_versions"]}, reverse=True)
+    loader = request.GET.get("loader", "")
+    game = request.GET.get("version", "")
+    channel = request.GET.get("channel", "")
+    if loader:
+        versions = [item for item in versions if loader in item["loaders"]]
+    if game:
+        versions = [item for item in versions if game in item["game_versions"]]
+    if channel:
+        versions = [item for item in versions if item["type"] == channel]
+    try:
+        per_page = max(1, min(100, int(request.GET.get("per_page", 10))))
+    except (ValueError, TypeError):
+        per_page = 10
+    paginator = Paginator(versions, per_page)
+    page = paginator.get_page(request.GET.get("page"))
+    params = request.GET.copy()
+    params.pop("page", None)
+    params["per_page"] = str(per_page)
+    def page_link(number):
+        query = params.copy()
+        query["page"] = str(number)
+        return "?" + query.urlencode()
+    page_links = [
+        {"number": number, "url": page_link(number) if number != paginator.ELLIPSIS else ""}
+        for number in paginator.get_elided_page_range(page.number)
+    ]
+    return render(request, "tracker/releases.html", {
+        "versions": page.object_list, "available": available, "page": page,
+        "page_links": page_links, "previous_url": page_link(page.previous_page_number()) if page.has_previous() else "",
+        "next_url": page_link(page.next_page_number()) if page.has_next() else "",
+        "loaders": loaders, "game_versions": game_versions, "loader": loader,
+        "game": game, "channel": channel, "per_page": per_page,
     })
 
 

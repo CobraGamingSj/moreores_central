@@ -120,6 +120,13 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .poll-create .ticket-form,.news-create .ticket-form{width:100%;max-width:none}
 .pill.both{color:#6540a5;background:#f3e8ff;border-color:#d8b9ff}
 [data-theme="dark"] .pill.both{color:#d2a8ff;background:#2d1b45;border-color:#8957e5}
+.release-actions{justify-content:flex-start;gap:8px;margin:14px 0}
+.release-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;align-items:end;gap:12px;margin-bottom:14px}
+.release-filter-actions,.release-pagination{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.release-pagination{justify-content:center;margin:18px 0}
+.release-pagination [aria-disabled="true"]{opacity:.45}
+@media(max-width:760px){.release-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.release-filters{grid-template-columns:1fr}}
 
 .page-shell{display:block;position:relative;max-width:none;padding:0}
 .page-shell > main.wrap{width:min(calc(100% - 40px),1020px);margin:0 auto}
