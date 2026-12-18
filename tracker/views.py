@@ -30,11 +30,15 @@ from .forms import (
     FeatureSuggestionForm,
     ForgotPasswordForm,
     IssueForm,
+    IssueEditForm,
     NewsPostForm,
     PollOptionForm,
     PasswordResetOTPForm,
     PollForm,
+    PollTitleForm,
     SignupForm,
+    SuggestionTitleForm,
+    WikiEditForm,
 )
 from .models import (
     Attachment,
@@ -45,6 +49,7 @@ from .models import (
     FeaturePoll,
     FeatureSuggestion,
     Issue,
+    IssueAlias,
     NewsAttachment,
     NewsPost,
     PollOption,
@@ -690,7 +695,10 @@ def create_issue(request):
 
 
 def issue_detail(request, public_id):
-    issue = get_object_or_404(Issue.objects.prefetch_related("attachments", "comments__attachments"), public_id=public_id)
+    issue = Issue.objects.prefetch_related("attachments", "comments__attachments").filter(public_id=public_id).first()
+    if issue is None:
+        alias = get_object_or_404(IssueAlias.objects.select_related("issue"), public_id=public_id)
+        return redirect("issue_detail", public_id=alias.issue.public_id, permanent=True)
     return render(request, "tracker/detail.html", {"issue": issue, "comment_form": CommentForm()})
 
 @require_POST
@@ -1064,6 +1072,75 @@ def create_news_post(request):
 
 def wiki(request):
     return render(request, "tracker/wiki.html", {"pages": WikiPage.objects.filter(is_published=True)})
+
+
+def report_edit_errors(request, form):
+    for errors in form.errors.values():
+        for error in errors:
+            messages.error(request, error)
+
+
+@user_passes_test(is_admin)
+@require_POST
+def edit_issue(request, public_id):
+    with transaction.atomic():
+        issue = get_object_or_404(Issue.objects.select_for_update(), public_id=public_id)
+        old_version = issue.version
+        form = IssueEditForm(request.POST, instance=issue)
+        if not form.is_valid():
+            report_edit_errors(request, form)
+            return redirect("issue_detail", public_id=public_id)
+        issue = form.save(commit=False)
+        if issue.version != old_version:
+            sequence, _ = TicketSequence.objects.select_for_update().get_or_create(loader=issue.loader, version=issue.version)
+            sequence.last_number += 1
+            sequence.save(update_fields=["last_number"])
+            IssueAlias.objects.create(public_id=public_id, issue=issue)
+            issue.number = sequence.last_number
+            prefix = "FAB" if issue.loader == "fabric" else "NEO"
+            issue.public_id = f"{prefix}-{issue.version}-{issue.number}"
+        issue.save()
+    messages.success(request, "Issue updated.")
+    return redirect("issue_detail", public_id=issue.public_id)
+
+
+@user_passes_test(is_admin)
+@require_POST
+def edit_poll(request, poll_id):
+    poll = get_object_or_404(FeaturePoll, pk=poll_id)
+    form = PollTitleForm(request.POST, instance=poll)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Poll name updated.")
+    else:
+        report_edit_errors(request, form)
+    return redirect(reverse("polls") + f"#poll-{poll.pk}")
+
+
+@user_passes_test(is_admin)
+@require_POST
+def edit_suggestion(request, suggestion_id):
+    suggestion = get_object_or_404(FeatureSuggestion, pk=suggestion_id)
+    form = SuggestionTitleForm(request.POST, instance=suggestion)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Suggestion name updated.")
+    else:
+        report_edit_errors(request, form)
+    return redirect("suggestion_detail", suggestion_id=suggestion.pk)
+
+
+@user_passes_test(is_admin)
+@require_POST
+def edit_wiki(request, page_id):
+    page = get_object_or_404(WikiPage, pk=page_id, is_published=True)
+    form = WikiEditForm(request.POST, instance=page)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Wiki page updated.")
+    else:
+        report_edit_errors(request, form)
+    return redirect(reverse("wiki") + f"#{page.slug}")
 
 
 def ads_txt(request):

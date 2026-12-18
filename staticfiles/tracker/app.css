@@ -110,3 +110,9 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
 ins.adsbygoogle[data-ad-status="unfilled"] {
     display: none !important;
 }
+
+.staff-editor{margin:12px 0;border:1px solid var(--line);border-radius:6px;padding:9px 12px;background:var(--paper)}
+.staff-editor summary{cursor:pointer;color:var(--blue);font-size:12px;font-weight:600}
+.staff-editor .ticket-form{margin-top:12px}
+.staff-editor .ticket-form>.btn{justify-self:start}
+.staff-editor small{color:var(--muted)}
