@@ -116,3 +116,14 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .staff-editor .ticket-form{margin-top:12px}
 .staff-editor .ticket-form>.btn{justify-self:start}
 .staff-editor small{color:var(--muted)}
+
+.poll-create .ticket-form,.news-create .ticket-form{width:100%;max-width:none}
+
+.page-shell{display:block;position:relative;max-width:none;padding:0}
+.page-shell > main.wrap{width:min(calc(100% - 40px),1020px);margin:0 auto}
+.page-shell .ad-rail{position:absolute;top:0}
+.page-shell .ad-rail-left{left:calc(50% - 690px)}
+.page-shell .ad-rail-right{right:calc(50% - 690px)}
+@media(max-width:1410px){.page-shell .ad-rail{display:none}}
+@media(max-width:760px){.page-shell > main.wrap{width:calc(100% - 28px)}}
+@media(max-width:480px){.page-shell > main.wrap{width:calc(100% - 24px)}}
