@@ -1,0 +1,1 @@
+<span class="author-avatar">{% if account %}<img src="{% url 'profile_picture' account.pk %}" alt="" loading="lazy">{% else %}<span class="avatar-initial" aria-hidden="true">{{ name|first|upper }}</span>{% endif %}<span>{{ name }}</span></span>

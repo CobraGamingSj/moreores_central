@@ -25,7 +25,7 @@
       "url": "https://moreores-central.vercel.app/"
     }
   </script>
-  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=ad-footer-spacing-1"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=author-avatars-1"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
@@ -41,7 +41,7 @@
   <nav class="account-actions" aria-label="Account">
     <button class="btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span class="theme-symbol" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span></button>
     {% if user.is_authenticated %}
-    <a class="btn" href="{% url 'profile' %}">Profile</a>
+    <a class="profile-nav" href="{% url 'profile' %}" aria-label="Profile" title="Profile"><img src="{% url 'profile_picture' user.pk %}" alt=""></a>
     {% else %}
     <a class="btn" href="{% url 'login' %}">Log in</a>
     <a class="btn" href="{% url 'signup' %}">Sign up</a>

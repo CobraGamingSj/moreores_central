@@ -158,3 +158,8 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 
 .page-shell{padding-bottom:32px}
 @media(max-width:1412px){.page-shell{padding-bottom:24px}}
+.author-avatar{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.author-avatar img,.avatar-initial{width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none}
+.avatar-initial{display:grid;place-items:center;background:var(--soft);color:var(--text);font-size:11px;font-weight:600}
+.profile-nav{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:50%;overflow:hidden}
+.profile-nav img{width:100%;height:100%;object-fit:cover}

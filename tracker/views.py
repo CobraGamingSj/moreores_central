@@ -1069,9 +1069,9 @@ def profile(request):
 
 @require_GET
 def profile_picture(request, user_id):
-    profile = get_object_or_404(UserProfile, user_id=user_id)
-    if not profile.picture:
-        raise Http404
+    profile = UserProfile.objects.filter(user_id=user_id).first()
+    if not profile or not profile.picture:
+        return redirect("/static/tracker/default-avatar.svg")
     return HttpResponse(bytes(profile.picture), content_type="image/png")
 
 

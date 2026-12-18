@@ -1,4 +1,5 @@
 {% extends "tracker/base.html" %}
+{% load avatars %}
 {% load static %}
 {% block title %}Issues · MoreOres+ Central{% endblock %}
 {% block content %}
@@ -15,7 +16,7 @@
     {% for issue in issues %}
     <article class="issue-row">
       <div class="issue-primary">
-        <span class="issue-author">by {{ issue.reporter_name }}</span>
+        <span class="issue-author">by {% author_avatar issue.created_by issue.reporter_name %}</span>
         <a class="issue-link" href="{% url 'issue_detail' issue.public_id %}">{{ issue.title }}</a>
         <div class="issue-sub"><span class="issue-id">{{ issue.public_id }}</span><span>·</span><span class="pill {% if issue.loader == 'fabric' %}fabric{% elif issue.loader == 'both' %}both{% else %}neo{% endif %}">{{ issue.get_loader_display }}</span><span class="pill version">v{{ issue.version }}</span></div>
       </div>
