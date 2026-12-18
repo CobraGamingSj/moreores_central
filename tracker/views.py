@@ -50,6 +50,7 @@ from .models import (
     FeatureSuggestion,
     Issue,
     IssueAlias,
+    MOD_LOADER_PREFIXES,
     NewsAttachment,
     NewsPost,
     PollOption,
@@ -652,7 +653,7 @@ def create_issue(request):
         sequence, _ = TicketSequence.objects.select_for_update().get_or_create(loader=issue.loader, version=issue.version)
         sequence.last_number += 1
         sequence.save(update_fields=["last_number"])
-        prefix = "FAB" if issue.loader == "fabric" else "NEO"
+        prefix = MOD_LOADER_PREFIXES[issue.loader]
         issue.number = sequence.last_number
         issue.public_id = f"{prefix}-{issue.version}-{issue.number}"
         if request.user.is_authenticated:
@@ -1085,19 +1086,19 @@ def report_edit_errors(request, form):
 def edit_issue(request, public_id):
     with transaction.atomic():
         issue = get_object_or_404(Issue.objects.select_for_update(), public_id=public_id)
-        old_version = issue.version
+        old_version, old_loader = issue.version, issue.loader
         form = IssueEditForm(request.POST, instance=issue)
         if not form.is_valid():
             report_edit_errors(request, form)
             return redirect("issue_detail", public_id=public_id)
         issue = form.save(commit=False)
-        if issue.version != old_version:
+        if (issue.version, issue.loader) != (old_version, old_loader):
             sequence, _ = TicketSequence.objects.select_for_update().get_or_create(loader=issue.loader, version=issue.version)
             sequence.last_number += 1
             sequence.save(update_fields=["last_number"])
             IssueAlias.objects.create(public_id=public_id, issue=issue)
             issue.number = sequence.last_number
-            prefix = "FAB" if issue.loader == "fabric" else "NEO"
+            prefix = MOD_LOADER_PREFIXES[issue.loader]
             issue.public_id = f"{prefix}-{issue.version}-{issue.number}"
         issue.save()
     messages.success(request, "Issue updated.")

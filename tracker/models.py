@@ -11,11 +11,14 @@ VERSION_VALIDATOR = RegexValidator(
     message="Enter a version using numbers and dots, such as 1.21.6 or 26.3.",
 )
 
+MOD_LOADER_CHOICES = [("fabric", "Fabric"), ("neoforge", "NeoForge"), ("both", "Both (Fabric & NeoForge)")]
+MOD_LOADER_PREFIXES = {"fabric": "FAB", "neoforge": "NEO", "both": "BOTH"}
+
 class SiteState(models.Model):
     admin_bootstrapped = models.BooleanField(default=False)
 
 class TicketSequence(models.Model):
-    LOADER_CHOICES = [("fabric", "Fabric"), ("neoforge", "NeoForge")]
+    LOADER_CHOICES = MOD_LOADER_CHOICES
     loader = models.CharField(max_length=12, choices=LOADER_CHOICES)
     version = models.CharField(max_length=32, validators=[VERSION_VALIDATOR])
     last_number = models.PositiveIntegerField(default=0)
@@ -24,7 +27,7 @@ class TicketSequence(models.Model):
         constraints = [models.UniqueConstraint(fields=["loader", "version"], name="unique_loader_version_sequence")]
 
 class Issue(models.Model):
-    LOADER_CHOICES = [("fabric", "Fabric"), ("neoforge", "NeoForge")]
+    LOADER_CHOICES = MOD_LOADER_CHOICES
     STATUS_CHOICES = [("open", "Open"), ("closed", "Closed")]
     public_id = models.CharField(max_length=80, unique=True, db_index=True)
     loader = models.CharField(max_length=12, choices=LOADER_CHOICES)

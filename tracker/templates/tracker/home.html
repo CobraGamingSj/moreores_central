@@ -17,7 +17,7 @@
       <div class="issue-primary">
         <span class="issue-author">by {{ issue.reporter_name }}</span>
         <a class="issue-link" href="{% url 'issue_detail' issue.public_id %}">{{ issue.title }}</a>
-        <div class="issue-sub"><span class="issue-id">{{ issue.public_id }}</span><span>·</span><span class="pill {% if issue.loader == 'fabric' %}fabric{% else %}neo{% endif %}">{{ issue.get_loader_display }}</span><span class="pill version">v{{ issue.version }}</span></div>
+        <div class="issue-sub"><span class="issue-id">{{ issue.public_id }}</span><span>·</span><span class="pill {% if issue.loader == 'fabric' %}fabric{% elif issue.loader == 'both' %}both{% else %}neo{% endif %}">{{ issue.get_loader_display }}</span><span class="pill version">v{{ issue.version }}</span></div>
       </div>
       <div class="row-status"><span class="pill {% if issue.status == 'closed' %}closed{% else %}open{% endif %}">{{ issue.get_status_display }}</span></div>
       <div class="row-comments">◷ {{ issue.comments.count }} comments</div>

@@ -118,6 +118,8 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .staff-editor small{color:var(--muted)}
 
 .poll-create .ticket-form,.news-create .ticket-form{width:100%;max-width:none}
+.pill.both{color:#6540a5;background:#f3e8ff;border-color:#d8b9ff}
+[data-theme="dark"] .pill.both{color:#d2a8ff;background:#2d1b45;border-color:#8957e5}
 
 .page-shell{display:block;position:relative;max-width:none;padding:0}
 .page-shell > main.wrap{width:min(calc(100% - 40px),1020px);margin:0 auto}

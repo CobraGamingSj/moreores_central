@@ -181,7 +181,7 @@ class NewsPostForm(forms.ModelForm):
 class IssueEditForm(forms.ModelForm):
     class Meta:
         model = Issue
-        fields = ("title", "version")
+        fields = ("title", "loader", "version")
 
 
 class PollTitleForm(forms.ModelForm):
