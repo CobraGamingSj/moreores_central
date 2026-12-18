@@ -6,3 +6,4 @@ django-allauth[socialaccount]
 Markdown>=3.7,<4
 bleach>=6,<7
 pymdown-extensions>=10,<12
+Pillow>=10,<13

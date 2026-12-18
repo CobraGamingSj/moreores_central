@@ -8,6 +8,20 @@ from django.core.exceptions import ValidationError
 from .models import FeaturePoll, FeatureSuggestion, Issue, NewsPost, WikiPage, VERSION_VALIDATOR
 
 
+class ProfileForm(forms.ModelForm):
+    picture = forms.ImageField(required=False, help_text="Upload a profile picture (up to 2 MB).")
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name")
+
+    def clean_picture(self):
+        picture = self.cleaned_data.get("picture")
+        if picture and picture.size > 2 * 1024 * 1024:
+            raise forms.ValidationError("Picture must be 2 MB or smaller.")
+        return picture
+
+
 class SignupForm(UserCreationForm):
     email = forms.EmailField(max_length=254, required=True)
 

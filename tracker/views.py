@@ -1,8 +1,10 @@
 import json
+import io
 import logging
 import os
 from datetime import timedelta
 from pathlib import Path
+from PIL import Image
 import secrets
 import urllib.error
 import urllib.request
@@ -37,6 +39,7 @@ from .forms import (
     PasswordResetOTPForm,
     PollForm,
     PollTitleForm,
+    ProfileForm,
     SignupForm,
     SuggestionTitleForm,
     WikiEditForm,
@@ -63,6 +66,7 @@ from .models import (
     SuggestionCommentAttachment,
     TicketSequence,
     WikiPage,
+    UserProfile,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
 from .modrinth import get_releases
@@ -1041,6 +1045,34 @@ def news(request):
         "posts": NewsPost.objects.select_related("author").prefetch_related("attachments").all(),
         "news_form": NewsPostForm(),
     })
+
+
+@login_required
+def profile(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        picture = form.cleaned_data.get("picture")
+        if picture:
+            picture.seek(0)
+            image = Image.open(picture).convert("RGBA")
+            image.thumbnail((256, 256))
+            output = io.BytesIO()
+            image.save(output, format="PNG")
+            profile.picture = output.getvalue()
+            profile.save(update_fields=["picture"])
+        form.save()
+        messages.success(request, "Profile updated.")
+        return redirect("profile")
+    return render(request, "tracker/profile.html", {"form": form, "profile": profile})
+
+
+@require_GET
+def profile_picture(request, user_id):
+    profile = get_object_or_404(UserProfile, user_id=user_id)
+    if not profile.picture:
+        raise Http404
+    return HttpResponse(bytes(profile.picture), content_type="image/png")
 
 
 @require_GET
