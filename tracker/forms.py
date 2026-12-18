@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from .models import FeaturePoll, FeatureSuggestion, Issue, NewsPost, VERSION_VALIDATOR
+from .models import FeaturePoll, FeatureSuggestion, Issue, NewsPost, WikiPage, VERSION_VALIDATOR
 
 
 class SignupForm(UserCreationForm):
@@ -176,3 +176,28 @@ class NewsPostForm(forms.ModelForm):
             "title": forms.TextInput(attrs={"maxlength": 180, "placeholder": "Announcement title"}),
             "body": forms.Textarea(attrs={"rows": 8, "placeholder": "Share a development update or announcement. Markdown is supported.", "data-markdown-preview": "true"}),
         }
+
+
+class IssueEditForm(forms.ModelForm):
+    class Meta:
+        model = Issue
+        fields = ("title", "version")
+
+
+class PollTitleForm(forms.ModelForm):
+    class Meta:
+        model = FeaturePoll
+        fields = ("title",)
+
+
+class SuggestionTitleForm(forms.ModelForm):
+    class Meta:
+        model = FeatureSuggestion
+        fields = ("title",)
+
+
+class WikiEditForm(forms.ModelForm):
+    class Meta:
+        model = WikiPage
+        fields = ("title", "content")
+        widgets = {"content": forms.Textarea(attrs={"rows": 20, "data-markdown-preview": "true"})}

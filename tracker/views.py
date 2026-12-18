@@ -1063,7 +1063,7 @@ def create_news_post(request):
 
 
 def wiki(request):
-    return render(request, "tracker/wiki.html", {"pages": WikiPage.objects.all()})
+    return render(request, "tracker/wiki.html", {"pages": WikiPage.objects.filter(is_published=True)})
 
 
 def ads_txt(request):

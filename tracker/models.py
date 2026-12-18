@@ -56,6 +56,11 @@ class Attachment(models.Model):
         return self.original_name
 
 
+class IssueAlias(models.Model):
+    public_id = models.CharField(max_length=80, unique=True)
+    issue = models.ForeignKey(Issue, on_delete=models.CASCADE, related_name="aliases")
+
+
 class Comment(models.Model):
     issue = models.ForeignKey(Issue, on_delete=models.CASCADE, related_name="comments")
     author = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="issue_comments")
@@ -261,6 +266,7 @@ class WikiPage(models.Model):
     title = models.CharField(max_length=180)
     content = models.TextField()
     source_url = models.URLField(blank=True)
+    is_published = models.BooleanField(default=True)
     display_order = models.PositiveSmallIntegerField(default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
