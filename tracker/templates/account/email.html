@@ -1,0 +1,12 @@
+{% extends "tracker/base.html" %}
+{% block title %}Email addresses · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="auth-card"><h1>Email addresses</h1><p>Manage the email addresses linked to your account.</p>
+  {% if emailaddress_radios %}<form class="ticket-form" method="post" action="{% url 'account_email' %}">{% csrf_token %}
+    {% for radio in emailaddress_radios %}<label class="email-choice"><input type="radio" name="email" value="{{ radio.emailaddress.email }}" {% if radio.checked %}checked{% endif %}> <span>{{ radio.emailaddress.email }} {% if radio.emailaddress.verified %}<small>Verified</small>{% else %}<small>Unverified</small>{% endif %} {% if radio.emailaddress.primary %}<small>Primary</small>{% endif %}</span></label>{% endfor %}
+    <div class="profile-actions"><button class="btn" name="action_primary" type="submit">Make primary</button><button class="btn" name="action_send" type="submit">Resend verification</button><button class="btn" name="action_remove" type="submit">Remove</button></div>
+  </form>{% endif %}
+  {% if can_add_email %}<h2>Add email address</h2><form class="ticket-form" method="post" action="{% url 'account_email' %}">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}<button class="btn primary" name="action_add" type="submit">Add email</button></form>{% endif %}
+  <p><a href="{% url 'profile' %}">Back to profile</a></p>
+</section>
+{% endblock %}

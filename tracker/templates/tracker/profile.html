@@ -12,7 +12,6 @@
 <section class="detail-box profile-card"><h2>Account settings</h2><div class="profile-actions">
   <a class="btn" href="{% url 'account_email' %}">Manage email</a>
   {% if user.has_usable_password %}<a class="btn" href="{% url 'account_change_password' %}">Change password</a>{% else %}<a class="btn" href="{% url 'account_set_password' %}">Set password</a>{% endif %}
-  <a class="btn" href="{% url 'forgot_password' %}">Reset password</a>
   {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Django Admin</a>{% endif %}
   <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Log out</button></form>
 </div></section>
