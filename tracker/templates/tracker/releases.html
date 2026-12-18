@@ -8,8 +8,20 @@
   <label class="field">Minecraft version<select name="version"><option value="">All versions</option>{% for value in game_versions %}<option value="{{ value }}" {% if game == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
   <label class="field">Channel<select name="channel"><option value="">All channels</option><option value="alpha" {% if channel == 'alpha' %}selected{% endif %}>Alpha</option><option value="beta" {% if channel == 'beta' %}selected{% endif %}>Beta</option><option value="release" {% if channel == 'release' %}selected{% endif %}>Release</option></select></label>
   <label class="field">Per page<input name="per_page" type="number" min="1" max="100" value="{{ per_page }}" required></label>
-  <div class="release-filter-actions"><button class="btn primary" type="submit">Apply</button><a class="btn" href="{% url 'releases' %}">Reset</a></div>
+  <div class="release-filter-actions"><noscript><button class="btn primary" type="submit">Apply</button></noscript><a class="btn" href="{% url 'releases' %}">Reset</a></div>
 </form>
+<script>
+  (() => {
+    const form = document.querySelector('.release-filters');
+    const size = form.querySelector('[name="per_page"]');
+    let timer;
+    form.querySelectorAll('select').forEach(select => select.addEventListener('change', () => form.requestSubmit()));
+    size.addEventListener('input', () => {
+      clearTimeout(timer);
+      if (size.validity.valid && size.value) timer = setTimeout(() => form.requestSubmit(), 600);
+    });
+  })();
+</script>
 {% if not available %}<div class="message">Modrinth is temporarily unavailable. {% if versions %}Showing the last cached releases.{% else %}Please try again later.{% endif %}</div>{% endif %}
 {% if available or versions %}<p class="muted">{{ page.paginator.count }} matching releases · Page {{ page.number }} of {{ page.paginator.num_pages }}</p>{% endif %}
 <section class="news-list" aria-label="Modrinth releases">
