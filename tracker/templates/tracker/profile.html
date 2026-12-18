@@ -1,0 +1,19 @@
+{% extends "tracker/base.html" %}
+{% block title %}Profile · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Profile</h1><p>Manage your account and profile picture.</p></div></section>
+<section class="detail-box profile-card">
+  <div class="profile-heading">{% if profile.picture %}<img class="profile-picture" src="{% url 'profile_picture' user.pk %}" alt="Your profile picture">{% else %}<span class="profile-picture profile-placeholder">{{ user.username|first|upper }}</span>{% endif %}<div><h2>{{ user.username }}</h2><p class="muted">{{ user.email }}</p></div></div>
+  <form class="ticket-form" method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+    <button class="btn primary" type="submit">Save profile</button>
+  </form>
+</section>
+<section class="detail-box profile-card"><h2>Account settings</h2><div class="profile-actions">
+  <a class="btn" href="{% url 'account_email' %}">Manage email</a>
+  {% if user.has_usable_password %}<a class="btn" href="{% url 'account_change_password' %}">Change password</a>{% else %}<a class="btn" href="{% url 'account_set_password' %}">Set password</a>{% endif %}
+  <a class="btn" href="{% url 'forgot_password' %}">Reset password</a>
+  {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Django Admin</a>{% endif %}
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Log out</button></form>
+</div></section>
+{% endblock %}

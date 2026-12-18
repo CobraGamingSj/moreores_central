@@ -25,7 +25,7 @@
       "url": "https://moreores-central.vercel.app/"
     }
   </script>
-  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=release-pagination-1"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=ad-footer-spacing-1"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
@@ -41,9 +41,7 @@
   <nav class="account-actions" aria-label="Account">
     <button class="btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span class="theme-symbol" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span></button>
     {% if user.is_authenticated %}
-    <span class="account-label">{% if user.is_superuser %}Admin{% else %}{{ user.username }}{% endif %}</span>
-    {% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}">Admin</a>{% endif %}
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn" type="submit">Log out</button></form>
+    <a class="btn" href="{% url 'profile' %}">Profile</a>
     {% else %}
     <a class="btn" href="{% url 'login' %}">Log in</a>
     <a class="btn" href="{% url 'signup' %}">Sign up</a>
@@ -56,14 +54,10 @@
   {% block page_ads_left %}
   <aside class="ad-rail ad-rail-left" aria-label="Advertisement">
     <div class="ad-slot">
-      <!-- Side banner ad -->
-      <ins class="adsbygoogle"
-           style="display:inline-block; width: 160px; height: 600px"
-           data-ad-client="ca-pub-3962401365591781"
-           data-ad-slot="4223954377"></ins>
-      <script>
-        (adsbygoogle = window.adsbygoogle || []).push({});
-      </script>
+      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="4223954377" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+    <div class="ad-slot">
+      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="7451065165" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
   </aside>
   {% endblock %}
@@ -73,8 +67,31 @@
     {% block content %}{% endblock %}
   </main>
 
-  {% block page_ads_right %}{% endblock %}
+  {% block page_ads_right %}
+  <aside class="ad-rail ad-rail-right" aria-label="Advertisement">
+    <div class="ad-slot">
+      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="8764146831" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+    <div class="ad-slot">
+      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="1656133809" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+  </aside>
+  {% endblock %}
 </div>
+<script>
+  (() => {
+    const desktop = window.matchMedia('(min-width: 1413px)');
+    function loadAds() {
+      if (!desktop.matches) return;
+      document.querySelectorAll('.ad-slot ins.adsbygoogle:not([data-ad-initialized])').forEach(slot => {
+        slot.dataset.adInitialized = 'true';
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      });
+    }
+    loadAds();
+    desktop.addEventListener('change', loadAds);
+  })();
+</script>
 <footer>
   <div class="wrap">
     <span>MoreOres+ · Central</span>

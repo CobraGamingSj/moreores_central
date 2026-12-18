@@ -17,6 +17,11 @@ MOD_LOADER_PREFIXES = {"fabric": "FAB", "neoforge": "NEO", "both": "BOTH"}
 class SiteState(models.Model):
     admin_bootstrapped = models.BooleanField(default=False)
 
+
+class UserProfile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
+    picture = models.BinaryField(blank=True, default=bytes)
+
 class TicketSequence(models.Model):
     LOADER_CHOICES = MOD_LOADER_CHOICES
     loader = models.CharField(max_length=12, choices=LOADER_CHOICES)
