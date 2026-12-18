@@ -1048,15 +1048,15 @@ def releases(request):
     versions, available = get_releases()
     loaders = sorted({loader for item in versions for loader in item["loaders"]})
     game_versions = sorted({game for item in versions for game in item["game_versions"]}, reverse=True)
-    loader = request.GET.get("loader", "")
-    game = request.GET.get("version", "")
-    channel = request.GET.get("channel", "")
-    if loader:
-        versions = [item for item in versions if loader in item["loaders"]]
-    if game:
-        versions = [item for item in versions if game in item["game_versions"]]
-    if channel:
-        versions = [item for item in versions if item["type"] == channel]
+    selected_loaders = set(request.GET.getlist("loader")) & set(loaders)
+    selected_games = set(request.GET.getlist("version")) & set(game_versions)
+    selected_channels = set(request.GET.getlist("channel")) & {"alpha", "beta", "release"}
+    if selected_loaders:
+        versions = [item for item in versions if selected_loaders.intersection(item["loaders"])]
+    if selected_games:
+        versions = [item for item in versions if selected_games.intersection(item["game_versions"])]
+    if selected_channels:
+        versions = [item for item in versions if item["type"] in selected_channels]
     try:
         per_page = max(1, min(100, int(request.GET.get("per_page", 10))))
     except (ValueError, TypeError):
@@ -1078,8 +1078,8 @@ def releases(request):
         "versions": page.object_list, "available": available, "page": page,
         "page_links": page_links, "previous_url": page_link(page.previous_page_number()) if page.has_previous() else "",
         "next_url": page_link(page.next_page_number()) if page.has_next() else "",
-        "loaders": loaders, "game_versions": game_versions, "loader": loader,
-        "game": game, "channel": channel, "per_page": per_page,
+        "loaders": loaders, "game_versions": game_versions, "selected_loaders": selected_loaders,
+        "selected_games": selected_games, "selected_channels": selected_channels, "per_page": per_page,
     })
 
 

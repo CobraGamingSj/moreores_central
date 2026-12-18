@@ -127,6 +127,10 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .release-pagination [aria-disabled="true"]{opacity:.45}
 @media(max-width:760px){.release-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.release-filters{grid-template-columns:1fr}}
+.release-filter-menu{position:relative;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--paper);font-size:12px}
+.release-filter-menu summary{padding:9px 10px;cursor:pointer;font-weight:600}
+.release-filter-menu>div{position:absolute;z-index:5;top:100%;left:0;min-width:100%;max-height:240px;overflow:auto;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 14px #0002}
+.release-filter-menu label{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:4px;cursor:pointer}
 
 .page-shell{display:block;position:relative;max-width:none;padding:0}
 .page-shell > main.wrap{width:min(calc(100% - 40px),1020px);margin:0 auto}
