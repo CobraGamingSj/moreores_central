@@ -64,6 +64,7 @@ from .models import (
     WikiPage,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
+from .modrinth import get_releases
 
 logger = logging.getLogger(__name__)
 
@@ -206,6 +207,7 @@ def sitemap(request):
         ("polls", [], None),
         ("suggestions", [], None),
         ("news", [], None),
+        ("releases", [], None),
         ("wiki", [], None),
         ("privacy_policy", [], None),
     ]
@@ -1038,6 +1040,12 @@ def news(request):
         "posts": NewsPost.objects.select_related("author").prefetch_related("attachments").all(),
         "news_form": NewsPostForm(),
     })
+
+
+@require_GET
+def releases(request):
+    versions, available = get_releases()
+    return render(request, "tracker/releases.html", {"versions": versions, "available": available})
 
 
 @require_POST

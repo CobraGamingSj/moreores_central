@@ -1,0 +1,18 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras %}
+{% block title %}Releases · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Releases</h1><p>Versions and changelogs from the official MoreOres+ Modrinth project.</p></div></section>
+{% if not available %}<div class="message">Modrinth is temporarily unavailable. {% if versions %}Showing the last cached releases.{% else %}Please try again later.{% endif %}</div>{% endif %}
+<section class="news-list" aria-label="Modrinth releases">
+{% for version in versions %}
+  <article class="detail-box news-post">
+    <div class="news-meta"><span>{{ version.type|capfirst }}</span>{% if version.published %}<time datetime="{{ version.published|date:'c' }}">{{ version.published|date:"M j, Y · g:i A" }} IST</time>{% endif %}</div>
+    <h2>{{ version.name }}</h2>
+    <div class="detail-meta"><span>Version {{ version.number }}</span><span>{{ version.loaders|join:", " }}</span><span>Minecraft {{ version.game_versions|join:", " }}</span></div>
+    <div class="form-actions release-actions">{% if version.download_url %}<a class="btn primary" href="{{ version.download_url }}">Download</a>{% endif %}<a class="btn" href="{{ version.page_url }}" target="_blank" rel="noopener noreferrer">View on Modrinth</a></div>
+    <h3>Changelog</h3>{% if version.changelog %}<div class="markdown-body">{{ version.changelog|markdown }}</div>{% else %}<p class="muted">No changelog provided.</p>{% endif %}
+  </article>
+{% empty %}{% if available %}<div class="empty list-box"><strong>No releases found</strong>Check back later.</div>{% endif %}{% endfor %}
+</section>
+{% endblock %}
