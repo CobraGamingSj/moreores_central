@@ -11,10 +11,11 @@ from django.core.cache import cache
 from django.utils.dateparse import parse_datetime
 
 logger = logging.getLogger(__name__)
+SUPPORTED_MOD_LOADERS = ("fabric", "forge", "neoforge", "quilt")
 
 
 def release_choices():
-    cached = cache.get("modrinth_release_choices")
+    cached = cache.get("modrinth_release_choices_v2")
     if cached:
         return cached
     headers = {"User-Agent": "MoreOresCentral/1.0 (https://moreores-central.vercel.app)"}
@@ -23,9 +24,8 @@ def release_choices():
             return json.load(response)
     try:
         games = [v["version"] for v in fetch("tag/game_version")]
-        loaders = [v["name"] for v in fetch("tag/loader") if "mod" in v.get("supported_project_types", [])]
-        result = (games, sorted(loaders))
-        cache.set("modrinth_release_choices", result, 3600)
+        result = (games, SUPPORTED_MOD_LOADERS)
+        cache.set("modrinth_release_choices_v2", result, 3600)
         return result
     except (URLError, OSError, ValueError, KeyError):
         return [], []

@@ -12,6 +12,7 @@ ALLOWED_HOSTS = [host.strip() for host in os.environ.get("DJANGO_ALLOWED_HOSTS",
 SITE_URL = os.environ.get("SITE_URL", "https://moreores-central.vercel.app").rstrip("/")
 MODRINTH_TOKEN = os.environ.get("MODRINTH_TOKEN", "")
 MODRINTH_PROJECT = os.environ.get("MODRINTH_PROJECT", "moreores-plus-fabric")
+MODRINTH_DISPLAY_NAME = os.environ.get("MODRINTH_DISPLAY_NAME", "MoreOres+")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
