@@ -1126,12 +1126,13 @@ def create_modrinth_release(request):
     if request.method == "POST" and form.is_valid():
         values = form.cleaned_data
         files = values["files"]
-        payload = {key: values[key] for key in ("name", "version_number", "version_type", "changelog",
-                   "environment", "featured", "status", "loaders", "game_versions")}
+        payload = {key: values[key] for key in ("version_number", "version_type", "changelog",
+                   "environment", "loaders", "game_versions")}
+        payload.update(name=f"{settings.MODRINTH_DISPLAY_NAME} {values['version_number']}", featured=False, status="listed")
         payload["dependencies"] = values.get("dependencies") or []
         payload["file_types"] = {f"file_{int(k) - 1}": v for k, v in (values.get("file_types") or {}).items()}
         try:
-            result = publish_release(payload, files, values.get("primary") or 1)
+            result = publish_release(payload, files, 1)
         except ValueError as exc:
             messages.error(request, str(exc) if str(exc).startswith(("Set MODRINTH_TOKEN", "Modrinth rejected")) else "Invalid response from Modrinth.")
         except (OSError, urllib.error.URLError, KeyError):

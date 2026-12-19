@@ -21,23 +21,18 @@ class ReleaseFilesField(forms.FileField):
 
 
 class ModrinthReleaseForm(forms.Form):
-    name = forms.CharField(max_length=200)
     version_number = forms.CharField(max_length=64)
     version_type = forms.ChoiceField(choices=[("release", "Release"), ("beta", "Beta"), ("alpha", "Alpha")])
-    game_versions = forms.MultipleChoiceField(choices=(), widget=forms.SelectMultiple)
-    loaders = forms.MultipleChoiceField(choices=(), widget=forms.CheckboxSelectMultiple)
+    game_versions = forms.MultipleChoiceField(choices=(), widget=forms.SelectMultiple(attrs={"data-text-picker": "true"}))
+    loaders = forms.MultipleChoiceField(choices=(), widget=forms.SelectMultiple(attrs={"data-text-picker": "true"}))
     changelog = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 8, "data-markdown-preview": "true"}))
     environment = forms.ChoiceField(choices=[(v, v.replace("_", " ").title()) for v in (
         "client_and_server", "client_only", "client_only_server_optional", "singleplayer_only",
         "server_only", "server_only_client_optional", "dedicated_server_only", "client_or_server",
         "client_or_server_prefers_both")])
-    featured = forms.BooleanField(required=False)
-    status = forms.ChoiceField(choices=[("listed", "Listed"), ("draft", "Draft"), ("unlisted", "Unlisted")])
     dependencies = forms.JSONField(required=False, help_text='JSON list, e.g. [{"project_id":"P7dR8mSH","dependency_type":"required"}].')
     file_types = forms.JSONField(required=False, help_text='Optional JSON mapping of file positions to types, e.g. {"2":"sources-jar"}.')
     files = ReleaseFilesField(required=False)
-    primary = forms.IntegerField(min_value=1, initial=1, required=False, help_text="Position of primary file, starting at 1.")
-    confirm = forms.BooleanField(label="Confirm creating this version on Modrinth")
 
     def __init__(self, *args, game_versions=(), loaders=(), **kwargs):
         super().__init__(*args, **kwargs)
@@ -47,14 +42,12 @@ class ModrinthReleaseForm(forms.Form):
     def clean(self):
         data = super().clean()
         files = data.get("files", [])
-        if not files and data.get("status") != "draft":
+        if not files:
             self.add_error("files", "Add a file to publish a version.")
         if len(files) > 8 or any(f.size >= 500 * 1024 * 1024 for f in files):
             self.add_error("files", "Each release file must be smaller than 500 MiB. This form accepts up to 8 files.")
         if any(not f.name.lower().endswith((".jar", ".zip", ".mrpack", ".litemod")) for f in files):
             self.add_error("files", "Use JAR, ZIP, MRPACK or LITEMOD files.")
-        if files and not 1 <= (data.get("primary") or 1) <= len(files):
-            self.add_error("primary", "Choose a position within the uploaded files.")
         types = data.get("file_types")
         allowed = {"required-resource-pack", "optional-resource-pack", "sources-jar", "dev-jar", "javadoc-jar", "unknown", "signature"}
         if types is not None and (not isinstance(types, dict) or any(

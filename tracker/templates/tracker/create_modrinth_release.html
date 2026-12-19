@@ -2,11 +2,13 @@
 {% block title %}Create Modrinth version · MoreOres+ Central{% endblock %}
 {% block content %}
 <style>
-  .release-loader-picker { border: 1px solid var(--border, #39424e); border-radius: 8px; padding: 14px; }
-  .release-loader-picker .loader-options, .release-loader-picker .loader-selected { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-  .release-loader-picker .loader-option { border: 1px solid #64748b; border-radius: 20px; padding: 6px 12px; cursor: pointer; }
-  .release-loader-picker .loader-option:has(input:checked) { background: #176c48; color: white; border-color: #36b37e; }
-  .release-loader-picker .loader-option[hidden] { display: none !important; }
+  .text-picker { position: relative; }
+  .text-picker-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .text-picker-tags button { cursor: pointer; }
+  .text-picker-list { max-height: 200px; overflow: auto; border: 1px solid #64748b; border-radius: 6px; }
+  .text-picker-list button { display: block; width: 100%; text-align: left; padding: 7px 10px; background: transparent; color: inherit; border: 0; cursor: pointer; }
+  .text-picker-list button:hover, .text-picker-list button:focus { background: #64748b33; }
+  .text-picker-list[hidden] { display: none; }
 </style>
 <section class="heading"><div><h1>Create Modrinth version</h1><p>Publish a version to the official project.</p></div><a class="btn" href="{% url 'releases' %}">Back to releases</a></section>
 {% if not choices_available %}<p class="message">Modrinth choices are unavailable. Please try again later.</p>{% endif %}
@@ -14,62 +16,51 @@
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for field in form %}
-    {% if field.name == "loaders" %}
-    <fieldset class="field release-loader-picker" id="release-loader-picker">
-      <legend>Mod loaders</legend>
-      <div class="loader-selected" aria-live="polite"></div>
-      <input type="search" class="loader-search" placeholder="Search loaders…" aria-label="Search mod loaders">
-      <div class="loader-options">
-        {% for choice in field %}
-          <label class="loader-option" data-loader="{{ choice.data.value }}">{{ choice.tag }} {{ choice.choice_label|capfirst }}</label>
-        {% endfor %}
-      </div>
-      <small class="muted">Common mod loaders are shown first. Search to find others.</small>
-      {{ field.errors }}
-    </fieldset>
-    {% else %}
     <div class="field">
       {{ field.label_tag }} {{ field }}
       {{ field.errors }}
       {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
     </div>
-    {% endif %}
   {% endfor %}
-  <p class="muted">Hold Ctrl or Command to select multiple Minecraft versions. Each release file must be smaller than 500 MiB. Hosting limits may be lower.</p>
+  <p class="muted">The release name uses MoreOres+ followed by the version number. The first uploaded file is the primary file. Hosting limits may be lower than 500 MiB.</p>
   <div class="form-actions"><button class="btn primary" type="submit" {% if not choices_available %}disabled{% endif %}>Create version on Modrinth</button></div>
 </form>
 <script>
 (() => {
-  const picker = document.getElementById("release-loader-picker");
-  if (picker) {
-    const search = picker.querySelector(".loader-search");
-    const selected = picker.querySelector(".loader-selected");
-    const options = [...picker.querySelectorAll(".loader-option")];
-    const common = ["fabric", "neoforge", "forge", "quilt"];
-    const rank = value => common.includes(value) ? common.indexOf(value) : common.length;
-    const container = picker.querySelector(".loader-options");
-    options.sort((a, b) => rank(a.dataset.loader) - rank(b.dataset.loader)).forEach(el => container.append(el));
+  document.querySelectorAll("select[data-text-picker]").forEach(select => {
+    const box = document.createElement("div"); box.className = "text-picker";
+    select.before(box); box.append(select);
+    const tags = document.createElement("div"); tags.className = "text-picker-tags";
+    const search = document.createElement("input"); search.type = "search";
+    search.placeholder = select.name === "loaders" ? "Add mod loader…" : "Add Minecraft version…";
+    search.setAttribute("aria-label", search.placeholder);
+    const list = document.createElement("div"); list.className = "text-picker-list"; list.hidden = true;
+    box.append(tags, search, list);
+    select.hidden = true; select.required = false;
     function refresh() {
-      const query = search.value.trim().toLowerCase();
-      selected.replaceChildren();
-      options.forEach(el => {
-        const input = el.querySelector("input");
-        const name = el.dataset.loader;
-        el.hidden = query ? !name.toLowerCase().includes(query) : !common.includes(name) && !input.checked;
-        if (input.checked) {
-          const chip = document.createElement("button");
-          chip.type = "button"; chip.className = "btn";
-          chip.textContent = name + " ×";
-          chip.setAttribute("aria-label", "Remove " + name);
-          chip.onclick = () => { input.checked = false; refresh(); };
-          selected.append(chip);
-        }
+      tags.replaceChildren();
+      [...select.options].filter(option => option.selected).forEach(option => {
+        const tag = document.createElement("button"); tag.type = "button"; tag.className = "btn";
+        tag.textContent = option.text + " ×"; tag.setAttribute("aria-label", "Remove " + option.text);
+        tag.onclick = () => { option.selected = false; refresh(); };
+        tags.append(tag);
       });
+      list.replaceChildren();
+      const query = search.value.trim().toLowerCase();
+      const matches = [...select.options].filter(option => !option.selected && option.text.toLowerCase().includes(query)).slice(0, 50);
+      matches.forEach(option => {
+        const button = document.createElement("button"); button.type = "button"; button.textContent = option.text;
+        button.onclick = () => { option.selected = true; search.value = ""; refresh(); search.focus(); };
+        list.append(button);
+      });
+      list.hidden = !matches.length;
     }
     search.addEventListener("input", refresh);
-    container.addEventListener("change", refresh);
-    refresh();
-  }
+    search.addEventListener("focus", refresh);
+    box.addEventListener("focusout", event => { if (!box.contains(event.relatedTarget)) list.hidden = true; });
+    search.addEventListener("keydown", event => { if (event.key === "Escape") list.hidden = true; });
+    refresh(); list.hidden = true;
+  });
   const deps = document.getElementById("id_dependencies");
   const types = document.getElementById("id_file_types");
   if (!deps || !types) return;
