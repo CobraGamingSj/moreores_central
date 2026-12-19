@@ -21,6 +21,7 @@ class ReleaseFilesField(forms.FileField):
 
 
 class ModrinthReleaseForm(forms.Form):
+    name = forms.CharField(max_length=200, required=False)
     version_number = forms.CharField(max_length=64)
     version_type = forms.ChoiceField(choices=[("release", "Release"), ("beta", "Beta"), ("alpha", "Alpha")])
     game_versions = forms.MultipleChoiceField(choices=(), widget=forms.SelectMultiple(attrs={"data-text-picker": "true"}))
