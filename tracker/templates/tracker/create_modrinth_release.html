@@ -1,0 +1,75 @@
+{% extends "tracker/base.html" %}
+{% block title %}Create Modrinth version · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Create Modrinth version</h1><p>Publish a version to the official project.</p></div><a class="btn" href="{% url 'releases' %}">Back to releases</a></section>
+{% if not choices_available %}<p class="message">Modrinth choices are unavailable. Please try again later.</p>{% endif %}
+<form class="detail-box" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    <div class="field">
+      {{ field.label_tag }} {{ field }}
+      {{ field.errors }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+    </div>
+  {% endfor %}
+  <p class="muted">Hold Ctrl or Command to select multiple Minecraft versions. Each release file must be smaller than 500 MiB. Hosting limits may be lower.</p>
+  <div class="form-actions"><button class="btn primary" type="submit" {% if not choices_available %}disabled{% endif %}>Create version on Modrinth</button></div>
+</form>
+<script>
+(() => {
+  const deps = document.getElementById("id_dependencies");
+  const types = document.getElementById("id_file_types");
+  if (!deps || !types) return;
+  const rows = document.createElement("div");
+  deps.before(rows);
+  const add = document.createElement("button");
+  add.type = "button"; add.className = "btn"; add.textContent = "+ Add dependency";
+  rows.after(add);
+  function sync() {
+    const entries = [...rows.children].map(row => {
+      const [project, version, type] = row.querySelectorAll("input, select");
+      return {project_id: project.value.trim() || null, version_id: version.value.trim() || null, dependency_type: type.value};
+    });
+    deps.value = JSON.stringify(entries);
+  }
+  function row(value = {}) {
+    const el = document.createElement("div"); el.className = "field";
+    for (const [key, label] of [["project_id", "Project ID"], ["version_id", "Version ID"]]) {
+      const input = document.createElement("input"); input.placeholder = label; input.value = value[key] || ""; el.append(input);
+    }
+    const select = document.createElement("select");
+    for (const type of ["required", "optional", "incompatible", "embedded"]) select.add(new Option(type, type));
+    select.value = value.dependency_type || "required"; el.append(select);
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove"; remove.className = "btn";
+    remove.onclick = () => { el.remove(); sync(); }; el.append(remove); rows.append(el);
+  }
+  try { JSON.parse(deps.value || "[]").forEach(row); } catch {}
+  deps.hidden = true; rows.addEventListener("input", sync);
+  add.onclick = () => { row(); sync(); };
+  const fileRows = document.createElement("div"); types.before(fileRows);
+  const files = document.getElementById("id_files");
+  const options = ["", "sources-jar", "dev-jar", "javadoc-jar", "signature", "unknown", "required-resource-pack", "optional-resource-pack"];
+  let saved = {};
+  try { saved = JSON.parse(types.value || "{}"); } catch {}
+  function fileTypes() {
+    fileRows.replaceChildren();
+    [...files.files].forEach((file, index) => {
+      const label = document.createElement("label"); label.className = "field";
+      label.append(document.createTextNode(file.name + " · File type "));
+      const select = document.createElement("select");
+      for (const type of options) select.add(new Option(type || "Default", type));
+      select.value = saved[index + 1] || "";
+      select.onchange = () => {
+        if (select.value) saved[index + 1] = select.value; else delete saved[index + 1];
+        types.value = JSON.stringify(saved);
+      };
+      label.append(select); fileRows.append(label);
+    });
+  }
+  types.hidden = true;
+  files.addEventListener("change", () => { saved = {}; types.value = "{}"; fileTypes(); });
+  fileTypes();
+})();
+</script>
+{% endblock %}

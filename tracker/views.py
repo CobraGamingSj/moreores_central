@@ -33,6 +33,7 @@ from .forms import (
     FeatureSuggestionForm,
     ForgotPasswordForm,
     IssueForm,
+    ModrinthReleaseForm,
     IssueEditForm,
     NewsPostForm,
     PollOptionForm,
@@ -69,12 +70,13 @@ from .models import (
     UserProfile,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
-from .modrinth import get_releases
+from .modrinth import get_releases, publish_release, release_choices
 
 logger = logging.getLogger(__name__)
 
 ALLOWED_FILE_TYPES = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".txt", ".log", ".zip"}
 MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_MARKDOWN_IMAGE_BYTES = 1024 * 1024
 MAX_FILE_COUNT = 5
 SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
@@ -199,6 +201,8 @@ def validate_uploads(uploads):
         suffix = Path(uploaded.name).suffix.lower()
         if suffix not in ALLOWED_FILE_TYPES:
             return f"{uploaded.name}: use an image, text, log, or zip file."
+        if suffix in {".png", ".jpg", ".jpeg", ".gif", ".webp"} and uploaded.size > MAX_MARKDOWN_IMAGE_BYTES:
+            return f"{uploaded.name}: images must be 1 MiB or smaller."
         if uploaded.size > MAX_FILE_BYTES:
             return f"{uploaded.name}: each attachment must be 10 MB or smaller."
     return ""
@@ -1113,6 +1117,29 @@ def releases(request):
         "loaders": loaders, "game_versions": game_versions, "selected_loaders": selected_loaders,
         "selected_games": selected_games, "selected_channels": selected_channels, "per_page": per_page,
     })
+
+
+@user_passes_test(is_admin)
+def create_modrinth_release(request):
+    games, loaders = release_choices()
+    form = ModrinthReleaseForm(request.POST or None, request.FILES or None, game_versions=games, loaders=loaders)
+    if request.method == "POST" and form.is_valid():
+        values = form.cleaned_data
+        files = values["files"]
+        payload = {key: values[key] for key in ("name", "version_number", "version_type", "changelog",
+                   "environment", "featured", "status", "loaders", "game_versions")}
+        payload["dependencies"] = values.get("dependencies") or []
+        payload["file_types"] = {f"file_{int(k) - 1}": v for k, v in (values.get("file_types") or {}).items()}
+        try:
+            result = publish_release(payload, files, values.get("primary") or 1)
+        except ValueError as exc:
+            messages.error(request, str(exc) if str(exc).startswith(("Set MODRINTH_TOKEN", "Modrinth rejected")) else "Invalid response from Modrinth.")
+        except (OSError, urllib.error.URLError, KeyError):
+            messages.error(request, "Could not create the Modrinth version. Check the server configuration and Modrinth response before retrying.")
+        else:
+            messages.success(request, "Modrinth version created.")
+            return redirect("releases")
+    return render(request, "tracker/create_modrinth_release.html", {"form": form, "choices_available": bool(games and loaders)})
 
 
 @require_POST

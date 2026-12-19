@@ -2,7 +2,7 @@
 {% load markdown_extras %}
 {% block title %}Releases · MoreOres+ Central{% endblock %}
 {% block content %}
-<section class="heading"><div><h1>Releases</h1><p>Versions and changelogs from the official MoreOres+ Modrinth project.</p></div></section>
+<section class="heading"><div><h1>Releases</h1><p>Versions and changelogs from the official MoreOres+ Modrinth project.</p></div>{% if user.is_staff %}<a class="btn primary" href="{% url 'create_modrinth_release' %}">Create Modrinth version</a>{% endif %}</section>
 <form class="detail-box release-filters" method="get">
   <details class="release-filter-menu"><summary>Mod loaders{% if selected_loaders %} ({{ selected_loaders|length }}){% endif %}</summary><div>{% for value in loaders %}<label><input type="checkbox" name="loader" value="{{ value }}" {% if value in selected_loaders %}checked{% endif %}> {{ value|capfirst }}</label>{% endfor %}</div></details>
   <details class="release-filter-menu"><summary>Minecraft versions{% if selected_games %} ({{ selected_games|length }}){% endif %}</summary><div>{% for value in game_versions %}<label><input type="checkbox" name="version" value="{{ value }}" {% if value in selected_games %}checked{% endif %}> {{ value }}</label>{% endfor %}</div></details>

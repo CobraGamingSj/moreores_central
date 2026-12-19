@@ -1,0 +1,14 @@
+# Creating Modrinth versions
+
+The Releases page includes a version creator for site staff. Creating a version sends it to Modrinth immediately; select Draft to create a draft there.
+
+Set these environment variables on the Django server:
+
+- `MODRINTH_TOKEN`: a Modrinth personal access token with `VERSION_CREATE` access to the project.
+- `MODRINTH_PROJECT`: project ID or slug. Defaults to `moreores-plus-fabric`.
+
+On Vercel, add the variables in Project Settings → Environment Variables and redeploy. Do not put the token in source control.
+
+The form accepts files smaller than 500 MiB each. Vercel limits incoming requests to 4.5 MB by default, including form overhead. Changing the form limit does not bypass that limit. For larger files, use Modrinth directly or deploy the upload handler on a host that supports larger requests.
+
+The form supports multiple files, a primary file, file types, dependencies, loaders, game versions, channels, environment, featured status, and Markdown changelogs. Scheduling and editing existing versions remain in Modrinth.
