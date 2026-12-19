@@ -12,7 +12,7 @@
 </style>
 <section class="heading"><div><h1>Create Modrinth version</h1><p>Publish a version to the official project.</p></div><a class="btn" href="{% url 'releases' %}">Back to releases</a></section>
 {% if not choices_available %}<p class="message">Modrinth choices are unavailable. Please try again later.</p>{% endif %}
-<form class="detail-box" method="post" enctype="multipart/form-data">
+<form class="detail-box" method="post" enctype="multipart/form-data" id="modrinth-version-form" data-mod-name="{{ mod_name }}">
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for field in form %}
@@ -22,9 +22,11 @@
       {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
     </div>
   {% endfor %}
+  <p id="jar-detection-message" class="muted" aria-live="polite"></p>
   <p class="muted">The release name uses MoreOres+ followed by the version number. The first uploaded file is the primary file. Hosting limits may be lower than 500 MiB.</p>
   <div class="form-actions"><button class="btn primary" type="submit" {% if not choices_available %}disabled{% endif %}>Create version on Modrinth</button></div>
 </form>
+{% include "tracker/_jar_metadata.html" %}
 <script>
 (() => {
   document.querySelectorAll("select[data-text-picker]").forEach(select => {

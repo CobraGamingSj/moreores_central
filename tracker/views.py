@@ -1128,7 +1128,7 @@ def create_modrinth_release(request):
         files = values["files"]
         payload = {key: values[key] for key in ("version_number", "version_type", "changelog",
                    "environment", "loaders", "game_versions")}
-        payload.update(name=f"{settings.MODRINTH_DISPLAY_NAME} {values['version_number']}", featured=False, status="listed")
+        payload.update(name=values.get("name") or f"{settings.MODRINTH_DISPLAY_NAME} {values['version_number']}", featured=False, status="listed")
         payload["dependencies"] = values.get("dependencies") or []
         payload["file_types"] = {f"file_{int(k) - 1}": v for k, v in (values.get("file_types") or {}).items()}
         try:
@@ -1140,7 +1140,7 @@ def create_modrinth_release(request):
         else:
             messages.success(request, "Modrinth version created.")
             return redirect("releases")
-    return render(request, "tracker/create_modrinth_release.html", {"form": form, "choices_available": bool(games and loaders)})
+    return render(request, "tracker/create_modrinth_release.html", {"form": form, "choices_available": bool(games and loaders), "mod_name": settings.MODRINTH_DISPLAY_NAME})
 
 
 @require_POST
