@@ -1,0 +1,127 @@
+{% extends "tracker/base.html" %}
+{% block title %}Create Modrinth version · MoreOres+ Central{% endblock %}
+{% block content %}
+<style>
+  .release-loader-picker { border: 1px solid var(--border, #39424e); border-radius: 8px; padding: 14px; }
+  .release-loader-picker .loader-options, .release-loader-picker .loader-selected { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .release-loader-picker .loader-option { border: 1px solid #64748b; border-radius: 20px; padding: 6px 12px; cursor: pointer; }
+  .release-loader-picker .loader-option:has(input:checked) { background: #176c48; color: white; border-color: #36b37e; }
+  .release-loader-picker .loader-option[hidden] { display: none !important; }
+</style>
+<section class="heading"><div><h1>Create Modrinth version</h1><p>Publish a version to the official project.</p></div><a class="btn" href="{% url 'releases' %}">Back to releases</a></section>
+{% if not choices_available %}<p class="message">Modrinth choices are unavailable. Please try again later.</p>{% endif %}
+<form class="detail-box" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for field in form %}
+    {% if field.name == "loaders" %}
+    <fieldset class="field release-loader-picker" id="release-loader-picker">
+      <legend>Mod loaders</legend>
+      <div class="loader-selected" aria-live="polite"></div>
+      <input type="search" class="loader-search" placeholder="Search loaders…" aria-label="Search mod loaders">
+      <div class="loader-options">
+        {% for choice in field %}
+          <label class="loader-option" data-loader="{{ choice.data.value }}">{{ choice.tag }} {{ choice.choice_label|capfirst }}</label>
+        {% endfor %}
+      </div>
+      <small class="muted">Common mod loaders are shown first. Search to find others.</small>
+      {{ field.errors }}
+    </fieldset>
+    {% else %}
+    <div class="field">
+      {{ field.label_tag }} {{ field }}
+      {{ field.errors }}
+      {% if field.help_text %}<small class="muted">{{ field.help_text }}</small>{% endif %}
+    </div>
+    {% endif %}
+  {% endfor %}
+  <p class="muted">Hold Ctrl or Command to select multiple Minecraft versions. Each release file must be smaller than 500 MiB. Hosting limits may be lower.</p>
+  <div class="form-actions"><button class="btn primary" type="submit" {% if not choices_available %}disabled{% endif %}>Create version on Modrinth</button></div>
+</form>
+<script>
+(() => {
+  const picker = document.getElementById("release-loader-picker");
+  if (picker) {
+    const search = picker.querySelector(".loader-search");
+    const selected = picker.querySelector(".loader-selected");
+    const options = [...picker.querySelectorAll(".loader-option")];
+    const common = ["fabric", "neoforge", "forge", "quilt"];
+    const rank = value => common.includes(value) ? common.indexOf(value) : common.length;
+    const container = picker.querySelector(".loader-options");
+    options.sort((a, b) => rank(a.dataset.loader) - rank(b.dataset.loader)).forEach(el => container.append(el));
+    function refresh() {
+      const query = search.value.trim().toLowerCase();
+      selected.replaceChildren();
+      options.forEach(el => {
+        const input = el.querySelector("input");
+        const name = el.dataset.loader;
+        el.hidden = query ? !name.toLowerCase().includes(query) : !common.includes(name) && !input.checked;
+        if (input.checked) {
+          const chip = document.createElement("button");
+          chip.type = "button"; chip.className = "btn";
+          chip.textContent = name + " ×";
+          chip.setAttribute("aria-label", "Remove " + name);
+          chip.onclick = () => { input.checked = false; refresh(); };
+          selected.append(chip);
+        }
+      });
+    }
+    search.addEventListener("input", refresh);
+    container.addEventListener("change", refresh);
+    refresh();
+  }
+  const deps = document.getElementById("id_dependencies");
+  const types = document.getElementById("id_file_types");
+  if (!deps || !types) return;
+  const rows = document.createElement("div");
+  deps.before(rows);
+  const add = document.createElement("button");
+  add.type = "button"; add.className = "btn"; add.textContent = "+ Add dependency";
+  rows.after(add);
+  function sync() {
+    const entries = [...rows.children].map(row => {
+      const [project, version, type] = row.querySelectorAll("input, select");
+      return {project_id: project.value.trim() || null, version_id: version.value.trim() || null, dependency_type: type.value};
+    });
+    deps.value = JSON.stringify(entries);
+  }
+  function row(value = {}) {
+    const el = document.createElement("div"); el.className = "field";
+    for (const [key, label] of [["project_id", "Project ID"], ["version_id", "Version ID"]]) {
+      const input = document.createElement("input"); input.placeholder = label; input.value = value[key] || ""; el.append(input);
+    }
+    const select = document.createElement("select");
+    for (const type of ["required", "optional", "incompatible", "embedded"]) select.add(new Option(type, type));
+    select.value = value.dependency_type || "required"; el.append(select);
+    const remove = document.createElement("button"); remove.type = "button"; remove.textContent = "Remove"; remove.className = "btn";
+    remove.onclick = () => { el.remove(); sync(); }; el.append(remove); rows.append(el);
+  }
+  try { JSON.parse(deps.value || "[]").forEach(row); } catch {}
+  deps.hidden = true; rows.addEventListener("input", sync);
+  add.onclick = () => { row(); sync(); };
+  const fileRows = document.createElement("div"); types.before(fileRows);
+  const files = document.getElementById("id_files");
+  const options = ["", "sources-jar", "dev-jar", "javadoc-jar", "signature", "unknown", "required-resource-pack", "optional-resource-pack"];
+  let saved = {};
+  try { saved = JSON.parse(types.value || "{}"); } catch {}
+  function fileTypes() {
+    fileRows.replaceChildren();
+    [...files.files].forEach((file, index) => {
+      const label = document.createElement("label"); label.className = "field";
+      label.append(document.createTextNode(file.name + " · File type "));
+      const select = document.createElement("select");
+      for (const type of options) select.add(new Option(type || "Default", type));
+      select.value = saved[index + 1] || "";
+      select.onchange = () => {
+        if (select.value) saved[index + 1] = select.value; else delete saved[index + 1];
+        types.value = JSON.stringify(saved);
+      };
+      label.append(select); fileRows.append(label);
+    });
+  }
+  types.hidden = true;
+  files.addEventListener("change", () => { saved = {}; types.value = "{}"; fileTypes(); });
+  fileTypes();
+})();
+</script>
+{% endblock %}
