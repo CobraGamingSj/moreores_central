@@ -24,28 +24,100 @@ LOADER_NAMES = {
 
 
 class _ChangelogText(HTMLParser):
-    """Turn CurseForge's HTML changelog into safe, readable plain text."""
-
-    BLOCK_TAGS = {"p", "div", "br", "li", "ul", "ol", "h1", "h2", "h3", "blockquote"}
+    """Convert CurseForge changelog HTML to Markdown while preserving structure."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
+        self.lists = []
+        self.links = []
+
+    def _newline(self, count=1):
+        trailing = 0
+        if self.parts:
+            trailing = len(self.parts[-1]) - len(self.parts[-1].rstrip("\n"))
+        if trailing < count:
+            self.parts.append("\n" * (count - trailing))
 
     def handle_starttag(self, tag, attrs):
-        if tag in self.BLOCK_TAGS:
-            self.parts.append("\n")
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6"}:
+            self._newline(2)
+            self.parts.append("#" * int(tag[1]) + " ")
+        elif tag in {"p", "div"}:
+            self._newline(2)
+        elif tag == "blockquote":
+            self._newline(2)
+            self.parts.append("> ")
+        elif tag in {"ul", "ol"}:
+            self._newline()
+            self.lists.append({"tag": tag, "count": 0})
+        elif tag == "li":
+            self._newline()
+            depth = max(0, len(self.lists) - 1)
+            if self.lists and self.lists[-1]["tag"] == "ol":
+                self.lists[-1]["count"] += 1
+                marker = f"{self.lists[-1]['count']}. "
+            else:
+                marker = "- "
+            self.parts.append("  " * depth + marker)
+        elif tag in {"strong", "b"}:
+            self.parts.append("**")
+        elif tag in {"em", "i"}:
+            self.parts.append("*")
+        elif tag == "code":
+            self.parts.append("`")
+        elif tag == "a":
+            href = dict(attrs).get("href", "")
+            self.links.append(href)
+            if href:
+                self.parts.append("[")
+        elif tag == "br":
+            self.parts.append("  \n")
+        elif tag == "hr":
+            self._newline(2)
+            self.parts.append("---\n\n")
 
     def handle_endtag(self, tag):
-        if tag in self.BLOCK_TAGS:
-            self.parts.append("\n")
+        if tag in {"h1", "h2", "h3", "h4", "h5", "h6", "p", "div", "blockquote"}:
+            self._newline(2)
+        elif tag == "li":
+            self._newline()
+        elif tag in {"ul", "ol"}:
+            if self.lists and self.lists[-1]["tag"] == tag:
+                self.lists.pop()
+            self._newline(2)
+        elif tag in {"strong", "b"}:
+            self.parts.append("**")
+        elif tag in {"em", "i"}:
+            self.parts.append("*")
+        elif tag == "code":
+            self.parts.append("`")
+        elif tag == "a" and self.links:
+            href = self.links.pop()
+            if href:
+                safe_markdown_url = href.replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+                self.parts.append(f"]({safe_markdown_url})")
 
     def handle_data(self, data):
         self.parts.append(data)
 
     def text(self):
-        lines = [" ".join(line.split()) for line in "".join(self.parts).splitlines()]
-        return "\n".join(line for line in lines if line)
+        lines = []
+        for raw_line in "".join(self.parts).replace("\r", "").split("\n"):
+            if not raw_line.strip():
+                if lines and lines[-1]:
+                    lines.append("")
+                continue
+            list_prefix = re.match(r"^(\s*(?:[-*+]\s+|\d+\.\s+))(.*)$", raw_line)
+            if list_prefix:
+                prefix = list_prefix.group(1)
+                content = " ".join(list_prefix.group(2).split())
+                lines.append(prefix + content)
+            else:
+                lines.append(" ".join(raw_line.split()))
+        while lines and not lines[-1]:
+            lines.pop()
+        return "\n".join(lines)
 
 
 def _public_api_headers():
@@ -159,7 +231,9 @@ def _version_number_from_display_name(display_name):
 
 def get_release_changelog(project_id, file_id):
     """Fetch one file's changelog on demand and cache it separately from file listings."""
-    cache_key = f"moreores_curseforge_changelog_v1_{project_id}_{file_id}"
+    # Bump the key because v2 preserves HTML structure as Markdown instead of
+    # caching the previous plain-text conversion.
+    cache_key = f"moreores_curseforge_changelog_v2_{project_id}_{file_id}"
     cached = cache.get(cache_key)
     if cached is not None:
         return cached

@@ -5,9 +5,9 @@
 <section class="heading"><div><h1>Releases</h1><p>{% if active_platform == 'curseforge' %}Versions from the MoreOres+ Fabric and NeoForge CurseForge projects.{% else %}Versions and changelogs from the official MoreOres+ Modrinth project.{% endif %}</p></div>{% if user.is_staff %}<a class="btn primary" href="{% url 'create_modrinth_release' %}">Create release</a>{% endif %}</section>
 <div class="release-platform-switch">
   {% if active_platform == 'curseforge' %}
-  <button class="release-platform-toggle curseforge" id="release-platform-toggle" type="button" data-next-platform="modrinth" title="Modrinth" aria-label="Switch to Modrinth">CurseForge</button>
+  <button class="release-platform-toggle curseforge" id="release-platform-toggle" type="button" data-next-platform="modrinth" title="Switch to Modrinth" aria-label="Switch to Modrinth">CurseForge</button>
   {% else %}
-  <button class="release-platform-toggle modrinth" id="release-platform-toggle" type="button" data-next-platform="curseforge" title="CurseForge" aria-label="Switch to CurseForge">Modrinth</button>
+  <button class="release-platform-toggle modrinth" id="release-platform-toggle" type="button" data-next-platform="curseforge" title="Switch to CurseForge" aria-label="Switch to CurseForge">Modrinth</button>
   {% endif %}
 </div>
 <form class="detail-box release-filters" method="get">
