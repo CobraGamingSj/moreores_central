@@ -1,0 +1,58 @@
+{% extends "tracker/base.html" %}
+{% block title %}Edit {{ version.name }} · MoreOres+ Central{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'releases' %}">Releases</a> / Edit version</p>
+<section class="heading"><div><h1>Edit release</h1><p>Metadata changes are sent to both Modrinth and CurseForge. Existing JAR files are not replaced. Featured status is managed on this site only.</p></div></section>
+{% if not available %}<div class="message">Modrinth's release list is using its last cached result. You can still edit the displayed release if both platform APIs are available.</div>{% endif %}
+<section class="detail-box release-edit-box">
+  <form class="ticket-form" method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="message error">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-row release-edit-row">
+      <div class="field"><label for="{{ form.name.id_for_label }}">Version name</label>{{ form.name }}{{ form.name.errors }}</div>
+      <div class="field"><label for="{{ form.version_number.id_for_label }}">Version number</label>{{ form.version_number }}{{ form.version_number.errors }}</div>
+      <div class="field"><label for="{{ form.version_type.id_for_label }}">Channel</label>{{ form.version_type }}{{ form.version_type.errors }}</div>
+    </div>
+    <div class="form-row release-edit-row">
+      <div class="field"><label for="{{ form.loaders.id_for_label }}">Mod loaders</label>{{ form.loaders }}<small>Selected loader tags are applied to both platforms.</small>{{ form.loaders.errors }}</div>
+      <div class="field"><label for="{{ form.game_versions.id_for_label }}">Minecraft versions</label>{{ form.game_versions }}{{ form.game_versions.errors }}</div>
+    </div>
+    <div class="field"><label for="{{ form.changelog.id_for_label }}">Changelog</label>{{ form.changelog }}{{ form.changelog.errors }}<small>Markdown is supported.</small></div>
+    <div class="form-actions"><a class="btn" href="{% url 'releases' %}">Cancel</a><button class="btn primary" type="submit">Save on both platforms</button></div>
+  </form>
+</section>
+<script>
+(() => {
+  document.querySelectorAll("select[data-text-picker]").forEach(select => {
+    const box = document.createElement("div"); box.className = "text-picker";
+    select.before(box); box.append(select);
+    const tags = document.createElement("div"); tags.className = "text-picker-tags";
+    const search = document.createElement("input"); search.type = "search";
+    search.placeholder = select.name === "loaders" ? "Add mod loader…" : "Add Minecraft version…";
+    search.setAttribute("aria-label", search.placeholder);
+    const list = document.createElement("div"); list.className = "text-picker-list"; list.hidden = true;
+    box.append(tags, search, list); select.hidden = true; select.required = false;
+    function refresh() {
+      tags.replaceChildren();
+      [...select.options].filter(option => option.selected).forEach(option => {
+        const tag = document.createElement("button"); tag.type = "button"; tag.className = "btn";
+        tag.textContent = option.text + " ×"; tag.setAttribute("aria-label", "Remove " + option.text);
+        tag.onclick = () => { option.selected = false; refresh(); }; tags.append(tag);
+      });
+      list.replaceChildren();
+      const query = search.value.trim().toLowerCase();
+      const matches = [...select.options].filter(option => !option.selected && option.text.toLowerCase().includes(query)).slice(0, 50);
+      matches.forEach(option => {
+        const button = document.createElement("button"); button.type = "button"; button.textContent = option.text;
+        button.onclick = () => { option.selected = true; search.value = ""; refresh(); search.focus(); }; list.append(button);
+      });
+      list.hidden = !matches.length;
+    }
+    search.addEventListener("input", refresh); search.addEventListener("focus", refresh);
+    box.addEventListener("focusout", event => { if (!box.contains(event.relatedTarget)) list.hidden = true; });
+    search.addEventListener("keydown", event => { if (event.key === "Escape") list.hidden = true; });
+    refresh(); list.hidden = true;
+  });
+})();
+</script>
+{% endblock %}

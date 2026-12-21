@@ -1,0 +1,72 @@
+{% extends "tracker/base.html" %}
+{% load static %}
+{% block title %}MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="landing-hero">
+  <div class="landing-hero-copy">
+    <p class="eyebrow">The community hub for MoreOres+</p>
+    <h1>MoreOres+ Central</h1>
+    <p>Find the latest mod releases, learn about gems and machines, and keep up with what is being worked on. You can also share ideas and report problems here.</p>
+    <div class="form-actions landing-actions">
+      <a class="btn primary" href="{% url 'releases' %}">Browse releases</a>
+      <a class="btn" href="{% url 'issues' %}">Open Issue Tracker</a>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section" aria-labelledby="featured-releases-heading">
+  <div class="landing-section-heading">
+    <div><p class="eyebrow">Selected by the team</p><h2 id="featured-releases-heading">Featured versions</h2></div>
+    <a class="text-link" href="{% url 'releases' %}">All releases →</a>
+  </div>
+  {% if featured_releases %}
+  <div class="release-marquee" aria-label="Featured MoreOres+ versions">
+    <div class="release-marquee-track">
+      <div class="release-marquee-group">
+        {% for version in featured_releases %}
+        <article class="featured-version-card">
+          <div class="featured-version-top"><span class="release-channel {{ version.type }}">{{ version.type|capfirst }}</span>{% if version.published %}<time datetime="{{ version.published|date:'c' }}">{{ version.published|date:"M j, Y" }}</time>{% endif %}</div>
+          <h3>{{ version.name }}</h3>
+          <p>Version {{ version.number }}</p>
+          <div class="featured-tags">{% for loader in version.loaders %}<span>{{ loader|capfirst }}</span>{% endfor %}{% for game in version.game_versions %}<span>{{ game }}</span>{% endfor %}</div>
+          <div class="form-actions">{% if version.download_url %}<a class="btn primary" href="{{ version.download_url }}">Download</a>{% endif %}<a class="btn" href="{{ version.page_url }}" target="_blank" rel="noopener noreferrer">Details</a></div>
+        </article>
+        {% endfor %}
+      </div>
+      <div class="release-marquee-group" aria-hidden="true">
+        {% for version in featured_releases %}
+        <article class="featured-version-card">
+          <div class="featured-version-top"><span class="release-channel {{ version.type }}">{{ version.type|capfirst }}</span>{% if version.published %}<time datetime="{{ version.published|date:'c' }}">{{ version.published|date:"M j, Y" }}</time>{% endif %}</div>
+          <h3>{{ version.name }}</h3>
+          <p>Version {{ version.number }}</p>
+          <div class="featured-tags">{% for loader in version.loaders %}<span>{{ loader|capfirst }}</span>{% endfor %}{% for game in version.game_versions %}<span>{{ game }}</span>{% endfor %}</div>
+          <div class="form-actions">{% if version.download_url %}<span class="btn primary">Download</span>{% endif %}<span class="btn">Details</span></div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="landing-empty detail-box">There are no featured versions yet. Check the Releases page for the latest downloads.</div>
+  {% endif %}
+</section>
+
+<section class="landing-section" aria-labelledby="banner-features-heading">
+  <div class="landing-section-heading"><div><p class="eyebrow">Inside the mod</p><h2 id="banner-features-heading">MoreOres+ features</h2></div><a class="text-link" href="{% url 'wiki' %}">Explore the wiki →</a></div>
+  <div class="feature-banner-grid">
+    {% for feature in feature_banners %}
+    <a class="feature-banner" href="{% url 'wiki' %}">
+      <div class="feature-banner-image"><img src="{% static feature.image %}" alt="{{ feature.title }}"></div>
+      <div class="feature-banner-copy"><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p></div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="landing-links" aria-label="Community pages">
+  <a href="{% url 'polls' %}"><span class="landing-link-icon">◉</span><strong>Polls</strong><span>Vote on what to build next.</span></a>
+  <a href="{% url 'suggestions' %}"><span class="landing-link-icon">✦</span><strong>Feature Suggestions</strong><span>Share and discuss ideas.</span></a>
+  <a href="{% url 'news' %}"><span class="landing-link-icon">▤</span><strong>News &amp; Updates</strong><span>Read announcements and dev notes.</span></a>
+  <a href="{% url 'issues' %}"><span class="landing-link-icon">⚑</span><strong>Issue Tracker</strong><span>Report bugs and follow tickets.</span></a>
+</section>
+{% endblock %}

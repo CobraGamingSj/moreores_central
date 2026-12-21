@@ -1,19 +1,162 @@
 import json
+import logging
 import re
 import uuid
+from html.parser import HTMLParser
+from urllib.parse import urlencode
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from django.conf import settings
+from django.core.cache import cache
+from django.utils.dateparse import parse_datetime
 
 
 CURSEFORGE_API = "https://minecraft.curseforge.com/api"
+CURSEFORGE_V1_API = "https://api.curseforge.com/v1"
+logger = logging.getLogger(__name__)
 LOADER_NAMES = {
     "fabric": "Fabric",
     "forge": "Forge",
     "neoforge": "NeoForge",
     "quilt": "Quilt",
 }
+
+
+class _ChangelogText(HTMLParser):
+    """Turn CurseForge's HTML changelog into safe, readable plain text."""
+
+    BLOCK_TAGS = {"p", "div", "br", "li", "ul", "ol", "h1", "h2", "h3", "blockquote"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_endtag(self, tag):
+        if tag in self.BLOCK_TAGS:
+            self.parts.append("\n")
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def text(self):
+        lines = [" ".join(line.split()) for line in "".join(self.parts).splitlines()]
+        return "\n".join(line for line in lines if line)
+
+
+def _public_api_headers():
+    api_key = getattr(settings, "CURSEFORGE_API_KEY", "") or getattr(settings, "CURSEFORGE_TOKEN", "")
+    if not api_key:
+        raise ValueError("Set CURSEFORGE_API_KEY in the server environment to load CurseForge releases.")
+    return {
+        "Accept": "application/json",
+        "x-api-key": api_key,
+        "User-Agent": "MoreOresCentral/1.0 (https://moreores-central.vercel.app)",
+    }
+
+
+def _curseforge_projects():
+    return (
+        (str(getattr(settings, "CURSEFORGE_PROJECT_ID", "1034891")), "Fabric", "moreores-plus-fabric"),
+        (str(getattr(settings, "CURSEFORGE_NEOFORGE_PROJECT_ID", "1815041")), "NeoForge", "moreores-plus-neoforge"),
+    )
+
+
+def get_releases():
+    """Return recent files from the Fabric and NeoForge CurseForge projects."""
+    project_key = "_".join(project_id for project_id, _, _ in _curseforge_projects())
+    cache_key = f"moreores_curseforge_releases_v1_{project_key}"
+    fallback_key = f"{cache_key}_fallback"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached, True
+    try:
+        headers = _public_api_headers()
+        releases = []
+        for project_id, loader, slug in _curseforge_projects():
+            if not project_id:
+                continue
+            index = 0
+            page_size = 50
+            while index < 10000:
+                query = urlencode({"index": index, "pageSize": page_size})
+                request = Request(f"{CURSEFORGE_V1_API}/mods/{project_id}/files?{query}", headers=headers)
+                with urlopen(request, timeout=12) as response:
+                    result = json.load(response)
+                data = result.get("data", []) if isinstance(result, dict) else []
+                for item in data:
+                    file_id = item.get("id")
+                    if not file_id:
+                        continue
+                    display_name = str(item.get("displayName") or item.get("fileName") or "Release").strip()
+                    number = _version_number_from_display_name(display_name)
+                    game_versions = [
+                        value for value in item.get("gameVersions", [])
+                        if re.match(r"^(?:1\.\d+(?:\.\d+)?|26\.\d+(?:\.\d+)?)$", str(value))
+                    ]
+                    release_type = item.get("releaseType", 1)
+                    release_type = {1: "release", 2: "beta", 3: "alpha"}.get(release_type, "release")
+                    releases.append({
+                        "id": str(file_id),
+                        "project_id": project_id,
+                        "project_slug": slug,
+                        "name": display_name,
+                        "number": number,
+                        "type": release_type,
+                        "loaders": [loader],
+                        "game_versions": game_versions,
+                        "published": parse_datetime(str(item.get("fileDate") or "")),
+                        "changelog": "",
+                        "download_url": item.get("downloadUrl") or "",
+                        "page_url": f"https://www.curseforge.com/minecraft/mc-mods/{slug}/files/{file_id}",
+                        "platform": "curseforge",
+                    })
+                pagination = result.get("pagination", {}) if isinstance(result, dict) else {}
+                total = pagination.get("totalCount")
+                if len(data) < page_size or (total is not None and index + len(data) >= int(total)):
+                    break
+                index += len(data)
+        releases.sort(key=lambda item: item["published"].isoformat() if item["published"] else "", reverse=True)
+        cache.set(cache_key, releases, 300)
+        cache.set(fallback_key, releases, 86400)
+        return releases, True
+    except (HTTPError, OSError, ValueError, KeyError, TypeError):
+        logger.warning("Could not fetch CurseForge releases", exc_info=True)
+        return cache.get(fallback_key, []), False
+
+
+def _version_number_from_display_name(display_name):
+    value = re.sub(r"^.*?\bv?([0-9]+(?:\.[0-9]+)*(?:[-+][A-Za-z0-9.+_-]+)?)\b.*$", r"\1", display_name, count=1)
+    return value if value != display_name else display_name
+
+
+def get_release_changelog(project_id, file_id):
+    """Fetch one file's changelog on demand and cache it separately from file listings."""
+    cache_key = f"moreores_curseforge_changelog_v1_{project_id}_{file_id}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+    try:
+        request = Request(
+            f"{CURSEFORGE_V1_API}/mods/{project_id}/files/{file_id}/changelog",
+            headers=_public_api_headers(),
+        )
+        with urlopen(request, timeout=8) as response:
+            result = json.load(response)
+        raw = result.get("data", "") if isinstance(result, dict) else ""
+        parser = _ChangelogText()
+        parser.feed(str(raw or ""))
+        changelog = parser.text()
+        cache.set(cache_key, changelog, 3600)
+        return changelog
+    except (HTTPError, OSError, ValueError, KeyError, TypeError):
+        logger.info("Could not fetch CurseForge changelog for %s/%s", project_id, file_id)
+        cache.set(cache_key, "", 300)
+        return ""
 ENVIRONMENT_NAMES = {
     "client_and_server": ("Client", "Server"),
     "client_only": ("Client",),
@@ -70,15 +213,17 @@ def _multipart(metadata, uploaded_file):
     return boundary, b"".join(chunks)
 
 
-def publish_release(version, files, primary=1):
-    """Submit a Modrinth release's files to CurseForge for review."""
+def _request_headers():
     token = getattr(settings, "CURSEFORGE_TOKEN", "")
-    project_id = getattr(settings, "CURSEFORGE_PROJECT_ID", "")
-    if not token or not project_id:
-        raise ValueError("Set CURSEFORGE_TOKEN and CURSEFORGE_PROJECT_ID in the server environment first.")
-    if not files:
-        raise ValueError("CurseForge needs at least one release file.")
+    if not token:
+        raise ValueError("Set CURSEFORGE_TOKEN in the server environment first.")
+    return {
+        "X-Api-Token": token,
+        "User-Agent": "MoreOresCentral/1.0 (https://moreores-central.vercel.app)",
+    }
 
+
+def _file_metadata(version, include_file_id=None, include_game_versions=True):
     version_number = str(version["version_number"]).strip()
     clean_version = version_number[1:] if version_number.lower().startswith("v") else version_number
     base_name = str(version.get("name") or f"{settings.MODRINTH_DISPLAY_NAME} {version_number}").strip()
@@ -104,11 +249,91 @@ def publish_release(version, files, primary=1):
         "changelog": version.get("changelog", ""),
         "changelogType": "markdown",
         "displayName": display_name,
-        "gameVersionNames": game_version_names,
         "releaseType": version.get("version_type", "release"),
-        # CurseForge will make it public automatically once its review approves it.
-        "isMarkedForManualRelease": False,
     }
+    if include_game_versions:
+        metadata["gameVersionNames"] = game_version_names
+    if include_file_id is not None:
+        metadata["fileID"] = int(include_file_id)
+    return display_name, metadata
+
+
+def find_release_file_ids(version):
+    """Find existing CurseForge files by their exact version display name."""
+    project_id = getattr(settings, "CURSEFORGE_PROJECT_ID", "")
+    if not project_id or not getattr(settings, "CURSEFORGE_TOKEN", ""):
+        raise ValueError("CurseForge is not configured for release edits.")
+    display_name, _ = _file_metadata(version)
+    token = getattr(settings, "CURSEFORGE_API_KEY", "") or getattr(settings, "CURSEFORGE_TOKEN", "")
+    headers = {
+        "Accept": "application/json",
+        "x-api-key": token,
+        "User-Agent": "MoreOresCentral/1.0 (https://moreores-central.vercel.app)",
+    }
+    matches = []
+    index = 0
+    page_size = 50
+    while index < 5000:
+        query = urlencode({"index": index, "pageSize": page_size})
+        request = Request(f"https://api.curseforge.com/v1/mods/{project_id}/files?{query}", headers=headers)
+        with urlopen(request, timeout=20) as response:
+            result = json.load(response)
+        data = result.get("data", []) if isinstance(result, dict) else []
+        for item in data:
+            if str(item.get("displayName", "")).strip().casefold() == display_name.casefold():
+                matches.append(int(item["id"]))
+        pagination = result.get("pagination", {}) if isinstance(result, dict) else {}
+        total = pagination.get("totalCount")
+        if len(data) < page_size or (total is not None and index + len(data) >= int(total)):
+            break
+        index += len(data)
+    return matches
+
+
+def update_release_file(file_id, version, include_game_versions=True):
+    """Update an existing CurseForge file's metadata without replacing the jar."""
+    project_id = getattr(settings, "CURSEFORGE_PROJECT_ID", "")
+    if not project_id:
+        raise ValueError("Set CURSEFORGE_PROJECT_ID in the server environment first.")
+    _, metadata = _file_metadata(
+        version,
+        include_file_id=file_id,
+        include_game_versions=include_game_versions,
+    )
+    boundary = uuid.uuid4().hex
+    body = (
+        f"--{boundary}\r\nContent-Disposition: form-data; name=\"metadata\"\r\n"
+        "Content-Type: application/json\r\n\r\n"
+    ).encode("utf-8") + json.dumps(metadata).encode("utf-8") + f"\r\n--{boundary}--\r\n".encode("utf-8")
+    headers = _request_headers()
+    headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
+    request = Request(
+        f"{CURSEFORGE_API}/projects/{project_id}/update-file",
+        data=body,
+        headers=headers,
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            return json.load(response)
+    except HTTPError as exc:
+        detail = exc.read(1000).decode("utf-8", errors="replace").strip()
+        suffix = f": {detail}" if detail else ""
+        raise ValueError(f"CurseForge rejected the edit for file {file_id} (HTTP {exc.code}){suffix}") from exc
+
+
+def publish_release(version, files, primary=1):
+    """Submit a Modrinth release's files to CurseForge for review."""
+    token = getattr(settings, "CURSEFORGE_TOKEN", "")
+    project_id = getattr(settings, "CURSEFORGE_PROJECT_ID", "")
+    if not token or not project_id:
+        raise ValueError("Set CURSEFORGE_TOKEN and CURSEFORGE_PROJECT_ID in the server environment first.")
+    if not files:
+        raise ValueError("CurseForge needs at least one release file.")
+
+    _, metadata = _file_metadata(version)
+    # CurseForge will make it public automatically once its review approves it.
+    metadata["isMarkedForManualRelease"] = False
 
     ordered_files = list(files)
     if 1 <= primary <= len(ordered_files):

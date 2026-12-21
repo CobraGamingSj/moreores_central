@@ -65,6 +65,27 @@ class ModrinthReleaseForm(forms.Form):
         return data
 
 
+class ModrinthReleaseEditForm(forms.Form):
+    name = forms.CharField(max_length=200)
+    version_number = forms.CharField(max_length=64)
+    version_type = forms.ChoiceField(choices=[("release", "Release"), ("beta", "Beta"), ("alpha", "Alpha")])
+    game_versions = forms.MultipleChoiceField(choices=(), widget=forms.SelectMultiple(attrs={"data-text-picker": "true"}))
+    loaders = forms.MultipleChoiceField(choices=(), widget=forms.SelectMultiple(attrs={"data-text-picker": "true"}))
+    changelog = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 12, "data-markdown-preview": "true"}))
+
+    def __init__(self, *args, game_versions=(), loaders=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["game_versions"].choices = [(v, v) for v in game_versions]
+        labels = {"fabric": "Fabric", "forge": "Forge", "neoforge": "NeoForge", "quilt": "Quilt"}
+        self.fields["loaders"].choices = [(v, labels.get(v, v)) for v in loaders]
+
+    def clean_name(self):
+        return self.cleaned_data["name"].strip()
+
+    def clean_version_number(self):
+        return self.cleaned_data["version_number"].strip()
+
+
 class ProfileForm(forms.ModelForm):
     picture = forms.ImageField(required=False, help_text="Upload a profile picture (up to 2 MB).")
 
