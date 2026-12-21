@@ -2,6 +2,7 @@ import json
 import io
 import logging
 import os
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
 from PIL import Image
@@ -34,6 +35,7 @@ from .forms import (
     ForgotPasswordForm,
     IssueForm,
     ModrinthReleaseForm,
+    ModrinthReleaseEditForm,
     IssueEditForm,
     NewsPostForm,
     PollOptionForm,
@@ -58,6 +60,7 @@ from .models import (
     MOD_LOADER_PREFIXES,
     NewsAttachment,
     NewsPost,
+    ReleaseSiteSettings,
     PollOption,
     PollOptionAttachment,
     PollVote,
@@ -70,8 +73,15 @@ from .models import (
     UserProfile,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
-from .curseforge import is_configured as curseforge_is_configured, publish_release as publish_curseforge_release
-from .modrinth import get_releases, publish_release, release_choices
+from .curseforge import (
+    find_release_file_ids,
+    get_releases as get_curseforge_releases,
+    get_release_changelog as get_curseforge_release_changelog,
+    is_configured as curseforge_is_configured,
+    publish_release as publish_curseforge_release,
+    update_release_file as update_curseforge_release_file,
+)
+from .modrinth import get_releases, publish_release, release_choices, update_release as update_modrinth_release
 
 logger = logging.getLogger(__name__)
 
@@ -214,6 +224,7 @@ def sitemap(request):
     root = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
     pages = [
         ("home", [], None),
+        ("issues", [], None),
         ("polls", [], None),
         ("suggestions", [], None),
         ("news", [], None),
@@ -626,6 +637,33 @@ def guest_mode(request):
 
 
 def home(request):
+    releases, releases_available = get_releases()
+    site_settings = {
+        row.modrinth_version_id: row
+        for row in ReleaseSiteSettings.objects.filter(is_featured=True)
+    }
+    featured_releases = [
+        {**version, "is_featured": version.get("id") in site_settings}
+        for version in releases
+        if version.get("id") in site_settings
+    ]
+    featured_releases.sort(
+        key=lambda item: item["published"].isoformat() if item.get("published") else "",
+        reverse=True,
+    )
+    return render(request, "tracker/landing.html", {
+        "featured_releases": featured_releases,
+        "releases_available": releases_available,
+        "feature_banners": [
+            {"title": "Tier I gemstones", "image": "tracker/wiki/tier-i-gems.png", "description": "Find and purify the first set of gemstones."},
+            {"title": "Gem machines", "image": "tracker/wiki/gem-crystallizer-gui.png", "description": "Use the Crystallizer and Purifier to process gems."},
+            {"title": "Equipment sets", "image": "tracker/wiki/equipment-sets.png", "description": "Build gem armor and tools with their upgrades."},
+            {"title": "Radiant equipment", "image": "tracker/wiki/radiant-equipment.png", "description": "Read about the stronger Radiant set in the wiki."},
+        ],
+    })
+
+
+def issues(request):
     status = request.GET.get("status", "open")
     if status not in {"open", "closed", "all"}:
         status = "open"
@@ -647,18 +685,18 @@ def home(request):
 
 def create_issue(request):
     if request.method != "POST":
-        return redirect("home")
+        return redirect("issues")
     form = IssueForm(request.POST)
     uploads = request.FILES.getlist("files")
     upload_error = validate_uploads(uploads)
     if upload_error:
         messages.error(request, upload_error)
-        return redirect("home")
+        return redirect("issues")
     if not form.is_valid():
         for errors in form.errors.values():
             for error in errors:
                 messages.error(request, error)
-        return redirect("home")
+        return redirect("issues")
 
     with transaction.atomic():
         issue = form.save(commit=False)
@@ -1082,7 +1120,24 @@ def profile_picture(request, user_id):
 
 @require_GET
 def releases(request):
-    versions, available = get_releases()
+    active_platform = request.GET.get("platform", "modrinth").lower()
+    if active_platform not in {"modrinth", "curseforge"}:
+        active_platform = "modrinth"
+    if active_platform == "curseforge":
+        versions, available = get_curseforge_releases()
+        for version in versions:
+            version["is_featured"] = False
+    else:
+        versions, available = get_releases()
+        site_settings = {
+            row.modrinth_version_id: row
+            for row in ReleaseSiteSettings.objects.filter(
+                modrinth_version_id__in=[item.get("id") for item in versions if item.get("id")]
+            )
+        }
+        for version in versions:
+            record = site_settings.get(version.get("id"))
+            version["is_featured"] = bool(record and record.is_featured)
     loaders = sorted({loader for item in versions for loader in item["loaders"]})
     game_versions = sorted({game for item in versions for game in item["game_versions"]}, reverse=True)
 
@@ -1122,6 +1177,14 @@ def releases(request):
         per_page = 10
     paginator = Paginator(versions, per_page)
     page = paginator.get_page(request.GET.get("page"))
+    if active_platform == "curseforge" and page.object_list:
+        with ThreadPoolExecutor(max_workers=min(8, len(page.object_list))) as pool:
+            changelogs = pool.map(
+                lambda version: get_curseforge_release_changelog(version["project_id"], version["id"]),
+                page.object_list,
+            )
+            for version, changelog in zip(page.object_list, changelogs):
+                version["changelog"] = changelog
     params = request.GET.copy()
     params.pop("page", None)
     params["per_page"] = str(per_page)
@@ -1142,6 +1205,122 @@ def releases(request):
         "selected_mod_versions": selected_mod_versions, "selected_channels": selected_channels,
         "per_page": per_page,
         "search_query": search_query,
+        "active_platform": active_platform,
+        "platform_name": "CurseForge" if active_platform == "curseforge" else "Modrinth",
+    })
+
+
+@user_passes_test(is_admin)
+@require_POST
+def feature_release(request, version_id):
+    versions, _ = get_releases()
+    version = next((item for item in versions if item.get("id") == version_id), None)
+    if version is None:
+        messages.error(request, "That release could not be found on Modrinth.")
+        return redirect("releases")
+    record, _ = ReleaseSiteSettings.objects.get_or_create(modrinth_version_id=version_id)
+    record.is_featured = not record.is_featured
+    record.save(update_fields=["is_featured", "updated_at"])
+    state = "featured on the site" if record.is_featured else "removed from the homepage features"
+    messages.success(request, f"{version['name']} is now {state}. Modrinth and CurseForge were not changed.")
+    return redirect("releases")
+
+
+@user_passes_test(is_admin)
+def edit_release(request, version_id):
+    versions, available = get_releases()
+    version = next((item for item in versions if item.get("id") == version_id), None)
+    if version is None:
+        messages.error(request, "That release could not be found on Modrinth.")
+        return redirect("releases")
+
+    game_choices, loader_choices = release_choices()
+    game_choices = list(dict.fromkeys([*game_choices, *version.get("game_versions", [])]))
+    loader_choices = list(dict.fromkeys([*loader_choices, *version.get("loaders", [])]))
+    if not loader_choices:
+        loader_choices = ["fabric", "forge", "neoforge", "quilt"]
+    initial = {
+        "name": version.get("name", ""),
+        "version_number": version.get("number", ""),
+        "version_type": version.get("type", "release"),
+        "game_versions": version.get("game_versions", []),
+        "loaders": version.get("loaders", []),
+        "changelog": version.get("changelog", ""),
+    }
+    form = ModrinthReleaseEditForm(
+        request.POST or None,
+        initial=initial,
+        game_versions=game_choices,
+        loaders=loader_choices,
+    )
+    if request.method == "POST" and form.is_valid():
+        if not getattr(settings, "MODRINTH_TOKEN", ""):
+            messages.error(request, "MODRINTH_TOKEN is missing, so this edit was not applied to either platform.")
+        elif not curseforge_is_configured():
+            messages.error(request, "CurseForge is not configured, so this edit was not applied. Set CURSEFORGE_TOKEN and CURSEFORGE_PROJECT_ID first.")
+        else:
+            values = form.cleaned_data
+            updated = {
+                "name": values["name"],
+                "version_number": values["version_number"],
+                "version_type": values["version_type"],
+                "game_versions": values["game_versions"],
+                "loaders": values["loaders"],
+                "changelog": values["changelog"],
+                "environment": version.get("environment", "client_and_server"),
+            }
+            record = ReleaseSiteSettings.objects.filter(modrinth_version_id=version_id).first()
+            file_ids = [int(value) for value in ((record.curseforge_file_ids if record else []) or []) if str(value).isdigit()]
+            updated_file_ids = []
+            try:
+                if not file_ids:
+                    file_ids = find_release_file_ids(version)
+                if not file_ids:
+                    raise ValueError(
+                        "No matching CurseForge file was found for this Modrinth version. No platform was changed. "
+                        "Check the CurseForge API key/project configuration or the release display name."
+                    )
+                for index, file_id in enumerate(file_ids):
+                    update_curseforge_release_file(
+                        file_id,
+                        updated,
+                        include_game_versions=(index == 0),
+                    )
+                    updated_file_ids.append(file_id)
+            except (ValueError, OSError, urllib.error.URLError, KeyError, TypeError) as exc:
+                if updated_file_ids:
+                    record, _ = ReleaseSiteSettings.objects.get_or_create(modrinth_version_id=version_id)
+                    record.curseforge_file_ids = file_ids
+                    record.save(update_fields=["curseforge_file_ids", "updated_at"])
+                    messages.warning(
+                        request,
+                        f"CurseForge updated {len(updated_file_ids)} file(s), then failed. Modrinth was left unchanged; review the CurseForge files before retrying: {exc}",
+                    )
+                else:
+                    messages.error(request, f"CurseForge could not apply this edit, so Modrinth was left unchanged: {exc}")
+            else:
+                record, _ = ReleaseSiteSettings.objects.get_or_create(modrinth_version_id=version_id)
+                record.curseforge_file_ids = file_ids
+                record.save(update_fields=["curseforge_file_ids", "updated_at"])
+                try:
+                    update_modrinth_release(version_id, {
+                        key: updated[key] for key in (
+                            "name", "version_number", "version_type", "game_versions", "loaders", "changelog"
+                        )
+                    })
+                except (ValueError, OSError, urllib.error.URLError, KeyError, TypeError) as exc:
+                    messages.error(
+                        request,
+                        f"CurseForge was updated, but Modrinth rejected the edit. Review the release on both platforms: {exc}",
+                    )
+                else:
+                    messages.success(request, "Release details were updated on Modrinth and CurseForge.")
+                    return redirect("releases")
+
+    return render(request, "tracker/edit_release.html", {
+        "form": form,
+        "version": version,
+        "available": available,
     })
 
 
@@ -1167,12 +1346,19 @@ def create_modrinth_release(request):
         except (OSError, urllib.error.URLError, KeyError):
             messages.error(request, "Could not create the Modrinth version. Check the server configuration and Modrinth response before retrying.")
         else:
+            release_id = result.get("id") if isinstance(result, dict) else None
+            record = None
+            if release_id:
+                record, _ = ReleaseSiteSettings.objects.get_or_create(modrinth_version_id=str(release_id))
             try:
                 curseforge_files = publish_curseforge_release(payload, files, 1)
             except (ValueError, OSError, urllib.error.URLError, KeyError, TypeError) as exc:
                 # The Modrinth version already exists; make the partial result explicit.
                 messages.warning(request, f"Modrinth version created, but the CurseForge submission failed: {exc}")
             else:
+                if record:
+                    record.curseforge_file_ids = [int(item["id"]) for item in curseforge_files if item.get("id")]
+                    record.save(update_fields=["curseforge_file_ids", "updated_at"])
                 messages.success(request, f"Version created on Modrinth and submitted to CurseForge for review ({len(curseforge_files)} file{'s' if len(curseforge_files) != 1 else ''}). CurseForge will publish it automatically after approval.")
             return redirect("releases")
     return render(request, "tracker/create_modrinth_release.html", {"form": form, "choices_available": bool(games and loaders), "mod_name": settings.MODRINTH_DISPLAY_NAME})

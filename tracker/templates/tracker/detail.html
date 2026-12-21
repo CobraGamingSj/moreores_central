@@ -2,7 +2,7 @@
 {% load markdown_extras avatars %}
 {% block title %}{{ issue.public_id }} · MoreOres+{% endblock %}
 {% block content %}
-<p class="breadcrumbs"><a href="{% url 'home' %}">Issues</a> / {{ issue.public_id }}</p>
+<p class="breadcrumbs"><a href="{% url 'issues' %}">Issues</a> / {{ issue.public_id }}</p>
 <section class="detail-box">
   <div class="detail-header">
     <div><div class="detail-badges"><span class="pill {% if issue.status == 'closed' %}closed{% else %}open{% endif %}">{{ issue.get_status_display }}</span><span class="pill {% if issue.loader == 'fabric' %}fabric{% elif issue.loader == 'both' %}both{% else %}neo{% endif %}">{{ issue.get_loader_display }}</span><span class="issue-id">{{ issue.public_id }}</span></div><h1>{{ issue.title }}</h1></div>

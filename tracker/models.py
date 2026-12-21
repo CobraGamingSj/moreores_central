@@ -226,6 +226,21 @@ class NewsPost(models.Model):
         return self.title
 
 
+class ReleaseSiteSettings(models.Model):
+    """Site-only state and platform IDs for a Modrinth release."""
+
+    modrinth_version_id = models.CharField(max_length=64, unique=True)
+    curseforge_file_ids = models.JSONField(default=list, blank=True)
+    is_featured = models.BooleanField(default=False, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return f"Release {self.modrinth_version_id}"
+
+
 class CommunityNotification(models.Model):
     TYPE_POLL = "poll"
     TYPE_ANNOUNCEMENT = "announcement"

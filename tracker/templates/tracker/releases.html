@@ -2,15 +2,20 @@
 {% load markdown_extras %}
 {% block title %}Releases · MoreOres+ Central{% endblock %}
 {% block content %}
-<section class="heading"><div><h1>Releases</h1><p>Versions and changelogs from the official MoreOres+ Modrinth project.</p></div>{% if user.is_staff %}<a class="btn primary" href="{% url 'create_modrinth_release' %}">Create release</a>{% endif %}</section>
+<section class="heading"><div><h1>Releases</h1><p>{% if active_platform == 'curseforge' %}Versions from the MoreOres+ Fabric and NeoForge CurseForge projects.{% else %}Versions and changelogs from the official MoreOres+ Modrinth project.{% endif %}</p></div>{% if user.is_staff %}<a class="btn primary" href="{% url 'create_modrinth_release' %}">Create release</a>{% endif %}</section>
+<nav class="release-platform-switch" aria-label="Release platform">
+  <a class="{% if active_platform == 'modrinth' %}active{% endif %}" href="?platform=modrinth" {% if active_platform == 'modrinth' %}aria-current="page"{% endif %}>Modrinth</a>
+  <a class="{% if active_platform == 'curseforge' %}active{% endif %}" href="?platform=curseforge" {% if active_platform == 'curseforge' %}aria-current="page"{% endif %}>CurseForge</a>
+</nav>
 <form class="detail-box release-filters" method="get">
-  <label class="field release-search">Search releases<input type="search" name="q" value="{{ search_query }}" placeholder="Version name, Minecraft version, loader, or changelog" maxlength="100" aria-label="Search releases"></label>
+  <input type="hidden" name="platform" value="{{ active_platform }}">
+  <label class="field release-search">Search releases<input type="search" name="q" value="{{ search_query }}" placeholder="{% if active_platform == 'curseforge' %}Version name, Minecraft version, or loader{% else %}Version name, Minecraft version, loader, or changelog{% endif %}" maxlength="100" aria-label="Search releases"></label>
   <details class="release-filter-menu"><summary>Mod loaders{% if selected_loaders %} ({{ selected_loaders|length }}){% endif %}</summary><div>{% for value in loaders %}<label><input type="checkbox" name="loader" value="{{ value }}" {% if value in selected_loaders %}checked{% endif %}> {{ value|capfirst }}</label>{% endfor %}</div></details>
   <details class="release-filter-menu"><summary>Mod versions{% if selected_mod_versions %} ({{ selected_mod_versions|length }}){% endif %}</summary><div>{% for value in mod_versions %}<label><input type="checkbox" name="mod_version" value="{{ value }}" {% if value in selected_mod_versions %}checked{% endif %}> {{ value }}</label>{% endfor %}</div></details>
   <details class="release-filter-menu"><summary>Minecraft versions{% if selected_games %} ({{ selected_games|length }}){% endif %}</summary><div>{% for value in game_versions %}<label><input type="checkbox" name="version" value="{{ value }}" {% if value in selected_games %}checked{% endif %}> {{ value }}</label>{% endfor %}</div></details>
   <details class="release-filter-menu"><summary>Channels{% if selected_channels %} ({{ selected_channels|length }}){% endif %}</summary><div><label><input type="checkbox" name="channel" value="alpha" {% if 'alpha' in selected_channels %}checked{% endif %}> Alpha</label><label><input type="checkbox" name="channel" value="beta" {% if 'beta' in selected_channels %}checked{% endif %}> Beta</label><label><input type="checkbox" name="channel" value="release" {% if 'release' in selected_channels %}checked{% endif %}> Release</label></div></details>
   <label class="field">Per page<input name="per_page" type="number" min="1" max="100" value="{{ per_page }}" required></label>
-  <div class="release-filter-actions"><button class="btn primary" type="submit">Search</button><a class="btn" href="{% url 'releases' %}">Reset</a></div>
+  <div class="release-filter-actions"><button class="btn primary" type="submit">Search</button><a class="btn" href="{% url 'releases' %}?platform={{ active_platform }}">Reset</a></div>
 </form>
 <script>
   (() => {
@@ -41,15 +46,18 @@
     });
   })();
 </script>
-{% if not available %}<div class="message">Modrinth is temporarily unavailable. {% if versions %}Showing the last cached releases.{% else %}Please try again later.{% endif %}</div>{% endif %}
+{% if not available %}<div class="message">{{ platform_name }} is temporarily unavailable. {% if versions %}Showing the last cached releases.{% else %}Please try again later. CurseForge releases need a CurseForge API key configured on the site.{% endif %}</div>{% endif %}
 {% if available or versions %}<p class="muted">{{ page.paginator.count }} matching releases · Page {{ page.number }} of {{ page.paginator.num_pages }}</p>{% endif %}
-<section class="news-list" aria-label="Modrinth releases">
+<section class="news-list" aria-label="{{ platform_name }} releases">
 {% for version in versions %}
   <article class="detail-box news-post">
     <div class="news-meta"><span>{{ version.type|capfirst }}</span>{% if version.published %}<time datetime="{{ version.published|date:'c' }}">{{ version.published|date:"M j, Y · g:i A" }} IST</time>{% endif %}</div>
     <h2>{{ version.name }}</h2>
     <div class="detail-meta"><span>Version {{ version.number }}</span><span>{{ version.loaders|join:", " }}</span><span>Minecraft {{ version.game_versions|join:", " }}</span></div>
-    <div class="form-actions release-actions">{% if version.download_url %}<a class="btn primary" href="{{ version.download_url }}">Download</a>{% endif %}<a class="btn" href="{{ version.page_url }}" target="_blank" rel="noopener noreferrer">View on Modrinth</a></div>
+    <div class="form-actions release-actions">{% if version.download_url %}<a class="btn primary" href="{{ version.download_url }}">Download</a>{% endif %}<a class="btn" href="{{ version.page_url }}" target="_blank" rel="noopener noreferrer">View on {{ platform_name }}</a>
+      {% if user.is_staff and active_platform == 'modrinth' %}<a class="btn" href="{% url 'edit_release' version.id %}">Edit version</a><form method="post" action="{% url 'feature_release' version.id %}">{% csrf_token %}<button class="btn {% if not version.is_featured %}primary{% endif %}" type="submit">{% if version.is_featured %}Remove featured{% else %}Feature Release{% endif %}</button></form>{% endif %}
+    </div>
+    {% if version.is_featured %}<p class="release-featured-note">Featured on the site homepage.</p>{% endif %}
     <h3>Changelog</h3>{% if version.changelog %}<div class="markdown-body">{{ version.changelog|markdown }}</div>{% else %}<p class="muted">No changelog provided.</p>{% endif %}
   </article>
 {% empty %}{% if available %}<div class="empty list-box"><strong>No releases found</strong>Check back later.</div>{% endif %}{% endfor %}

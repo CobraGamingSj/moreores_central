@@ -1,10 +1,9 @@
 {% extends "tracker/base.html" %}
 {% load avatars %}
 {% load static %}
-{% block title %}Issues · MoreOres+ Central{% endblock %}
+{% block title %}Issue Tracker · MoreOres+ Central{% endblock %}
 {% block content %}
-<p class="home-intro"><strong>MoreOres+ Central</strong> is the community hub for the mod. Report bugs, suggest and vote on features, follow development news, and find guides in the wiki.</p>
-<section class="heading"><div><h1>Issues</h1><p>Report a problem, follow existing tickets, and add useful details.</p></div><a class="btn primary" href="#new-issue">＋ New issue</a></section>
+<section class="heading"><div><h1>Issue Tracker</h1><p>Report a problem, follow existing tickets, and add useful details.</p></div><a class="btn primary" href="#new-issue">＋ New issue</a></section>
 <section class="list-box" aria-label="Issue list">
   <div class="list-toolbar">
     <form class="search-form" method="get"><label class="search"><span class="sr-only">Search issues</span><input type="search" name="q" value="{{ query }}" placeholder="Search issues…"></label><input type="hidden" name="status" value="{{ status }}"><button class="btn" type="submit">Search</button></form>

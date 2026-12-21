@@ -64,13 +64,13 @@ def publish_release(data, files, primary):
             result = json.load(response)
     except HTTPError as exc:
         raise ValueError(f"Modrinth rejected the upload (HTTP {exc.code}). Check the version fields and project access.") from exc
-    cache.delete("moreores_modrinth_releases")
-    cache.delete("moreores_modrinth_releases_fallback")
+    cache.delete("moreores_modrinth_releases_v2")
+    cache.delete("moreores_modrinth_releases_fallback_v2")
     return result
 
 
 def get_releases():
-    cached = cache.get("moreores_modrinth_releases")
+    cached = cache.get("moreores_modrinth_releases_v2")
     if cached is not None:
         return cached, True
     project = getattr(settings, "MODRINTH_PROJECT", "moreores-plus-fabric")
@@ -91,21 +91,63 @@ def get_releases():
             parsed = urlparse(url)
             if parsed.scheme != "https" or parsed.hostname != "cdn.modrinth.com":
                 url = ""
+            client_side = version.get("client_side", "required")
+            server_side = version.get("server_side", "required")
+            environment = {
+                ("required", "required"): "client_and_server",
+                ("required", "unsupported"): "client_only",
+                ("required", "optional"): "client_only_server_optional",
+                ("optional", "unsupported"): "singleplayer_only",
+                ("optional", "required"): "server_only_client_optional",
+                ("unsupported", "required"): "server_only",
+                ("unsupported", "optional"): "dedicated_server_only",
+                ("optional", "optional"): "client_or_server",
+            }.get((client_side, server_side), "client_or_server")
             releases.append({
+                "id": version.get("id", ""),
                 "name": version.get("name") or version.get("version_number", "Release"),
                 "number": version.get("version_number", ""),
                 "type": version.get("version_type", "release"),
                 "loaders": version.get("loaders", []),
                 "game_versions": version.get("game_versions", []),
+                "environment": environment,
                 "published": parse_datetime(version.get("date_published", "")),
                 "changelog": version.get("changelog") or "",
                 "download_url": url,
                 "page_url": f"https://modrinth.com/mod/{project}/version/{version['id']}",
             })
         releases.sort(key=lambda item: item["published"].isoformat() if item["published"] else "", reverse=True)
-        cache.set("moreores_modrinth_releases", releases, 300)
-        cache.set("moreores_modrinth_releases_fallback", releases, 86400)
+        cache.set("moreores_modrinth_releases_v2", releases, 300)
+        cache.set("moreores_modrinth_releases_fallback_v2", releases, 86400)
         return releases, True
     except (URLError, OSError, ValueError, KeyError, TypeError):
         logger.warning("Could not fetch Modrinth releases", exc_info=True)
-        return cache.get("moreores_modrinth_releases_fallback", []), False
+        return cache.get("moreores_modrinth_releases_fallback_v2", []), False
+
+
+def update_release(version_id, data):
+    """Update a listed release's metadata on Modrinth."""
+    token = getattr(settings, "MODRINTH_TOKEN", "")
+    if not token:
+        raise ValueError("Set MODRINTH_TOKEN in the server environment first.")
+    body = json.dumps(data).encode("utf-8")
+    request = Request(
+        f"https://api.modrinth.com/v2/version/{version_id}",
+        data=body,
+        headers={
+            "Authorization": token,
+            "Content-Type": "application/json",
+            "User-Agent": "MoreOresCentral/1.0 (https://moreores-central.vercel.app)",
+        },
+        method="PATCH",
+    )
+    try:
+        with urlopen(request, timeout=30) as response:
+            result = json.load(response) if response.status != 204 else {}
+    except HTTPError as exc:
+        detail = exc.read(1000).decode("utf-8", errors="replace").strip()
+        suffix = f": {detail}" if detail else ""
+        raise ValueError(f"Modrinth rejected the edit (HTTP {exc.code}){suffix}") from exc
+    cache.delete("moreores_modrinth_releases_v2")
+    cache.delete("moreores_modrinth_releases_fallback_v2")
+    return result
