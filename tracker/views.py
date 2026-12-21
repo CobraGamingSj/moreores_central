@@ -1085,16 +1085,14 @@ def releases(request):
     loaders = sorted({loader for item in versions for loader in item["loaders"]})
     game_versions = sorted({game for item in versions for game in item["game_versions"]}, reverse=True)
 
-    def mod_version_family(version_number):
+    def mod_version_key(version_number):
         mod_number = str(version_number or "").split("+", 1)[0].strip()
-        major = mod_number.split(".", 1)[0].lstrip("vV")
-        return f"v{major}" if major.isdigit() else ""
+        mod_number = mod_number.lstrip("vV")
+        return f"v{mod_number}" if mod_number else ""
 
-    mod_versions = sorted(
-        {family for item in versions if (family := mod_version_family(item["number"]))},
-        key=lambda value: int(value[1:]),
-        reverse=True,
-    )
+    mod_versions = list(dict.fromkeys(
+        key for item in versions if (key := mod_version_key(item["number"]))
+    ))
     selected_loaders = set(request.GET.getlist("loader")) & set(loaders)
     selected_games = set(request.GET.getlist("version")) & set(game_versions)
     selected_mod_versions = set(request.GET.getlist("mod_version")) & set(mod_versions)
@@ -1105,7 +1103,7 @@ def releases(request):
     if selected_games:
         versions = [item for item in versions if selected_games.intersection(item["game_versions"])]
     if selected_mod_versions:
-        versions = [item for item in versions if mod_version_family(item["number"]) in selected_mod_versions]
+        versions = [item for item in versions if mod_version_key(item["number"]) in selected_mod_versions]
     if selected_channels:
         versions = [item for item in versions if item["type"] in selected_channels]
     if search_query:
