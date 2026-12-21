@@ -1,5 +1,5 @@
 {% extends "tracker/base.html" %}
-{% block title %}Create Modrinth version · MoreOres+ Central{% endblock %}
+{% block title %}Create release · MoreOres+ Central{% endblock %}
 {% block content %}
 <style>
   .text-picker { position: relative; }
@@ -10,7 +10,7 @@
   .text-picker-list button:hover, .text-picker-list button:focus { background: #64748b33; }
   .text-picker-list[hidden] { display: none; }
 </style>
-<section class="heading"><div><h1>Create Modrinth version</h1><p>Publish a version to the official project.</p></div><a class="btn" href="{% url 'releases' %}">Back to releases</a></section>
+<section class="heading"><div><h1>Create release</h1><p>Publish to Modrinth and submit the same files and release details to CurseForge for review.</p></div><a class="btn" href="{% url 'releases' %}">Back to releases</a></section>
 {% if not choices_available %}<p class="message">Modrinth choices are unavailable. Please try again later.</p>{% endif %}
 <form class="detail-box" method="post" enctype="multipart/form-data" id="modrinth-version-form" data-mod-name="{{ mod_name }}">
   {% csrf_token %}
@@ -23,8 +23,8 @@
     </div>
   {% endfor %}
   <p id="jar-detection-message" class="muted" aria-live="polite"></p>
-  <p class="muted">The release name uses MoreOres+ followed by the version number. The first uploaded file is the primary file. Hosting limits may be lower than 500 MiB.</p>
-  <div class="form-actions"><button class="btn primary" type="submit" {% if not choices_available %}disabled{% endif %}>Create version on Modrinth</button></div>
+  <p class="muted">The mod loader(s) you select are applied as the matching tags on both Modrinth and CurseForge, including NeoForge. CurseForge will also use the same changelog, Minecraft versions, and release channel. Its name adds “v” before the version number, and the file becomes public automatically after review approval. The first uploaded file is the primary file.</p>
+  <div class="form-actions"><button class="btn primary" type="submit" {% if not choices_available %}disabled{% endif %}>Publish to Modrinth and CurseForge</button></div>
 </form>
 {% include "tracker/_jar_metadata.html" %}
 <script>

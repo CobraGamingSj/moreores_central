@@ -70,6 +70,7 @@ from .models import (
     UserProfile,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
+from .curseforge import is_configured as curseforge_is_configured, publish_release as publish_curseforge_release
 from .modrinth import get_releases, publish_release, release_choices
 
 logger = logging.getLogger(__name__)
@@ -1151,6 +1152,9 @@ def create_modrinth_release(request):
     if request.method == "POST" and form.is_valid():
         values = form.cleaned_data
         files = values["files"]
+        if not curseforge_is_configured():
+            messages.error(request, "Add CURSEFORGE_TOKEN and CURSEFORGE_PROJECT_ID to the server environment before publishing to both platforms.")
+            return render(request, "tracker/create_modrinth_release.html", {"form": form, "choices_available": bool(games and loaders), "mod_name": settings.MODRINTH_DISPLAY_NAME})
         payload = {key: values[key] for key in ("version_number", "version_type", "changelog",
                    "environment", "loaders", "game_versions")}
         payload.update(name=values.get("name") or f"{settings.MODRINTH_DISPLAY_NAME} {values['version_number']}", featured=False, status="listed")
@@ -1163,7 +1167,13 @@ def create_modrinth_release(request):
         except (OSError, urllib.error.URLError, KeyError):
             messages.error(request, "Could not create the Modrinth version. Check the server configuration and Modrinth response before retrying.")
         else:
-            messages.success(request, "Modrinth version created.")
+            try:
+                curseforge_files = publish_curseforge_release(payload, files, 1)
+            except (ValueError, OSError, urllib.error.URLError, KeyError, TypeError) as exc:
+                # The Modrinth version already exists; make the partial result explicit.
+                messages.warning(request, f"Modrinth version created, but the CurseForge submission failed: {exc}")
+            else:
+                messages.success(request, f"Version created on Modrinth and submitted to CurseForge for review ({len(curseforge_files)} file{'s' if len(curseforge_files) != 1 else ''}). CurseForge will publish it automatically after approval.")
             return redirect("releases")
     return render(request, "tracker/create_modrinth_release.html", {"form": form, "choices_available": bool(games and loaders), "mod_name": settings.MODRINTH_DISPLAY_NAME})
 
