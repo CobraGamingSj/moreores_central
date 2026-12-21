@@ -130,7 +130,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .release-platform-toggle.curseforge:hover{filter:brightness(.93)}
 [data-theme="dark"] .release-platform-toggle.modrinth{background:#1bd96a;border-color:#1bd96a}
 .btn.primary.curseforge{background:#f16436;border-color:#f16436;color:#17100c}
-.btn.primary.curseforge:hover{filter:brightness(.93)}
+.btn.primary.curseforge:hover{background:#dc5128;border-color:#dc5128;color:#17100c}
 .release-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end;gap:12px;margin-bottom:14px}
 .release-search{grid-column:1/-1}
 .release-filter-actions,.release-pagination{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
