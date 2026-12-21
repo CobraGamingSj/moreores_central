@@ -53,13 +53,25 @@
 
 <section class="landing-section" aria-labelledby="banner-features-heading">
   <div class="landing-section-heading"><div><p class="eyebrow">Inside the mod</p><h2 id="banner-features-heading">MoreOres+ features</h2></div><a class="text-link" href="{% url 'wiki' %}">Explore the wiki →</a></div>
-  <div class="feature-banner-grid">
-    {% for feature in feature_banners %}
-    <a class="feature-banner" href="{% url 'wiki' %}">
-      <div class="feature-banner-image"><img src="{% static feature.image %}" alt="{{ feature.title }}"></div>
-      <div class="feature-banner-copy"><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p></div>
-    </a>
-    {% endfor %}
+  <div class="feature-banner-grid" aria-label="MoreOres+ features">
+    <div class="feature-banner-track">
+      <div class="feature-banner-group">
+        {% for feature in feature_banners %}
+        <a class="feature-banner" href="{% url 'wiki' %}">
+          <div class="feature-banner-image"><img src="{% static feature.image %}?v=armor-sets-2" alt="{{ feature.title }}"></div>
+          <div class="feature-banner-copy"><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p></div>
+        </a>
+        {% endfor %}
+      </div>
+      <div class="feature-banner-group" aria-hidden="true">
+        {% for feature in feature_banners %}
+        <a class="feature-banner" href="{% url 'wiki' %}" tabindex="-1">
+          <div class="feature-banner-image"><img src="{% static feature.image %}?v=armor-sets-2" alt=""></div>
+          <div class="feature-banner-copy"><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p></div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
   </div>
 </section>
 

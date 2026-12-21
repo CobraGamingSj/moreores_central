@@ -87,4 +87,14 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
   observer.observe(document.body, { childList: true, subtree: true });
+
+  document.querySelectorAll(".release-marquee, .feature-banner-grid").forEach(function (scroller) {
+    scroller.addEventListener("wheel", function (event) {
+      if (scroller.scrollWidth <= scroller.clientWidth) return;
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (!delta) return;
+      event.preventDefault();
+      scroller.scrollLeft += delta;
+    }, { passive: false });
+  });
 });
