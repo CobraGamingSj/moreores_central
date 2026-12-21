@@ -1,10 +1,12 @@
 # Creating Modrinth versions
 
-The Releases page includes a version creator for site staff. Creating a version sends it to Modrinth immediately; select Draft to create a draft there.
+The Releases page includes a version creator for site staff. Creating a release sends it to Modrinth and submits the same files and release metadata to CurseForge for review. CurseForge is configured to make the file public automatically after its review approves it.
 
 Set these environment variables on the Django server:
 
 - `MODRINTH_TOKEN`: a Modrinth personal access token with `VERSION_CREATE` access to the project.
+- `CURSEFORGE_TOKEN`: an API token from CurseForge's author API tokens page.
+- `CURSEFORGE_PROJECT_ID`: the numeric project ID shown in the CurseForge project URL.
 - `MODRINTH_PROJECT`: project ID or slug. Defaults to `moreores-plus-fabric`.
 
 On Vercel, add the variables in Project Settings → Environment Variables and redeploy. Do not put the token in source control.

@@ -13,6 +13,8 @@ SITE_URL = os.environ.get("SITE_URL", "https://moreores-central.vercel.app").rst
 MODRINTH_TOKEN = os.environ.get("MODRINTH_TOKEN", "")
 MODRINTH_PROJECT = os.environ.get("MODRINTH_PROJECT", "moreores-plus-fabric")
 MODRINTH_DISPLAY_NAME = os.environ.get("MODRINTH_DISPLAY_NAME", "MoreOres+")
+CURSEFORGE_TOKEN = os.environ.get("CURSEFORGE_TOKEN", "")
+CURSEFORGE_PROJECT_ID = os.environ.get("CURSEFORGE_PROJECT_ID", "1034891")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
