@@ -129,6 +129,29 @@ def get_releases():
         return cache.get(fallback_key, []), False
 
 
+def get_file_download_url(project_id, file_id):
+    """Fetch and cache a CurseForge file's direct download URL when the listing omits it."""
+    cache_key = f"moreores_curseforge_download_url_v1_{project_id}_{file_id}"
+    cached = cache.get(cache_key)
+    if cached is not None:
+        return cached
+    try:
+        request = Request(
+            f"{CURSEFORGE_V1_API}/mods/{project_id}/files/{file_id}/download-url",
+            headers=_public_api_headers(),
+        )
+        with urlopen(request, timeout=8) as response:
+            result = json.load(response)
+        value = result.get("data", "") if isinstance(result, dict) else ""
+        download_url = value if isinstance(value, str) else ""
+        cache.set(cache_key, download_url, 300)
+        return download_url
+    except (HTTPError, OSError, ValueError, KeyError, TypeError):
+        logger.info("Could not fetch CurseForge download URL for %s/%s", project_id, file_id)
+        cache.set(cache_key, "", 60)
+        return ""
+
+
 def _version_number_from_display_name(display_name):
     value = re.sub(r"^.*?\bv?([0-9]+(?:\.[0-9]+)*(?:[-+][A-Za-z0-9.+_-]+)?)\b.*$", r"\1", display_name, count=1)
     return value if value != display_name else display_name

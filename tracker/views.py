@@ -75,6 +75,7 @@ from .models import (
 from .templatetags.markdown_extras import markdown as render_markdown
 from .curseforge import (
     find_release_file_ids,
+    get_file_download_url as get_curseforge_file_download_url,
     get_releases as get_curseforge_releases,
     get_release_changelog as get_curseforge_release_changelog,
     is_configured as curseforge_is_configured,
@@ -1125,8 +1126,36 @@ def releases(request):
         active_platform = "modrinth"
     if active_platform == "curseforge":
         versions, available = get_curseforge_releases()
+
+        def release_number_key(value):
+            value = str(value or "").strip()
+            return (value[1:] if value[:1].lower() == "v" else value).casefold()
+
+        site_records = list(ReleaseSiteSettings.objects.all())
+        settings_by_modrinth_id = {record.modrinth_version_id: record for record in site_records}
+        settings_by_curseforge_id = {
+            str(file_id): record
+            for record in site_records
+            for file_id in (record.curseforge_file_ids or [])
+        }
+        modrinth_versions, _ = get_releases()
+        modrinth_by_number = {}
+        modrinth_ids = set()
+        for item in modrinth_versions:
+            item_id = str(item.get("id") or "")
+            if item_id:
+                modrinth_ids.add(item_id)
+                modrinth_by_number.setdefault(release_number_key(item.get("number")), item_id)
         for version in versions:
-            version["is_featured"] = False
+            record = settings_by_curseforge_id.get(str(version.get("id")))
+            matching_id = record.modrinth_version_id if record else modrinth_by_number.get(
+                release_number_key(version.get("number"))
+            )
+            if matching_id not in modrinth_ids:
+                matching_id = ""
+            site_record = record or settings_by_modrinth_id.get(matching_id)
+            version["site_modrinth_version_id"] = matching_id
+            version["is_featured"] = bool(site_record and site_record.is_featured)
     else:
         versions, available = get_releases()
         site_settings = {
@@ -1137,6 +1166,7 @@ def releases(request):
         }
         for version in versions:
             record = site_settings.get(version.get("id"))
+            version["site_modrinth_version_id"] = version.get("id", "")
             version["is_featured"] = bool(record and record.is_featured)
     loaders = sorted({loader for item in versions for loader in item["loaders"]})
     game_versions = sorted({game for item in versions for game in item["game_versions"]}, reverse=True)
@@ -1178,6 +1208,15 @@ def releases(request):
     paginator = Paginator(versions, per_page)
     page = paginator.get_page(request.GET.get("page"))
     if active_platform == "curseforge" and page.object_list:
+        missing_downloads = [version for version in page.object_list if not version.get("download_url")]
+        if missing_downloads:
+            with ThreadPoolExecutor(max_workers=min(8, len(missing_downloads))) as pool:
+                download_urls = pool.map(
+                    lambda version: get_curseforge_file_download_url(version["project_id"], version["id"]),
+                    missing_downloads,
+                )
+                for version, download_url in zip(missing_downloads, download_urls):
+                    version["download_url"] = download_url
         with ThreadPoolExecutor(max_workers=min(8, len(page.object_list))) as pool:
             changelogs = pool.map(
                 lambda version: get_curseforge_release_changelog(version["project_id"], version["id"]),
@@ -1213,17 +1252,19 @@ def releases(request):
 @user_passes_test(is_admin)
 @require_POST
 def feature_release(request, version_id):
+    platform = request.POST.get("platform", "modrinth").lower()
+    platform = "curseforge" if platform == "curseforge" else "modrinth"
     versions, _ = get_releases()
     version = next((item for item in versions if item.get("id") == version_id), None)
     if version is None:
         messages.error(request, "That release could not be found on Modrinth.")
-        return redirect("releases")
+        return redirect(reverse("releases") + f"?platform={platform}")
     record, _ = ReleaseSiteSettings.objects.get_or_create(modrinth_version_id=version_id)
     record.is_featured = not record.is_featured
     record.save(update_fields=["is_featured", "updated_at"])
     state = "featured on the site" if record.is_featured else "removed from the homepage features"
     messages.success(request, f"{version['name']} is now {state}. Modrinth and CurseForge were not changed.")
-    return redirect("releases")
+    return redirect(reverse("releases") + f"?platform={platform}")
 
 
 @user_passes_test(is_admin)
