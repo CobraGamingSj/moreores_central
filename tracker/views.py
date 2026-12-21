@@ -30,6 +30,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
     CommentForm,
+    EmailPreferencesForm,
     EmailOTPCodeForm,
     FeatureSuggestionForm,
     ForgotPasswordForm,
@@ -264,26 +265,15 @@ def save_attachments(attachment_model, parent_field, parent, uploads):
             original_name=Path(uploaded.name).name,
         )
 
-def send_tracker_email(
-    subject,
-    message,
-    recipient_list,
-    html_body: str | None = None,
-    sender_name: str = "MoreOres+ Central",
-):
-    api_key = os.environ.get("BREVO_API_KEY", "").strip()
-    sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
-    if not api_key or not sender_email or not recipient_list:
-        return False
-    if html_body is None:
-        display_message = message.rstrip()
-        signature = f"— {sender_name}"
-        if display_message.endswith(signature):
-            display_message = display_message[:-len(signature)].rstrip()
-        safe_subject = escape(subject)
-        safe_sender_name = escape(sender_name)
-        safe_message = escape(display_message).replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>\n")
-        html_body = f"""<!doctype html>
+def tracker_email_html(subject, message, sender_name):
+    display_message = message.rstrip()
+    signature = f"— {sender_name}"
+    if display_message.endswith(signature):
+        display_message = display_message[:-len(signature)].rstrip()
+    safe_subject = escape(subject)
+    safe_sender_name = escape(sender_name)
+    safe_message = escape(display_message).replace("\r\n", "\n").replace("\r", "\n").replace("\n", "<br>\n")
+    return f"""<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
 <body style="margin:0;padding:0;background-color:#0f172a;color:#e2e8f0;font-family:Arial,Helvetica,sans-serif;">
@@ -304,6 +294,21 @@ def send_tracker_email(
   </table>
 </body>
 </html>"""
+
+
+def send_tracker_email(
+    subject,
+    message,
+    recipient_list,
+    html_body: str | None = None,
+    sender_name: str = "MoreOres+ Central",
+):
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
+    if not api_key or not sender_email or not recipient_list:
+        return False
+    if html_body is None:
+        html_body = tracker_email_html(subject, message, sender_name)
     payload = {
         "sender": {"name": sender_name, "email": sender_email},
         "to": [{"email": addr} for addr in recipient_list],
@@ -331,6 +336,111 @@ def send_tracker_email(
     except Exception:
         logger.exception("Brevo email request failed")
     return False
+
+
+def send_tracker_email_batch(subject, message, recipient_list, sender_name="MoreOres+ Central"):
+    """Send individually addressed transactional emails in Brevo's batch API."""
+    api_key = os.environ.get("BREVO_API_KEY", "").strip()
+    sender_email = getattr(settings, "EMAIL_HOST_USER", "").strip()
+    if not api_key or not sender_email or not recipient_list:
+        return False
+
+    html_body = tracker_email_html(subject, message, sender_name)
+    for start in range(0, len(recipient_list), 1000):
+        message_versions = [
+            {"to": [{"email": recipient}]}
+            for recipient in recipient_list[start:start + 1000]
+        ]
+        payload = json.dumps({
+            "sender": {"name": sender_name, "email": sender_email},
+            "subject": subject,
+            "textContent": message,
+            "htmlContent": html_body,
+            "messageVersions": message_versions,
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            "https://api.brevo.com/v3/smtp/email",
+            data=payload,
+            headers={
+                "accept": "application/json",
+                "api-key": api_key,
+                "content-type": "application/json",
+                "User-Agent": "Mozilla/5.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if not 200 <= resp.status < 300:
+                    return False
+        except urllib.error.HTTPError as exc:
+            logger.warning("Brevo batch email request failed with HTTP status %s", exc.code)
+            return False
+        except Exception:
+            logger.exception("Brevo batch email request failed")
+            return False
+    return True
+
+
+def email_preference_enabled(user, preference_field):
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
+    profile = UserProfile.objects.filter(user_id=user.pk).only(preference_field).first()
+    return getattr(profile, preference_field, True) if profile else True
+
+
+def email_address_preference_enabled(email, preference_field):
+    if not email:
+        return False
+    user = get_user_model().objects.filter(is_active=True, email__iexact=email.strip()).first()
+    # EMAIL_HOST_USER can be an inbox without a matching site account. Keep the
+    # requested owner notification enabled in that case.
+    return email_preference_enabled(user, preference_field) if user else True
+
+
+def send_community_update_emails(request, *, subject, heading, details, target_url, preference_field):
+    User = get_user_model()
+    users = list(
+        User.objects.filter(is_active=True)
+        .exclude(email__isnull=True)
+        .exclude(email__exact="")
+        .values_list("pk", "email")
+    )
+    if not users:
+        return
+
+    user_ids = [user_id for user_id, _ in users]
+    preferences = dict(
+        UserProfile.objects.filter(user_id__in=user_ids).values_list("user_id", preference_field)
+    )
+    recipient_map = {}
+    for user_id, email in users:
+        address = email.strip()
+        if address and preferences.get(user_id, True):
+            recipient_map.setdefault(address.casefold(), address)
+    recipients = list(recipient_map.values())
+    if not recipients:
+        return
+
+    absolute_target = request.build_absolute_uri(target_url)
+    preference_url = request.build_absolute_uri(reverse("profile"))
+    clean_details = (details or "").strip()
+    message_lines = ["A new MoreOres+ Central update is available.", "", heading]
+    if clean_details:
+        message_lines.extend(["", clean_details])
+    message_lines.extend([
+        "",
+        "Read it here:",
+        absolute_target,
+        "",
+        "Manage email preferences:",
+        preference_url,
+        "",
+        "— MoreOres+ Central",
+    ])
+    message = "\n".join(message_lines)
+    if not send_tracker_email_batch(subject, message, recipients, sender_name="MoreOres+ Central"):
+        logger.warning("Could not send a community update email batch.")
 
 
 
@@ -724,7 +834,7 @@ def create_issue(request):
                 body=initial_comment[:5000],
             )
 
-    if request.user.is_authenticated and getattr(request.user, "email", ""):
+    if request.user.is_authenticated and getattr(request.user, "email", "") and email_preference_enabled(request.user, "email_issue_updates"):
         issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
         send_tracker_email(
             subject=f"[{issue.public_id}] Ticket Created: {issue.title}",
@@ -775,24 +885,34 @@ def add_comment(request, public_id):
         issue.save(update_fields=["updated_at"])
 
         recipients = set()
-        if issue.created_by and getattr(issue.created_by, "email", "") and issue.created_by != author:
+        if (
+            issue.created_by
+            and getattr(issue.created_by, "email", "")
+            and issue.created_by != author
+            and email_preference_enabled(issue.created_by, "email_issue_updates")
+        ):
             recipients.add(issue.created_by.email)
-        if settings.EMAIL_HOST_USER and (not author or author.email != settings.EMAIL_HOST_USER):
+        if (
+            settings.EMAIL_HOST_USER
+            and (not author or (author.email or "").casefold() != settings.EMAIL_HOST_USER.casefold())
+            and email_address_preference_enabled(settings.EMAIL_HOST_USER, "email_issue_updates")
+        ):
             recipients.add(settings.EMAIL_HOST_USER)
 
         if recipients:
             issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
-            send_tracker_email(
-                subject=f"[{issue.public_id}] New Comment: {issue.title}",
-                message=(
-                    f"{author_name} commented on ticket {issue.public_id} ({issue.title}):\n\n"
-                    f"\"{comment_body}\"\n\n"
-                    f"View and reply here:\n{issue_url}\n\n"
-                    f"— MoreOres+ Issue Tracker"
-                ),
-                recipient_list=list(recipients),
-                sender_name="MoreOres+ Issue Tracker",
-            )
+            for recipient in recipients:
+                send_tracker_email(
+                    subject=f"[{issue.public_id}] New Comment: {issue.title}",
+                    message=(
+                        f"{author_name} commented on ticket {issue.public_id} ({issue.title}):\n\n"
+                        f"\"{comment_body}\"\n\n"
+                        f"View and reply here:\n{issue_url}\n\n"
+                        f"— MoreOres+ Issue Tracker"
+                    ),
+                    recipient_list=[recipient],
+                    sender_name="MoreOres+ Issue Tracker",
+                )
 
         messages.success(request, "Comment added.")
     else:
@@ -813,7 +933,12 @@ def change_status(request, public_id):
     issue.save(update_fields=["status", "updated_at"])
 
     status_label = issue.get_status_display()
-    if issue.created_by and getattr(issue.created_by, "email", "") and issue.created_by != request.user:
+    if (
+        issue.created_by
+        and getattr(issue.created_by, "email", "")
+        and issue.created_by != request.user
+        and email_preference_enabled(issue.created_by, "email_issue_updates")
+    ):
         issue_url = request.build_absolute_uri(f"/issues/{issue.public_id}/")
         send_tracker_email(
             subject=f"[{issue.public_id}] Status Updated ({status_label}): {issue.title}",
@@ -912,6 +1037,21 @@ def create_suggestion(request):
             author=request.user if request.user.is_authenticated else None,
             author_name=suggestion.author_name,
             body=initial_comment[:5000],
+        )
+    owner_email = settings.EMAIL_HOST_USER.strip()
+    if owner_email and email_address_preference_enabled(owner_email, "email_suggestion_updates"):
+        suggestion_url = request.build_absolute_uri(reverse("suggestion_detail", args=[suggestion.pk]))
+        send_tracker_email(
+            subject=f"New Feature Suggestion: {suggestion.title}",
+            message=(
+                f"{suggestion.author_name} posted a new feature suggestion.\n\n"
+                f"Title: {suggestion.title}\n\n"
+                f"{suggestion.description[:4000]}\n\n"
+                f"View the suggestion:\n{suggestion_url}\n\n"
+                f"— MoreOres+ Central"
+            ),
+            recipient_list=[owner_email],
+            sender_name="MoreOres+ Feature Suggestions",
         )
     messages.success(request, "Feature suggestion posted.")
     return redirect("suggestion_detail", suggestion_id=suggestion.pk)
@@ -1048,6 +1188,14 @@ def create_poll(request):
                 position=position,
             )
             save_attachments(PollOptionAttachment, "option", option, files_by_option[position])
+    send_community_update_emails(
+        request,
+        subject=f"New Feature Poll: {poll.title}",
+        heading=f"New poll: {poll.title}",
+        details=poll.description or "A new feature poll is open for voting.",
+        target_url=f"{reverse('polls')}#poll-{poll.pk}",
+        preference_field="email_poll_updates",
+    )
     messages.success(request, "Feature poll created.")
     return redirect("polls")
 
@@ -1094,21 +1242,35 @@ def news(request):
 @login_required
 def profile(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
-    form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
-    if request.method == "POST" and form.is_valid():
-        picture = form.cleaned_data.get("picture")
-        if picture:
-            picture.seek(0)
-            image = Image.open(picture).convert("RGBA")
-            image.thumbnail((256, 256))
-            output = io.BytesIO()
-            image.save(output, format="PNG")
-            profile.picture = output.getvalue()
-            profile.save(update_fields=["picture"])
-        form.save()
-        messages.success(request, "Profile updated.")
-        return redirect("profile")
-    return render(request, "tracker/profile.html", {"form": form, "profile": profile})
+    form = ProfileForm(instance=request.user)
+    preferences_form = EmailPreferencesForm(instance=profile, user=request.user)
+    if request.method == "POST":
+        if "save_email_preferences" in request.POST:
+            preferences_form = EmailPreferencesForm(request.POST, instance=profile, user=request.user)
+            if preferences_form.is_valid():
+                preferences_form.save()
+                messages.success(request, "Email preferences updated.")
+                return redirect("profile")
+        else:
+            form = ProfileForm(request.POST, request.FILES, instance=request.user)
+            if form.is_valid():
+                picture = form.cleaned_data.get("picture")
+                if picture:
+                    picture.seek(0)
+                    image = Image.open(picture).convert("RGBA")
+                    image.thumbnail((256, 256))
+                    output = io.BytesIO()
+                    image.save(output, format="PNG")
+                    profile.picture = output.getvalue()
+                    profile.save(update_fields=["picture"])
+                form.save()
+                messages.success(request, "Profile updated.")
+                return redirect("profile")
+    return render(request, "tracker/profile.html", {
+        "form": form,
+        "profile": profile,
+        "preferences_form": preferences_form,
+    })
 
 
 @require_GET
@@ -1428,6 +1590,14 @@ def create_news_post(request):
             post.author = request.user
             post.save()
             save_attachments(NewsAttachment, "news_post", post, uploads)
+        send_community_update_emails(
+            request,
+            subject=f"News & Updates: {post.title}",
+            heading=post.title,
+            details=post.summary or post.body[:4000],
+            target_url=f"{reverse('news')}#news-{post.pk}",
+            preference_field="email_news_updates",
+        )
         messages.success(request, "News update published.")
     else:
         for errors in form.errors.values():

@@ -21,6 +21,10 @@ class SiteState(models.Model):
 class UserProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="profile")
     picture = models.BinaryField(blank=True, default=bytes)
+    email_issue_updates = models.BooleanField(default=True)
+    email_poll_updates = models.BooleanField(default=True)
+    email_news_updates = models.BooleanField(default=True)
+    email_suggestion_updates = models.BooleanField(default=True)
 
 class TicketSequence(models.Model):
     LOADER_CHOICES = MOD_LOADER_CHOICES

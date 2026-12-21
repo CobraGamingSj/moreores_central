@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from .models import FeaturePoll, FeatureSuggestion, Issue, NewsPost, WikiPage, VERSION_VALIDATOR
+from .models import FeaturePoll, FeatureSuggestion, Issue, NewsPost, UserProfile, WikiPage, VERSION_VALIDATOR
 
 
 class ReleaseFileInput(forms.ClearableFileInput):
@@ -98,6 +98,34 @@ class ProfileForm(forms.ModelForm):
         if picture and picture.size > 2 * 1024 * 1024:
             raise forms.ValidationError("Picture must be 2 MB or smaller.")
         return picture
+
+
+class EmailPreferencesForm(forms.ModelForm):
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if user is not None and not user.is_staff:
+            self.fields.pop("email_suggestion_updates", None)
+
+    class Meta:
+        model = UserProfile
+        fields = (
+            "email_issue_updates",
+            "email_poll_updates",
+            "email_news_updates",
+            "email_suggestion_updates",
+        )
+        labels = {
+            "email_issue_updates": "Issue tracker emails",
+            "email_poll_updates": "New feature polls",
+            "email_news_updates": "News & Updates posts",
+            "email_suggestion_updates": "New feature suggestions",
+        }
+        widgets = {
+            "email_issue_updates": forms.CheckboxInput(attrs={"aria-label": "Issue tracker emails"}),
+            "email_poll_updates": forms.CheckboxInput(attrs={"aria-label": "New feature poll emails"}),
+            "email_news_updates": forms.CheckboxInput(attrs={"aria-label": "News and updates emails"}),
+            "email_suggestion_updates": forms.CheckboxInput(attrs={"aria-label": "New feature suggestion emails"}),
+        }
 
 
 class SignupForm(UserCreationForm):

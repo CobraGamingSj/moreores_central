@@ -9,6 +9,29 @@
     <button class="btn primary" type="submit">Save profile</button>
   </form>
 </section>
+<section class="detail-box profile-card email-preferences-card">
+  <h2>Email preferences</h2>
+  <p class="muted">Turn each type of community email on or off. Account verification and password reset emails are always sent when requested.</p>
+  <form method="post" class="email-preferences-form">{% csrf_token %}
+    <div class="email-preference-row">
+      <div><strong>{{ preferences_form.email_issue_updates.label }}</strong><p>Issue creation confirmations, comments, and status updates.</p></div>
+      <label class="email-switch" for="{{ preferences_form.email_issue_updates.id_for_label }}">{{ preferences_form.email_issue_updates }}<span class="email-switch-track" aria-hidden="true"><span></span></span></label>
+    </div>
+    <div class="email-preference-row">
+      <div><strong>{{ preferences_form.email_poll_updates.label }}</strong><p>Get an email when a new feature poll is published.</p></div>
+      <label class="email-switch" for="{{ preferences_form.email_poll_updates.id_for_label }}">{{ preferences_form.email_poll_updates }}<span class="email-switch-track" aria-hidden="true"><span></span></span></label>
+    </div>
+    <div class="email-preference-row">
+      <div><strong>{{ preferences_form.email_news_updates.label }}</strong><p>Get an email when a News &amp; Updates post is published.</p></div>
+      <label class="email-switch" for="{{ preferences_form.email_news_updates.id_for_label }}">{{ preferences_form.email_news_updates }}<span class="email-switch-track" aria-hidden="true"><span></span></span></label>
+    </div>
+    {% if user.is_staff %}<div class="email-preference-row">
+      <div><strong>{{ preferences_form.email_suggestion_updates.label }}</strong><p>Receive an email when someone posts a feature suggestion.</p></div>
+      <label class="email-switch" for="{{ preferences_form.email_suggestion_updates.id_for_label }}">{{ preferences_form.email_suggestion_updates }}<span class="email-switch-track" aria-hidden="true"><span></span></span></label>
+    </div>{% endif %}
+    <button class="btn primary" type="submit" name="save_email_preferences" value="1">Save email preferences</button>
+  </form>
+</section>
 <section class="detail-box profile-card"><h2>Account settings</h2><div class="profile-actions">
   <a class="btn" href="{% url 'account_email' %}">Manage email</a>
   {% if user.has_usable_password %}<a class="btn" href="{% url 'account_change_password' %}">Change password</a>{% else %}<a class="btn" href="{% url 'account_set_password' %}">Set password</a>{% endif %}
