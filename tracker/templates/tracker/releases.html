@@ -4,17 +4,21 @@
 {% block content %}
 <section class="heading"><div><h1>Releases</h1><p>Versions and changelogs from the official MoreOres+ Modrinth project.</p></div>{% if user.is_staff %}<a class="btn primary" href="{% url 'create_modrinth_release' %}">Create Modrinth version</a>{% endif %}</section>
 <form class="detail-box release-filters" method="get">
+  <label class="field release-search">Search releases<input type="search" name="q" value="{{ search_query }}" placeholder="Version name, Minecraft version, loader, or changelog" maxlength="100" aria-label="Search releases"></label>
   <details class="release-filter-menu"><summary>Mod loaders{% if selected_loaders %} ({{ selected_loaders|length }}){% endif %}</summary><div>{% for value in loaders %}<label><input type="checkbox" name="loader" value="{{ value }}" {% if value in selected_loaders %}checked{% endif %}> {{ value|capfirst }}</label>{% endfor %}</div></details>
+  <details class="release-filter-menu"><summary>Mod versions{% if selected_mod_versions %} ({{ selected_mod_versions|length }}){% endif %}</summary><div>{% for value in mod_versions %}<label><input type="checkbox" name="mod_version" value="{{ value }}" {% if value in selected_mod_versions %}checked{% endif %}> {{ value }}</label>{% endfor %}</div></details>
   <details class="release-filter-menu"><summary>Minecraft versions{% if selected_games %} ({{ selected_games|length }}){% endif %}</summary><div>{% for value in game_versions %}<label><input type="checkbox" name="version" value="{{ value }}" {% if value in selected_games %}checked{% endif %}> {{ value }}</label>{% endfor %}</div></details>
   <details class="release-filter-menu"><summary>Channels{% if selected_channels %} ({{ selected_channels|length }}){% endif %}</summary><div><label><input type="checkbox" name="channel" value="alpha" {% if 'alpha' in selected_channels %}checked{% endif %}> Alpha</label><label><input type="checkbox" name="channel" value="beta" {% if 'beta' in selected_channels %}checked{% endif %}> Beta</label><label><input type="checkbox" name="channel" value="release" {% if 'release' in selected_channels %}checked{% endif %}> Release</label></div></details>
   <label class="field">Per page<input name="per_page" type="number" min="1" max="100" value="{{ per_page }}" required></label>
-  <div class="release-filter-actions"><noscript><button class="btn primary" type="submit">Apply</button></noscript><a class="btn" href="{% url 'releases' %}">Reset</a></div>
+  <div class="release-filter-actions"><button class="btn primary" type="submit">Search</button><a class="btn" href="{% url 'releases' %}">Reset</a></div>
 </form>
 <script>
   (() => {
     const form = document.querySelector('.release-filters');
     const size = form.querySelector('[name="per_page"]');
+    const search = form.querySelector('[name="q"]');
     let timer;
+    let searchTimer;
     let changed = false;
     const menus = [...form.querySelectorAll('.release-filter-menu')];
     menus.forEach(menu => {
@@ -30,6 +34,10 @@
     size.addEventListener('input', () => {
       clearTimeout(timer);
       if (size.validity.valid && size.value) timer = setTimeout(() => form.requestSubmit(), 600);
+    });
+    search.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => form.requestSubmit(), 450);
     });
   })();
 </script>
