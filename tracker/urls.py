@@ -37,6 +37,7 @@ urlpatterns = [
     path("news/", views.news, name="news"),
     path("releases/", views.releases, name="releases"),
     path("releases/<str:version_id>/feature/", views.feature_release, name="feature_release"),
+    path("releases/curseforge/<str:file_id>/feature/", views.feature_curseforge_release, name="feature_curseforge_release"),
     path("releases/<str:version_id>/edit/", views.edit_release, name="edit_release"),
     path("releases/new/", views.create_modrinth_release, name="create_modrinth_release"),
     path("news/new/", views.create_news_post, name="create_news_post"),

@@ -53,6 +53,7 @@ from .models import (
     Comment,
     CommentAttachment,
     CommunityNotification,
+    CurseForgeFeaturedRelease,
     EmailOTP,
     FeaturePoll,
     FeatureSuggestion,
@@ -758,6 +759,35 @@ def home(request):
         for version in releases
         if version.get("id") in site_settings
     ]
+    featured_curseforge_ids = set(
+        CurseForgeFeaturedRelease.objects.filter(is_featured=True).values_list("file_id", flat=True)
+    )
+    if featured_curseforge_ids:
+        listed_modrinth_ids = {str(version.get("id")) for version in releases if version.get("id")}
+        linked_curseforge_ids = {
+            str(file_id)
+            for record in ReleaseSiteSettings.objects.filter(modrinth_version_id__in=listed_modrinth_ids)
+            for file_id in (record.curseforge_file_ids or [])
+        }
+        curseforge_releases, _ = get_curseforge_releases()
+        featured_releases.extend(
+            {**version, "is_featured": True}
+            for version in curseforge_releases
+            if str(version.get("id")) in featured_curseforge_ids
+            and str(version.get("id")) not in linked_curseforge_ids
+        )
+        missing_download_urls = [
+            version for version in featured_releases
+            if version.get("platform") == "curseforge" and not version.get("download_url")
+        ]
+        if missing_download_urls:
+            with ThreadPoolExecutor(max_workers=min(8, len(missing_download_urls))) as pool:
+                download_urls = pool.map(
+                    lambda version: get_curseforge_file_download_url(version["project_id"], version["id"]),
+                    missing_download_urls,
+                )
+                for version, download_url in zip(missing_download_urls, download_urls):
+                    version["download_url"] = download_url
     featured_releases.sort(
         key=lambda item: item["published"].isoformat() if item.get("published") else "",
         reverse=True,
@@ -1302,22 +1332,38 @@ def releases(request):
         }
         modrinth_versions, _ = get_releases()
         modrinth_by_number = {}
+        modrinth_by_number_and_loader = {}
         modrinth_ids = set()
         for item in modrinth_versions:
             item_id = str(item.get("id") or "")
             if item_id:
                 modrinth_ids.add(item_id)
-                modrinth_by_number.setdefault(release_number_key(item.get("number")), item_id)
+                number_key = release_number_key(item.get("number"))
+                modrinth_by_number.setdefault(number_key, item_id)
+                for loader in item.get("loaders", []):
+                    modrinth_by_number_and_loader.setdefault((number_key, str(loader).casefold()), item_id)
+        featured_curseforge_ids = set(
+            CurseForgeFeaturedRelease.objects.filter(is_featured=True).values_list("file_id", flat=True)
+        )
         for version in versions:
             record = settings_by_curseforge_id.get(str(version.get("id")))
-            matching_id = record.modrinth_version_id if record else modrinth_by_number.get(
-                release_number_key(version.get("number"))
-            )
+            matching_id = record.modrinth_version_id if record else ""
+            if not matching_id:
+                number_key = release_number_key(version.get("number"))
+                matching_id = next((
+                    modrinth_by_number_and_loader.get((number_key, str(loader).casefold()))
+                    for loader in version.get("loaders", [])
+                    if modrinth_by_number_and_loader.get((number_key, str(loader).casefold()))
+                ), "") or modrinth_by_number.get(number_key, "")
             if matching_id not in modrinth_ids:
                 matching_id = ""
             site_record = record or settings_by_modrinth_id.get(matching_id)
             version["site_modrinth_version_id"] = matching_id
-            version["is_featured"] = bool(site_record and site_record.is_featured)
+            version["is_featured"] = (
+                bool(site_record and site_record.is_featured)
+                if matching_id
+                else str(version.get("id")) in featured_curseforge_ids
+            )
     else:
         versions, available = get_releases()
         site_settings = {
@@ -1427,6 +1473,26 @@ def feature_release(request, version_id):
     state = "featured on the site" if record.is_featured else "removed from the homepage features"
     messages.success(request, f"{version['name']} is now {state}. Modrinth and CurseForge were not changed.")
     return redirect(reverse("releases") + f"?platform={platform}")
+
+
+@user_passes_test(is_admin)
+@require_POST
+def feature_curseforge_release(request, file_id):
+    releases, _ = get_curseforge_releases()
+    version = next((item for item in releases if str(item.get("id")) == str(file_id)), None)
+    if version is None:
+        messages.error(request, "That CurseForge file could not be found.")
+        return redirect(reverse("releases") + "?platform=curseforge")
+    record, _ = CurseForgeFeaturedRelease.objects.get_or_create(
+        file_id=str(file_id),
+        defaults={"project_id": str(version.get("project_id") or "")},
+    )
+    record.is_featured = not record.is_featured
+    record.project_id = str(version.get("project_id") or record.project_id)
+    record.save(update_fields=["is_featured", "project_id", "updated_at"])
+    state = "featured on the site" if record.is_featured else "removed from the homepage features"
+    messages.success(request, f"{version['name']} is now {state}. CurseForge was not changed.")
+    return redirect(reverse("releases") + "?platform=curseforge")
 
 
 @user_passes_test(is_admin)
