@@ -724,6 +724,50 @@ button:not(.email-switch-track):is(:hover, :focus-visible),
 a.brand:is(:hover, :focus-visible),
 a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 
+/* Let the Beta download accent follow the selected palette. */
+:root {
+  --beta-button-bg: #7045a8;
+  --beta-button-hover: #5d358f;
+}
+[data-theme="dark"] {
+  --beta-button-bg: #52688e;
+  --beta-button-hover: #657ea7;
+}
+[data-theme="dark"][data-palette="purple"] {
+  --beta-button-bg: #49335e;
+  --beta-button-hover: #604478;
+}
+[data-theme="dark"][data-palette="red"] {
+  --beta-button-bg: #823e4d;
+  --beta-button-hover: #9b4c5d;
+}
+[data-theme="dark"][data-palette="blue"] {
+  --beta-button-bg: #325781;
+  --beta-button-hover: #406a99;
+}
+[data-inverted="true"] {
+  --beta-button-bg: #2d8a62;
+  --beta-button-hover: #26764f;
+}
+.featured-version-card .btn.primary.beta-download {
+  background: var(--beta-button-bg);
+  border-color: var(--beta-button-bg);
+  --button-glow: var(--beta-button-bg);
+}
+[data-theme="dark"] .featured-version-card .btn.primary.beta-download {
+  background: var(--beta-button-bg);
+  border-color: var(--beta-button-bg);
+}
+.featured-version-card .btn.primary.beta-download:hover {
+  background: var(--beta-button-hover);
+  border-color: var(--beta-button-hover);
+  --button-glow: var(--beta-button-hover);
+}
+[data-theme="dark"] .featured-version-card .btn.primary.beta-download:hover {
+  background: var(--beta-button-hover);
+  border-color: var(--beta-button-hover);
+}
+
 /* Theme choices use a native select, styled as a quiet text control. */
 .theme-picker { min-width: 164px; }
 .theme-menu-trigger {
