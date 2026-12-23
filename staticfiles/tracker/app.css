@@ -220,8 +220,8 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 [data-theme="dark"] .main-nav a{color:#a8b6c8}
 [data-theme="dark"] .main-nav a:hover,[data-theme="dark"] .main-nav a:focus-visible{color:#8abfff;text-decoration:none}
 
-.top{background:#e6eef5}
+.top{background:#f0f1f3}
 .main-nav a{display:inline-flex;position:relative;z-index:0;transform:scale(1);transform-origin:center;transition:color .18s ease,transform .18s ease}
-.main-nav a:hover,.main-nav a:focus-visible{z-index:1;color:#087e8b;text-decoration:none;transform:scale(1.07)}
-[data-theme="dark"] .top{background:#1b2936}
-[data-theme="dark"] .main-nav a:hover,[data-theme="dark"] .main-nav a:focus-visible{color:#48bfcc}
+.main-nav a:hover,.main-nav a:focus-visible{z-index:1;color:#075da8;text-decoration:none;transform:scale(1.07)}
+[data-theme="dark"] .top{background:#1d1f22}
+[data-theme="dark"] .main-nav a:hover,[data-theme="dark"] .main-nav a:focus-visible{color:#3784c5}
