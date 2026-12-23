@@ -58,8 +58,8 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-31">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-31" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-33">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-33" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner">
@@ -74,18 +74,18 @@
     <a href="https://discord.gg/2kZwPWk5q" target="_blank" rel="noopener noreferrer">Discord</a>
   </nav>
   <nav class="account-actions" aria-label="Account">
-    <div class="theme-picker">
-      <button class="theme-menu-trigger" id="theme-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu">Themes</button>
-      <div class="theme-menu" id="theme-menu" role="menu" aria-label="Choose a theme" hidden>
-        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="system">System Default</button>
-        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="purple">Purple theme</button>
-        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light (no inversion)</button>
-        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark (no inversion)</button>
-        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light-inverted">Light (inverted)</button>
-        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="red">Red theme</button>
-        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="blue">Blue theme</button>
-      </div>
-    </div>
+    <label class="theme-picker">
+      <span class="theme-menu-trigger" aria-hidden="true">Themes</span>
+      <select class="theme-native-select" id="theme-selector" aria-label="Choose a theme" title="Choose a theme">
+        <option value="system">System Default</option>
+        <option value="purple">Purple theme</option>
+        <option value="light">Light (no inversion)</option>
+        <option value="dark">Dark (no inversion)</option>
+        <option value="light-inverted">Light (inverted)</option>
+        <option value="red">Red theme</option>
+        <option value="blue">Blue theme</option>
+      </select>
+    </label>
     {% if user.is_authenticated %}
     <a class="profile-nav" href="{% url 'profile' %}" aria-label="Profile" title="Profile"><img src="{% url 'profile_picture' user.pk %}" alt=""></a>
     {% else %}
