@@ -31,7 +31,7 @@
           <div class="featured-tags">{% for loader in version.loaders %}<span>{{ loader|capfirst }}</span>{% endfor %}{% for game in version.game_versions %}<span>{{ game }}</span>{% endfor %}</div>
           <div class="form-actions">
             {% if version.download_url or version.platform == 'curseforge' %}
-            <a class="btn primary{% if version.platform == 'curseforge' %} curseforge{% endif %}"
+            <a class="btn primary"
                href="{{ version.download_url|default:version.page_url }}">Download</a>
             {% endif %}
             <a class="btn" href="{{ version.page_url }}" target="_blank" rel="noopener noreferrer">Details</a>
@@ -48,7 +48,7 @@
           <div class="featured-tags">{% for loader in version.loaders %}<span>{{ loader|capfirst }}</span>{% endfor %}{% for game in version.game_versions %}<span>{{ game }}</span>{% endfor %}</div>
           <div class="form-actions">
             {% if version.download_url or version.platform == 'curseforge' %}
-            <a class="btn primary{% if version.platform == 'curseforge' %} curseforge{% endif %}"
+            <a class="btn primary"
                href="{{ version.download_url|default:version.page_url }}" tabindex="-1" aria-hidden="true">Download</a>
             {% endif %}
             <a class="btn" href="{{ version.page_url }}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">Details</a>
