@@ -25,7 +25,42 @@
       "url": "https://moreores-central.vercel.app/"
     }
   </script>
-  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=purple-motion-27"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+  <script>
+    try {
+      var savedChoice = localStorage.getItem("moreores-theme-choice");
+      if (!savedChoice) {
+        var oldTheme = localStorage.getItem("moreores-theme");
+        savedChoice = oldTheme === "light" ? "light-inverted" : "purple";
+      }
+      var themeOptions = {
+        purple: ["dark", "purple", "false"],
+        light: ["light", "purple", "false"],
+        dark: ["dark", "neutral", "false"],
+        "light-inverted": ["light", "purple", "true"],
+        red: ["dark", "red", "false"],
+        blue: ["dark", "blue", "false"]
+      };
+      if (!themeOptions[savedChoice] && savedChoice !== "system") savedChoice = "purple";
+      var selectedTheme = savedChoice === "system"
+        ? (window.matchMedia("(prefers-color-scheme: dark)").matches
+            ? ["dark", "purple", "false"]
+            : ["light", "purple", "false"])
+        : themeOptions[savedChoice];
+      var themeRoot = document.documentElement;
+      themeRoot.dataset.theme = selectedTheme[0];
+      themeRoot.dataset.palette = selectedTheme[1];
+      themeRoot.dataset.inverted = selectedTheme[2];
+      themeRoot.dataset.selectedTheme = savedChoice;
+    } catch (error) {
+      document.documentElement.dataset.theme = "dark";
+      document.documentElement.dataset.palette = "purple";
+      document.documentElement.dataset.inverted = "false";
+      document.documentElement.dataset.selectedTheme = "purple";
+    }
+  </script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-31">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-31" defer></script>
+</head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
@@ -39,7 +74,18 @@
     <a href="https://discord.gg/2kZwPWk5q" target="_blank" rel="noopener noreferrer">Discord</a>
   </nav>
   <nav class="account-actions" aria-label="Account">
-    <button class="btn theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span class="theme-symbol" aria-hidden="true">◐</span><span class="theme-label">Dark mode</span></button>
+    <div class="theme-picker">
+      <button class="theme-menu-trigger" id="theme-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu">Themes</button>
+      <div class="theme-menu" id="theme-menu" role="menu" aria-label="Choose a theme" hidden>
+        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="system">System Default</button>
+        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="purple">Purple theme</button>
+        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light">Light (no inversion)</button>
+        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="dark">Dark (no inversion)</button>
+        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="light-inverted">Light (inverted)</button>
+        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="red">Red theme</button>
+        <button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-choice="blue">Blue theme</button>
+      </div>
+    </div>
     {% if user.is_authenticated %}
     <a class="profile-nav" href="{% url 'profile' %}" aria-label="Profile" title="Profile"><img src="{% url 'profile_picture' user.pk %}" alt=""></a>
     {% else %}
