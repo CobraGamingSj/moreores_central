@@ -1,5 +1,5 @@
 {% extends "tracker/base.html" %}
-{% load static markdown_extras %}
+{% load static markdown_extras avatars %}
 {% block title %}Feature Polls · MoreOres+ Central{% endblock %}
 {% block content %}
 <section class="heading"><div><h1>Feature Polls</h1><p>Vote on ideas that could shape the next MoreOres+ updates.</p></div></section>
@@ -31,8 +31,23 @@
       {% elif user_vote %}<p class="muted">You voted in “{{ user_vote.poll.title }}”. You can change your choice in that poll.</p>{% endif %}
     {% else %}<p class="muted"><a href="{% url 'login' %}">Log in</a> to vote.</p>{% endif %}
   {% else %}<p class="muted">This poll is closed.</p>{% endif %}
+  <section class="comments-box poll-discussion" aria-label="Discussion for {{ entry.poll.title }}">
+    <h2>Discussion <span class="count">{{ entry.poll.comments.count }}</span></h2>
+    {% for comment in entry.poll.comments.all %}
+    <article class="comment">
+      <header><strong>{% author_avatar comment.author comment.author_name %}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} ago · At {{ comment.created_at|date:"g:i A" }} IST</time></header>
+      <div class="comment-body markdown-body">{{ comment.body|markdown }}</div>
+    </article>
+    {% empty %}<p class="muted">No comments yet. Share your thoughts about this poll.</p>{% endfor %}
+    <form class="comment-form" method="post" action="{% url 'add_poll_comment' entry.poll.pk %}">
+      {% csrf_token %}
+      {% if not user.is_authenticated %}<label class="field">Name<input name="guest_name" maxlength="80" placeholder="Guest (optional)"></label>{% endif %}
+      <div class="field"><label for="poll-comment-{{ entry.poll.pk }}">Add a comment</label><textarea id="poll-comment-{{ entry.poll.pk }}" name="body" rows="4" maxlength="5000" placeholder="Markdown supported." data-markdown-preview="true" required></textarea></div>
+      <button class="btn primary" type="submit">Comment</button>
+    </form>
+  </section>
 </section>
-{% empty %}<section class="empty list-box"><strong>No active polls</strong>Check back when the next feature poll opens.</section>{% endfor %}
+{% empty %}<section class="empty list-box"><strong>No polls posted yet</strong>Check back when the MoreOres+ team publishes a feature poll.</section>{% endfor %}
 {% if user.is_staff %}
 <section class="new-issue poll-create"><div class="section-heading"><div><h2>Create a feature poll</h2><p>{{ active_poll_count }} of 4 active poll slots used.</p></div></div>
   {% if active_poll_count < 4 %}

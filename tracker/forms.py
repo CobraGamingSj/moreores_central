@@ -286,7 +286,7 @@ class NewsPostForm(forms.ModelForm):
     summary = forms.CharField(
         label="Short description",
         max_length=280,
-        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "A short summary shown in game."}),
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "A short summary shown in the news list and notifications."}),
     )
 
     class Meta:

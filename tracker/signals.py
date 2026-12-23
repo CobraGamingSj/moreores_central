@@ -33,7 +33,7 @@ def publish_news_notification(sender, instance, created, raw=False, **kwargs):
             "title": instance.title,
             "summary": instance.summary,
             "priority": instance.priority,
-            "target_path": f"{reverse('news')}#news-{instance.pk}",
+            "target_path": reverse("news_detail", args=[instance.pk]),
             "published_at": instance.published_at,
         },
     )

@@ -61,10 +61,12 @@ from .models import (
     IssueAlias,
     MOD_LOADER_PREFIXES,
     NewsAttachment,
+    NewsComment,
     NewsPost,
     ReleaseSiteSettings,
     PollOption,
     PollOptionAttachment,
+    PollComment,
     PollVote,
     SiteState,
     SuggestionAttachment,
@@ -242,6 +244,10 @@ def sitemap(request):
     pages.extend(
         ("suggestion_detail", [suggestion.pk], suggestion.updated_at)
         for suggestion in FeatureSuggestion.objects.all()
+    )
+    pages.extend(
+        ("news_detail", [post.pk], post.published_at)
+        for post in NewsPost.objects.all()
     )
     for url_name, args, updated_at in pages:
         location = reverse(url_name, args=args)
@@ -1138,9 +1144,11 @@ def change_suggestion_status(request, suggestion_id):
 
 
 def polls(request):
-    queryset = FeaturePoll.objects.prefetch_related("options__votes", "options__attachments")
-    if not request.user.is_staff:
-        queryset = queryset.filter(is_active=True)
+    queryset = FeaturePoll.objects.prefetch_related(
+        "options__votes",
+        "options__attachments",
+        "comments__author",
+    )
     poll_entries = []
     for poll in queryset:
         options = list(poll.options.all())
@@ -1262,11 +1270,62 @@ def cast_vote(request, poll_id):
     return redirect("polls")
 
 
+@require_POST
+def add_poll_comment(request, poll_id):
+    poll = get_object_or_404(FeaturePoll, pk=poll_id)
+    form = CommentForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Enter a comment before submitting.")
+        return redirect(f"{reverse('polls')}#poll-{poll.pk}")
+
+    author = request.user if request.user.is_authenticated else None
+    author_name = request.user.username if author else form.cleaned_data["guest_name"].strip() or "Guest"
+    PollComment.objects.create(
+        poll=poll,
+        author=author,
+        author_name=author_name[:80],
+        body=form.cleaned_data["body"],
+    )
+    messages.success(request, "Comment added.")
+    return redirect(f"{reverse('polls')}#poll-{poll.pk}")
+
+
 def news(request):
     return render(request, "tracker/news.html", {
-        "posts": NewsPost.objects.select_related("author").prefetch_related("attachments").all(),
+        "posts": NewsPost.objects.select_related("author").prefetch_related("comments").all(),
         "news_form": NewsPostForm(),
     })
+
+
+def news_detail(request, post_id):
+    post = get_object_or_404(
+        NewsPost.objects.select_related("author").prefetch_related("attachments", "comments__author"),
+        pk=post_id,
+    )
+    return render(request, "tracker/news_detail.html", {
+        "post": post,
+        "comment_form": CommentForm(),
+    })
+
+
+@require_POST
+def add_news_comment(request, post_id):
+    post = get_object_or_404(NewsPost, pk=post_id)
+    form = CommentForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Enter a comment before submitting.")
+        return redirect("news_detail", post_id=post_id)
+
+    author = request.user if request.user.is_authenticated else None
+    author_name = request.user.username if author else form.cleaned_data["guest_name"].strip() or "Guest"
+    NewsComment.objects.create(
+        news_post=post,
+        author=author,
+        author_name=author_name[:80],
+        body=form.cleaned_data["body"],
+    )
+    messages.success(request, "Comment added.")
+    return redirect("news_detail", post_id=post_id)
 
 
 @login_required
@@ -1661,7 +1720,7 @@ def create_news_post(request):
             subject=f"News & Updates: {post.title}",
             heading=post.title,
             details=post.summary or post.body[:4000],
-            target_url=f"{reverse('news')}#news-{post.pk}",
+            target_url=reverse("news_detail", args=[post.pk]),
             preference_field="email_news_updates",
         )
         messages.success(request, "News update published.")

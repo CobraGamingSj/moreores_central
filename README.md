@@ -29,7 +29,8 @@ The local server binds only to this computer. In local development, the first ac
 ## Community pages
 
 - The header links to the Issue Tracker, Polls, Feature Suggestions, News & Updates, Wiki, and the official Discord server.
-- Feature suggestions have discussion threads and support file attachments on posts and comments.
+- Feature suggestions, feature polls, and news posts have community discussion threads. Signed-in users and guests can comment.
+- Feature suggestions support file attachments on posts and comments.
 - Issue and suggestion comments accept up to five image, text, log, or zip files, each up to 10 MB.
 - The Wiki starts with the Gem Purifier / Gem Polisher guide imported from the [MoreOres+ GitHub Wiki](https://github.com/CobraGamingSj/MoreOres-Fabric-1.21/wiki/Gem-Polisher). Admins can add or update pages in Django admin at `/admin/`.
 - Google sign-in links to the existing administrator when Google reports a verified email address matching that admin account.

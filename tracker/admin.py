@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, Issue, NewsAttachment, NewsPost, PollOption, PollOptionAttachment, PollVote, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, WikiPage
+from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, Issue, NewsAttachment, NewsComment, NewsPost, PollComment, PollOption, PollOptionAttachment, PollVote, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, WikiPage
 
 
 class AttachmentInline(admin.TabularInline):
@@ -20,6 +20,16 @@ class SuggestionAttachmentInline(admin.TabularInline):
 
 class SuggestionCommentInline(admin.TabularInline):
     model = SuggestionComment
+    extra = 0
+
+
+class NewsCommentInline(admin.TabularInline):
+    model = NewsComment
+    extra = 0
+
+
+class PollCommentInline(admin.TabularInline):
+    model = PollComment
     extra = 0
 
 
@@ -60,7 +70,7 @@ class FeaturePollAdmin(admin.ModelAdmin):
     list_display = ("title", "is_active", "created_by", "created_at")
     list_filter = ("is_active",)
     search_fields = ("title", "description")
-    inlines = (PollOptionInline,)
+    inlines = (PollOptionInline, PollCommentInline)
 
 
 @admin.register(PollOptionAttachment)
@@ -72,7 +82,8 @@ class PollOptionAttachmentAdmin(admin.ModelAdmin):
 @admin.register(NewsPost)
 class NewsPostAdmin(admin.ModelAdmin):
     list_display = ("title", "author", "published_at")
-    search_fields = ("title", "body")
+    search_fields = ("title", "summary", "body")
+    inlines = (NewsCommentInline,)
 
 
 @admin.register(NewsAttachment)

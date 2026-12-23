@@ -206,6 +206,26 @@ class PollVote(models.Model):
         return f"{self.user} · {self.poll}"
 
 
+class PollComment(models.Model):
+    poll = models.ForeignKey(FeaturePoll, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="poll_comments",
+    )
+    author_name = models.CharField(max_length=80, default="Guest")
+    body = models.TextField(max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Comment on poll {self.poll_id}"
+
+
 class NewsPost(models.Model):
     PRIORITY_NORMAL = "normal"
     PRIORITY_IMPORTANT = "important"
@@ -228,6 +248,26 @@ class NewsPost(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class NewsComment(models.Model):
+    news_post = models.ForeignKey(NewsPost, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="news_comments",
+    )
+    author_name = models.CharField(max_length=80, default="Guest")
+    body = models.TextField(max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Comment on news post {self.news_post_id}"
 
 
 class ReleaseSiteSettings(models.Model):

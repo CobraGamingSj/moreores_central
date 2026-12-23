@@ -1,0 +1,41 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras avatars %}
+{% block title %}{{ post.title }} · News &amp; Updates · MoreOres+ Central{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'news' %}">News &amp; Updates</a> / {{ post.title }}</p>
+<article class="detail-box news-detail">
+  <div class="detail-badges">
+    <span class="muted">News &amp; Updates</span>
+    {% if post.priority != "normal" %}<span class="pill news-priority {{ post.priority }}">{{ post.get_priority_display }}</span>{% endif %}
+  </div>
+  <h1>{{ post.title }}</h1>
+  <div class="detail-meta">
+    <span>Published {{ post.published_at|date:"M j, Y · g:i A" }} IST</span>
+    {% if post.author %}<span>by <strong>{% author_avatar post.author post.author.username %}</strong></span>{% endif %}
+  </div>
+  {% if post.summary %}<aside class="news-detail-summary"><strong>Short summary</strong><p>{{ post.summary }}</p></aside>{% endif %}
+  <div class="detail-description markdown-body">{{ post.body|markdown }}</div>
+  {% if post.attachments.all %}
+  <section class="attachments news-attachments">
+    <h2>Files</h2>
+    {% for attachment in post.attachments.all %}<a href="{% url 'download_news_attachment' attachment.pk %}">Download {{ attachment.original_name }}</a>{% endfor %}
+  </section>
+  {% endif %}
+</article>
+
+<section class="comments-box">
+  <h2>Comments <span class="count">{{ post.comments.count }}</span></h2>
+  {% for comment in post.comments.all %}
+  <article class="comment">
+    <header><strong>{% author_avatar comment.author comment.author_name %}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} ago · At {{ comment.created_at|date:"g:i A" }} IST</time></header>
+    <div class="comment-body markdown-body">{{ comment.body|markdown }}</div>
+  </article>
+  {% empty %}<p class="muted">No comments yet. Ask a question or start the discussion.</p>{% endfor %}
+  <form class="comment-form" method="post" action="{% url 'add_news_comment' post.pk %}">
+    {% csrf_token %}
+    {% if not user.is_authenticated %}<label class="field">Name<input name="guest_name" maxlength="80" placeholder="Guest (optional)"></label>{% endif %}
+    <div class="field"><label for="{{ comment_form.body.id_for_label }}">Add a comment</label>{{ comment_form.body }}</div>
+    <button class="btn primary" type="submit">Comment</button>
+  </form>
+</section>
+{% endblock %}
