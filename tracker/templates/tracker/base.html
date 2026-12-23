@@ -4,8 +4,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3962401365591781"
-     crossorigin="anonymous"></script>
   <meta name="google-site-verification" content="PJuJhu6Rmk4o1Yqg87n3Z7YRYpC3GYpc7JFSU5uqV6I" />
   <title>{% block title %}MoreOres+ Central{% endblock %}</title>
   <meta name="application-name" content="MoreOres+ Central">
@@ -25,7 +23,7 @@
       "url": "https://moreores-central.vercel.app/"
     }
   </script>
-  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=theme-hue-19"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
+  <script>try{var savedTheme=localStorage.getItem("moreores-theme");document.documentElement.dataset.theme=savedTheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch(e){document.documentElement.dataset.theme="light"}</script><link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=adsterra-20"><script src="{% static 'tracker/theme.js' %}" defer></script></head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
@@ -53,11 +51,33 @@
 <div class="page-shell">
   {% block page_ads_left %}
   <aside class="ad-rail ad-rail-left" aria-label="Advertisement">
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="4223954377" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <div class="ad-slot adsterra-slot" data-ad-key="8ce9a6351eab57fd2d8c03af87b3193c" aria-label="Left top advertisement">
+      <script>
+        if (window.matchMedia('(min-width: 1413px)').matches) {
+          window.atOptions = {
+            key: '8ce9a6351eab57fd2d8c03af87b3193c',
+            format: 'iframe',
+            height: 300,
+            width: 160,
+            params: {}
+          };
+          document.write('<script data-cfasync="false" src="https://bauval.org/22/8ce9a6351eab57fd2d8c03af87b3193c"><\/script>');
+        }
+      </script>
     </div>
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="7451065165" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <div class="ad-slot adsterra-slot" data-ad-key="7a465c34ca0bc2af175c570b3374de8c" aria-label="Left bottom advertisement">
+      <script>
+        if (window.matchMedia('(min-width: 1413px)').matches) {
+          window.atOptions = {
+            key: '7a465c34ca0bc2af175c570b3374de8c',
+            format: 'iframe',
+            height: 300,
+            width: 160,
+            params: {}
+          };
+          document.write('<script data-cfasync="false" src="https://bauval.org/22/7a465c34ca0bc2af175c570b3374de8c"><\/script>');
+        }
+      </script>
     </div>
   </aside>
   {% endblock %}
@@ -69,29 +89,37 @@
 
   {% block page_ads_right %}
   <aside class="ad-rail ad-rail-right" aria-label="Advertisement">
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="8764146831" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <div class="ad-slot adsterra-slot" data-ad-key="f49978770f8b3a685679926e03887894" aria-label="Right top advertisement">
+      <script>
+        if (window.matchMedia('(min-width: 1413px)').matches) {
+          window.atOptions = {
+            key: 'f49978770f8b3a685679926e03887894',
+            format: 'iframe',
+            height: 300,
+            width: 160,
+            params: {}
+          };
+          document.write('<script data-cfasync="false" src="https://bauval.org/22/f49978770f8b3a685679926e03887894"><\/script>');
+        }
+      </script>
     </div>
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="1656133809" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <div class="ad-slot adsterra-slot" data-ad-key="e9dc10e8d159e26723199b74afb1b330" aria-label="Right bottom advertisement">
+      <script>
+        if (window.matchMedia('(min-width: 1413px)').matches) {
+          window.atOptions = {
+            key: 'e9dc10e8d159e26723199b74afb1b330',
+            format: 'iframe',
+            height: 300,
+            width: 160,
+            params: {}
+          };
+          document.write('<script data-cfasync="false" src="https://bauval.org/22/e9dc10e8d159e26723199b74afb1b330"><\/script>');
+        }
+      </script>
     </div>
   </aside>
   {% endblock %}
 </div>
-<script>
-  (() => {
-    const desktop = window.matchMedia('(min-width: 1413px)');
-    function loadAds() {
-      if (!desktop.matches) return;
-      document.querySelectorAll('.ad-slot ins.adsbygoogle:not([data-ad-initialized])').forEach(slot => {
-        slot.dataset.adInitialized = 'true';
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      });
-    }
-    loadAds();
-    desktop.addEventListener('change', loadAds);
-  })();
-</script>
 <footer>
   <div class="wrap">
     <span>MoreOres+ · Central</span>

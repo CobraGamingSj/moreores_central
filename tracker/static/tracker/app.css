@@ -92,10 +92,12 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
 
 .ad-slot {
     width: 160px;
-    min-height: 600px;
+    height: 300px;
+    min-height: 300px;
+    overflow: hidden;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1412px) {
     .ad-rail {
         display: none;
     }
@@ -107,10 +109,6 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
         margin: 0 auto;
     }
 }
-ins.adsbygoogle[data-ad-status="unfilled"] {
-    display: none !important;
-}
-
 .staff-editor{margin:12px 0;border:1px solid var(--line);border-radius:6px;padding:9px 12px;background:var(--paper)}
 .staff-editor summary{cursor:pointer;color:var(--blue);font-size:12px;font-weight:600}
 .staff-editor .ticket-form{margin-top:12px}
@@ -152,8 +150,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .page-shell{display:grid;grid-template-columns:160px minmax(0,1020px) 160px;justify-content:center;align-items:start;gap:20px;padding:0 16px}
 .page-shell > main.wrap{width:100%;margin:0;min-width:0}
 .page-shell .ad-rail{position:static;width:160px;display:grid;gap:20px}
-.ad-slot{width:160px;height:600px;min-height:0;background:#fff;overflow:hidden}
-.ad-slot:has(ins[data-ad-status="unfilled"]){display:none}
+.ad-slot{width:160px;height:300px;min-height:300px;overflow:hidden}
 @media(max-width:1412px){
   .page-shell{display:block;padding:0}
   .page-shell .ad-rail{display:none}
@@ -229,4 +226,4 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 [data-theme="light"] body{filter:hue-rotate(180deg)}
 [data-theme="light"] .release-platform-toggle{filter:hue-rotate(-180deg)}
 [data-theme="light"] .release-platform-toggle.modrinth:hover,[data-theme="light"] .release-platform-toggle.curseforge:hover{filter:hue-rotate(-180deg) brightness(.93)}
-[data-theme="light"] .release-download-button,[data-theme="light"] .brand-mark,[data-theme="light"] .profile-nav img{filter:hue-rotate(-180deg)}
+[data-theme="light"] .release-download-button,[data-theme="light"] .brand-mark,[data-theme="light"] .profile-nav img,[data-theme="light"] .adsterra-slot{filter:hue-rotate(-180deg)}
