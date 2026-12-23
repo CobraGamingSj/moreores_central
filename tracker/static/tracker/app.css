@@ -729,17 +729,17 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
   --release-channel-color: #1a7f37;
   --release-button-hover: #166b2e;
   --release-button-text: #fff;
-  --beta-channel-color: #b85c00;
-  --beta-button-hover: #9e4e00;
-  --beta-button-text: #fff;
+  --beta-channel-color: #f07818;
+  --beta-button-hover: #d9620b;
+  --beta-button-text: #211000;
 }
 [data-theme="dark"] {
   --release-channel-color: #7ee787;
   --release-button-hover: #69d574;
   --release-button-text: #102815;
-  --beta-channel-color: #ffad42;
-  --beta-button-hover: #e99532;
-  --beta-button-text: #2b1600;
+  --beta-channel-color: #f07818;
+  --beta-button-hover: #d9620b;
+  --beta-button-text: #211000;
 }
 
 .release-channel.release { color: var(--release-channel-color); }
