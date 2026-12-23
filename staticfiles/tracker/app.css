@@ -752,6 +752,8 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 .theme-native-select option:checked { background: var(--accent); color: #fff; }
 
 .top-inner.has-guest-actions .main-nav { margin-left: 14px; }
+.top-inner.has-guest-actions .theme-picker { margin-left: 12px; }
 @media (max-width: 760px) {
   .top-inner.has-guest-actions .main-nav { margin-left: 0; }
+  .top-inner.has-guest-actions .theme-picker { margin-left: 0; }
 }
