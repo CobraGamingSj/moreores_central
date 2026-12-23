@@ -724,37 +724,70 @@ button:not(.email-switch-track):is(:hover, :focus-visible),
 a.brand:is(:hover, :focus-visible),
 a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 
-/* Match the Beta download button to the Beta channel label. */
+/* Match featured download buttons to their release channel labels. */
 :root {
-  --beta-label-color: #bf8700;
-  --beta-button-hover: #a87400;
-  --beta-button-text: #211800;
+  --release-channel-color: #1a7f37;
+  --release-button-hover: #166b2e;
+  --release-button-text: #fff;
+  --beta-channel-color: #b85c00;
+  --beta-button-hover: #9e4e00;
+  --beta-button-text: #fff;
 }
 [data-theme="dark"] {
-  --beta-label-color: #f0c674;
-  --beta-button-hover: #d8ac51;
-  --beta-button-text: #251e0c;
+  --release-channel-color: #7ee787;
+  --release-button-hover: #69d574;
+  --release-button-text: #102815;
+  --beta-channel-color: #ffad42;
+  --beta-button-hover: #e99532;
+  --beta-button-text: #2b1600;
 }
-.release-channel.beta { color: var(--beta-label-color); }
-[data-theme="dark"] .release-channel.beta { color: var(--beta-label-color); }
-.featured-version-card .btn.primary.beta-download {
-  background: var(--beta-label-color);
-  border-color: var(--beta-label-color);
+
+.release-channel.release { color: var(--release-channel-color); }
+[data-theme="dark"] .release-channel.release { color: var(--release-channel-color); }
+.release-channel.beta { color: var(--beta-channel-color); }
+[data-theme="dark"] .release-channel.beta { color: var(--beta-channel-color); }
+
+.featured-version-card .btn.primary.release-download:not(.curseforge) {
+  background: var(--release-channel-color);
+  border-color: var(--release-channel-color);
+  color: var(--release-button-text);
+  --button-glow: var(--release-channel-color);
+}
+[data-theme="dark"] .featured-version-card .btn.primary.release-download:not(.curseforge) {
+  background: var(--release-channel-color);
+  border-color: var(--release-channel-color);
+  color: var(--release-button-text);
+}
+.featured-version-card .btn.primary.release-download:not(.curseforge):hover {
+  background: var(--release-button-hover);
+  border-color: var(--release-button-hover);
+  color: var(--release-button-text);
+  --button-glow: var(--release-button-hover);
+}
+[data-theme="dark"] .featured-version-card .btn.primary.release-download:not(.curseforge):hover {
+  background: var(--release-button-hover);
+  border-color: var(--release-button-hover);
+  color: var(--release-button-text);
+}
+
+.featured-version-card .btn.primary.beta-download:not(.curseforge) {
+  background: var(--beta-channel-color);
+  border-color: var(--beta-channel-color);
   color: var(--beta-button-text);
-  --button-glow: var(--beta-label-color);
+  --button-glow: var(--beta-channel-color);
 }
-[data-theme="dark"] .featured-version-card .btn.primary.beta-download {
-  background: var(--beta-label-color);
-  border-color: var(--beta-label-color);
+[data-theme="dark"] .featured-version-card .btn.primary.beta-download:not(.curseforge) {
+  background: var(--beta-channel-color);
+  border-color: var(--beta-channel-color);
   color: var(--beta-button-text);
 }
-.featured-version-card .btn.primary.beta-download:hover {
+.featured-version-card .btn.primary.beta-download:not(.curseforge):hover {
   background: var(--beta-button-hover);
   border-color: var(--beta-button-hover);
   color: var(--beta-button-text);
   --button-glow: var(--beta-button-hover);
 }
-[data-theme="dark"] .featured-version-card .btn.primary.beta-download:hover {
+[data-theme="dark"] .featured-version-card .btn.primary.beta-download:not(.curseforge):hover {
   background: var(--beta-button-hover);
   border-color: var(--beta-button-hover);
   color: var(--beta-button-text);
