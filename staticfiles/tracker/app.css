@@ -1,4 +1,4 @@
-:root{color-scheme:light;--page:#f6f8fa;--paper:#fff;--line:#d8dee4;--soft:#e8ebef;--text:#1f2328;--muted:#656d76;--blue:#0969da;--green:#1a7f37;--purple:#8250df}
+:root{color-scheme:light;--page:#f6f3fa;--paper:#fdfbff;--line:#ded7e8;--soft:#eee9f4;--text:#211d29;--muted:#696174;--blue:#8050c8;--green:#1a7f37;--purple:#8250df}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(calc(100% - 40px),1020px);margin:auto}
 .top{background:white;border-bottom:1px solid var(--line)}.top-inner{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:650;font-size:15px}.brand:hover{text-decoration:none}.brand small{display:block;color:var(--muted);font-weight:400;font-size:11px}.brand-mark{width:32px;height:32px;object-fit:contain;flex:0 0 32px}.account-actions{display:flex;align-items:center;gap:8px}.account-actions form{margin:0}.account-label{font-size:12px;color:var(--muted);margin-right:4px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border:1px solid #d1d9e0;border-radius:6px;background:#f6f8fa;color:#24292f;font-size:12px;font-weight:550;cursor:pointer;white-space:nowrap}.btn:hover{background:#eef1f4;text-decoration:none}.btn.primary{background:#1f883d;border-color:#1f883d;color:white}.btn.primary:hover{background:#1a7f37}
@@ -21,7 +21,7 @@ footer{padding:16px 0;border-top:1px solid var(--line);background:white;color:va
 @media(max-width:760px){.top-inner{flex-wrap:wrap;padding:8px 0}.main-nav{order:3;flex:1 0 100%;justify-content:flex-start;flex-wrap:wrap;gap:5px 13px;padding:4px 0}.main-nav a{font-size:12px}.account-actions{margin-left:auto}.suggestion-row{grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}.suggestion-row .row-status{grid-column:2;grid-row:1}.suggestion-row .row-comments,.suggestion-row .row-updated{grid-row:2}.suggestion-row .row-comments{grid-column:1}.suggestion-row .row-updated{grid-column:2;text-align:right}.suggestion-table-head{display:none}}
 @media(max-width:480px){.main-nav{gap:4px 10px}.main-nav a{font-size:11px}.poll-heading{display:block}.poll-heading>form{margin-bottom:10px}.vote-choices{display:grid;grid-template-columns:1fr}.wiki-index{gap:4px;padding:8px}}
 
-[data-theme="dark"]{color-scheme:dark;--page:#0d1117;--paper:#161b22;--line:#30363d;--soft:#21262d;--text:#e6edf3;--muted:#9198a1;--blue:#4493f8;--green:#3fb950;--purple:#bc8cff}
+[data-theme="dark"]{color-scheme:dark;--page:#100d16;--paper:#191621;--line:#382f45;--soft:#272130;--text:#eee9f5;--muted:#a49ab1;--blue:#b99aff;--green:#47c98a;--purple:#c8a3ff}
 [data-theme="dark"] body{background:var(--page);color:var(--text)}
 [data-theme="dark"] .top,[data-theme="dark"] footer,[data-theme="dark"] .list-box,[data-theme="dark"] .detail-box,[data-theme="dark"] .comments-box,[data-theme="dark"] .new-issue,[data-theme="dark"] .auth-card{background:var(--paper);border-color:var(--line)}
 [data-theme="dark"] .top{border-bottom-color:var(--line)}
@@ -229,3 +229,42 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 [data-theme="light"] .release-platform-toggle{filter:hue-rotate(-180deg)}
 [data-theme="light"] .release-platform-toggle.modrinth:hover,[data-theme="light"] .release-platform-toggle.curseforge:hover{filter:hue-rotate(-180deg) brightness(.93)}
 [data-theme="light"] .release-download-button,[data-theme="light"] .brand-mark,[data-theme="light"] .profile-nav img{filter:hue-rotate(-180deg)}
+
+/* Purple accents and gentle, consistent interaction motion. */
+.btn{transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 5px 14px #22152b24}
+.btn:active{transform:translateY(0) scale(.97);box-shadow:0 1px 3px #22152b1a}
+.btn:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--purple);outline-offset:3px}
+.btn.primary:not(.curseforge):not(.release-download-button){background:#8050c8;border-color:#8050c8;color:#fff}
+.btn.primary:not(.curseforge):not(.release-download-button):hover{background:#6e40b4;border-color:#6e40b4}
+[data-theme="dark"] .btn.primary:not(.curseforge):not(.release-download-button){background:#895bd2;border-color:#a47be5;color:#fff}
+[data-theme="dark"] .btn.primary:not(.curseforge):not(.release-download-button):hover{background:#a077e0;border-color:#b99aff}
+[data-theme="dark"] .top{background:#191621;border-bottom-color:var(--line)}
+[data-theme="dark"] .main-nav a:hover,[data-theme="dark"] .main-nav a:focus-visible{color:#c8a3ff}
+[data-theme="dark"] .landing-hero{background:linear-gradient(115deg,#211a2b,#17131f)}
+[data-theme="dark"] .wiki-index a{color:#c8a3ff}
+[data-theme="dark"] .poll-bar span{background:#b99aff}
+[data-theme="dark"] .email-switch input:checked+.email-switch-track{background:#8050c8;border-color:#a47be5}
+[data-theme="dark"] .issue-link,[data-theme="dark"] .news-title-link:hover,[data-theme="dark"] .news-title-link:focus-visible{color:var(--blue)}
+[data-theme="dark"] .filter.active{background:#2b2137;border-color:#8050c8;color:#c8a3ff}
+[data-theme="dark"] .message,[data-theme="dark"] .suggestion-status.planned{background:#292035;border-color:#68468c;color:#d9c0ff}
+[data-theme="dark"] .pill.neo{background:#292035;border-color:#68468c;color:#d9c0ff}
+[data-theme="dark"] .poll-option.chosen{border-color:#a47be5}
+
+.list-box,.detail-box,.comments-box,.new-issue,.auth-card,.profile-card,.poll-card,.news-card,.featured-version-card,.feature-banner,.landing-links>a,.wiki-index a{transition:transform .2s cubic-bezier(.2,.7,.2,1),box-shadow .2s ease,border-color .2s ease,background-color .2s ease}
+.poll-card:hover,.news-card:hover,.featured-version-card:hover,.feature-banner:hover,.landing-links>a:hover,.wiki-index a:hover{transform:translateY(-2px);box-shadow:0 8px 22px #29193a1c}
+.issue-row{transition:background-color .18s ease,border-color .18s ease}
+.btn,.release-platform-toggle,button:not(.email-switch-track){transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+button:not(.email-switch-track):hover{transform:translateY(-1px);box-shadow:0 4px 12px #22152b20}
+button:not(.email-switch-track):active{transform:translateY(0) scale(.97)}
+a:not(.brand):not(.feature-banner){transition:color .18s ease,text-decoration-color .18s ease}
+.feature-banner-image img,.markdown-body img,main img:not(.brand-mark){transition:transform .24s cubic-bezier(.2,.7,.2,1),filter .24s ease}
+.feature-banner:hover .feature-banner-image img{transform:scale(1.045)}
+@media(hover:hover) and (pointer:fine){main img:not(.brand-mark):hover,.markdown-body img:hover{transform:scale(1.035);filter:brightness(1.05)}}
+.field input,.field select,.field textarea,.search input{transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+.field input:focus,.field select:focus,.field textarea:focus,.search input:focus{border-color:var(--purple);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 18%,transparent)}
+.editor-tabs button,.vote-choices label,.release-channel,.featured-tags span{transition:color .18s ease,background-color .18s ease,border-color .18s ease,transform .18s ease}
+.vote-choices label:hover{border-color:var(--purple);transform:translateY(-1px)}
+.release-marquee-track,.feature-banner-track{animation-timing-function:linear}
+[data-theme="light"] .top{background:#f1edf6;border-bottom-color:#ded7e8}
+@media(prefers-reduced-motion:reduce){.btn,button:not(.email-switch-track),.release-platform-toggle,a:not(.brand):not(.feature-banner),.list-box,.detail-box,.comments-box,.new-issue,.auth-card,.profile-card,.poll-card,.news-card,.featured-version-card,.feature-banner,.landing-links>a,.wiki-index a,.feature-banner-image img,main img:not(.brand-mark),.field input,.field select,.field textarea,.search input,.editor-tabs button,.vote-choices label,.release-channel,.featured-tags span{transition:none!important;transform:none!important;box-shadow:none!important}.poll-card:hover,.news-card:hover,.featured-version-card:hover,.feature-banner:hover,.landing-links>a:hover,.wiki-index a:hover,.feature-banner:hover .feature-banner-image img,main img:not(.brand-mark):hover,.markdown-body img:hover,button:not(.email-switch-track):hover,button:not(.email-switch-track):active{transform:none!important;filter:none!important;box-shadow:none!important}.release-marquee-track,.feature-banner-track{animation:none!important}}
