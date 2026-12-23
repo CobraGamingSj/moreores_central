@@ -226,6 +226,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 [data-theme="dark"] .top{background:#1d1f22}
 [data-theme="dark"] .main-nav a:hover,[data-theme="dark"] .main-nav a:focus-visible{color:#3784c5}
 
-[data-theme="dark"] body{filter:hue-rotate(180deg)}
-[data-theme="dark"] .release-platform-toggle{filter:hue-rotate(-180deg)}
-[data-theme="dark"] .release-platform-toggle.modrinth:hover,[data-theme="dark"] .release-platform-toggle.curseforge:hover{filter:hue-rotate(-180deg) brightness(.93)}
+[data-theme="light"] body{filter:hue-rotate(180deg)}
+[data-theme="light"] .release-platform-toggle{filter:hue-rotate(-180deg)}
+[data-theme="light"] .release-platform-toggle.modrinth:hover,[data-theme="light"] .release-platform-toggle.curseforge:hover{filter:hue-rotate(-180deg) brightness(.93)}
+[data-theme="light"] .release-download-button,[data-theme="light"] .brand-mark,[data-theme="light"] .profile-nav img{filter:hue-rotate(-180deg)}
