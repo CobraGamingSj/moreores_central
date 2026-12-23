@@ -317,26 +317,26 @@ a:not(.brand):not(.feature-banner){transition:color .24s ease,text-decoration-co
 }
 
 [data-theme="dark"][data-palette="purple"] {
-  --page: #0c0911;
-  --paper: #17111f;
-  --line: #342841;
-  --soft: #241b2d;
+  --page: #08060b;
+  --paper: #100b16;
+  --line: #281e35;
+  --soft: #1b1425;
   --text: #eee8f5;
-  --muted: #aaa0b6;
-  --blue: #9b83ca;
+  --muted: #a098ac;
+  --blue: #8d75ba;
   --green: #72bd94;
-  --purple: #7656a5;
-  --accent: #65458f;
-  --accent-hover: #7855a5;
-  --accent-bright: #b19ad8;
-  --accent-soft: #281e34;
-  --accent-glow: rgba(139, 104, 190, .62);
-  --button-bg: #211a29;
-  --button-line: #453750;
-  --button-hover: #2e2438;
-  --top: #191321;
-  --hero-start: #251b31;
-  --hero-end: #15101c;
+  --purple: #674987;
+  --accent: #50346f;
+  --accent-hover: #61417f;
+  --accent-bright: #9b83be;
+  --accent-soft: #1c1524;
+  --accent-glow: rgba(105, 75, 150, .52);
+  --button-bg: #17111f;
+  --button-line: #33263f;
+  --button-hover: #241a30;
+  --top: #120d18;
+  --hero-start: #1c1228;
+  --hero-end: #0e0914;
 }
 
 [data-theme="dark"][data-palette="red"] {

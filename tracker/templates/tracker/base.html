@@ -43,7 +43,7 @@
       if (!themeOptions[savedChoice] && savedChoice !== "system") savedChoice = "purple";
       var selectedTheme = savedChoice === "system"
         ? (window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? ["dark", "purple", "false"]
+            ? ["dark", "neutral", "false"]
             : ["light", "purple", "false"])
         : themeOptions[savedChoice];
       var themeRoot = document.documentElement;
@@ -58,8 +58,8 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-35">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-35" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-36">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-36" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner">

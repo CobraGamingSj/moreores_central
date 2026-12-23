@@ -17,7 +17,7 @@
   function resolveTheme(name) {
     if (name === "system") {
       return systemPreference.matches
-        ? { mode: "dark", palette: "purple", inverted: "false" }
+        ? { mode: "dark", palette: "neutral", inverted: "false" }
         : { mode: "light", palette: "purple", inverted: "false" };
     }
 
