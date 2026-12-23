@@ -1,19 +1,55 @@
 (function () {
   const root = document.documentElement;
-  const button = document.getElementById("theme-toggle");
-  if (!button) return;
-  function apply(theme) {
-    root.dataset.theme = theme;
-    const dark = theme === "dark";
-    button.setAttribute("aria-pressed", String(dark));
-    button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
-    button.querySelector(".theme-label").textContent = dark ? "Light mode" : "Dark mode";
-    button.querySelector(".theme-symbol").textContent = dark ? "☼" : "◐";
+  const selector = document.getElementById("theme-selector");
+
+  if (!selector) return;
+
+  const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
+  const themes = {
+    purple: { mode: "dark", palette: "purple", inverted: "false" },
+    light: { mode: "light", palette: "purple", inverted: "false" },
+    dark: { mode: "dark", palette: "neutral", inverted: "false" },
+    "light-inverted": { mode: "light", palette: "purple", inverted: "true" },
+    red: { mode: "dark", palette: "red", inverted: "false" },
+    blue: { mode: "dark", palette: "blue", inverted: "false" }
+  };
+
+  function resolveTheme(name) {
+    if (name === "system") {
+      return systemPreference.matches
+        ? { mode: "dark", palette: "purple", inverted: "false" }
+        : { mode: "light", palette: "purple", inverted: "false" };
+    }
+
+    return themes[name] || themes.purple;
   }
-  apply(root.dataset.theme === "dark" ? "dark" : "light");
-  button.addEventListener("click", function () {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    apply(next);
-    try { localStorage.setItem("moreores-theme", next); } catch (e) {}
+
+  function applyTheme(name, persist) {
+    const selectedName = name === "system" || themes[name] ? name : "purple";
+    const theme = resolveTheme(selectedName);
+
+    root.dataset.theme = theme.mode;
+    root.dataset.palette = theme.palette;
+    root.dataset.inverted = theme.inverted;
+    root.dataset.selectedTheme = selectedName;
+    selector.value = selectedName;
+
+    if (persist) {
+      try {
+        localStorage.setItem("moreores-theme-choice", selectedName);
+      } catch (error) {
+        // The theme remains active for this page when storage is unavailable.
+      }
+    }
+  }
+
+  selector.addEventListener("change", function () {
+    applyTheme(selector.value, true);
   });
+
+  systemPreference.addEventListener("change", function () {
+    if (root.dataset.selectedTheme === "system") applyTheme("system", false);
+  });
+
+  applyTheme(root.dataset.selectedTheme || "purple", false);
 })();

@@ -723,3 +723,31 @@ button:not(.email-switch-track):is(:hover, :focus-visible),
 .featured-version-card .form-actions { gap: 6px; }
 a.brand:is(:hover, :focus-visible),
 a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
+
+/* Theme choices use a native select, styled as a quiet text control. */
+.theme-picker { min-width: 164px; }
+.theme-menu-trigger {
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  box-shadow: none;
+}
+.theme-picker::after { display: none; content: none; }
+.theme-picker:hover .theme-menu-trigger,
+.theme-picker:focus-within .theme-menu-trigger {
+  transform: none;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  box-shadow: none;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--blue) 42%, transparent);
+}
+.theme-native-select option {
+  padding: 6px 10px;
+  background: var(--paper);
+  color: var(--text);
+}
+.theme-native-select option:checked { background: var(--accent); color: #fff; }
