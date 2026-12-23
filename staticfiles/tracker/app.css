@@ -225,3 +225,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .main-nav a:hover,.main-nav a:focus-visible{z-index:1;color:#075da8;text-decoration:none;transform:scale(1.07)}
 [data-theme="dark"] .top{background:#1d1f22}
 [data-theme="dark"] .main-nav a:hover,[data-theme="dark"] .main-nav a:focus-visible{color:#3784c5}
+
+[data-theme="dark"] body{filter:hue-rotate(180deg)}
+[data-theme="dark"] .release-platform-toggle{filter:hue-rotate(-180deg)}
+[data-theme="dark"] .release-platform-toggle.modrinth:hover,[data-theme="dark"] .release-platform-toggle.curseforge:hover{filter:hue-rotate(-180deg) brightness(.93)}
