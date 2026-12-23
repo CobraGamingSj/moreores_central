@@ -724,48 +724,40 @@ button:not(.email-switch-track):is(:hover, :focus-visible),
 a.brand:is(:hover, :focus-visible),
 a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 
-/* Let the Beta download accent follow the selected palette. */
+/* Match the Beta download button to the Beta channel label. */
 :root {
-  --beta-button-bg: #875fc0;
-  --beta-button-hover: #7650ad;
+  --beta-label-color: #bf8700;
+  --beta-button-hover: #a87400;
+  --beta-button-text: #211800;
 }
 [data-theme="dark"] {
-  --beta-button-bg: #6a82ad;
-  --beta-button-hover: #7a92ba;
+  --beta-label-color: #f0c674;
+  --beta-button-hover: #d8ac51;
+  --beta-button-text: #251e0c;
 }
-[data-theme="dark"][data-palette="purple"] {
-  --beta-button-bg: #684988;
-  --beta-button-hover: #78569a;
-}
-[data-theme="dark"][data-palette="red"] {
-  --beta-button-bg: #ab5265;
-  --beta-button-hover: #bb6173;
-}
-[data-theme="dark"][data-palette="blue"] {
-  --beta-button-bg: #5282c3;
-  --beta-button-hover: #6393d2;
-}
-[data-inverted="true"] {
-  --beta-button-bg: #3c9a6d;
-  --beta-button-hover: #318657;
-}
+.release-channel.beta { color: var(--beta-label-color); }
+[data-theme="dark"] .release-channel.beta { color: var(--beta-label-color); }
 .featured-version-card .btn.primary.beta-download {
-  background: var(--beta-button-bg);
-  border-color: var(--beta-button-bg);
-  --button-glow: var(--beta-button-bg);
+  background: var(--beta-label-color);
+  border-color: var(--beta-label-color);
+  color: var(--beta-button-text);
+  --button-glow: var(--beta-label-color);
 }
 [data-theme="dark"] .featured-version-card .btn.primary.beta-download {
-  background: var(--beta-button-bg);
-  border-color: var(--beta-button-bg);
+  background: var(--beta-label-color);
+  border-color: var(--beta-label-color);
+  color: var(--beta-button-text);
 }
 .featured-version-card .btn.primary.beta-download:hover {
   background: var(--beta-button-hover);
   border-color: var(--beta-button-hover);
+  color: var(--beta-button-text);
   --button-glow: var(--beta-button-hover);
 }
 [data-theme="dark"] .featured-version-card .btn.primary.beta-download:hover {
   background: var(--beta-button-hover);
   border-color: var(--beta-button-hover);
+  color: var(--beta-button-text);
 }
 
 /* Theme choices use a native select, styled as a quiet text control. */
