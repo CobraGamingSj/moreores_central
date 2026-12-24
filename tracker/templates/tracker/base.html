@@ -67,19 +67,19 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-54">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-54" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-55">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-55" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner{% if not user.is_authenticated and not request.session.guest_mode %} has-guest-actions{% endif %}">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
   <nav class="main-nav" aria-label="Main navigation">
     <a href="{% url 'home' %}">Home</a>
-    <a href="{% url 'issues' %}">Issue Tracker</a>
-    <a href="{% url 'suggestions' %}">Feedback &amp; Suggestions</a>
+    <a class="stacked-nav-link" href="{% url 'issues' %}"><span>Issue</span> <span>Tracker</span></a>
+    <a class="stacked-nav-link" href="{% url 'suggestions' %}"><span>Feedback &amp;</span> <span>Suggestions</span></a>
     <a href="{% url 'polls' %}">Polls</a>
-    <a href="{% url 'help_tickets' %}">Get Help</a>
-    <a class="news-nav-link" href="{% url 'news' %}"><span>News</span> <span>&amp; Updates</span></a>
+    <a class="stacked-nav-link" href="{% url 'help_tickets' %}"><span>Get</span> <span>Help</span></a>
+    <a class="stacked-nav-link" href="{% url 'news' %}"><span>News</span> <span>&amp; Updates</span></a>
     <a href="{% url 'releases' %}">Releases</a>
     <a href="{% url 'wiki' %}">Wiki</a>
     <a href="https://discord.gg/2kZwPWk5q" target="_blank" rel="noopener noreferrer">Discord</a>

@@ -57,7 +57,7 @@ html[data-font="minecraft"] .main-nav a {
   text-align: center;
 }
 
-html[data-font="minecraft"] .main-nav .news-nav-link {
+html[data-font="minecraft"] .main-nav .stacked-nav-link {
   flex-direction: column;
   line-height: 1.05;
 }
