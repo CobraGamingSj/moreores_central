@@ -870,3 +870,16 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 .landing-issue-card:is(:hover, :focus-visible) strong {
   color: color-mix(in srgb, var(--card-glow) 72%, var(--text));
 }
+
+html[data-font="minecraft"] .landing-hero h1 {
+  font-size: clamp(28px, 4.3vw, 40px);
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+}
+
+html[data-theme] .landing-links > a.landing-issue-card:is(:hover, :focus-visible) {
+  border-color: #a371f7 !important;
+  background: color-mix(in srgb, #a371f7 12%, var(--paper)) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, #a371f7 48%, transparent),
+    0 0 20px color-mix(in srgb, #a371f7 48%, transparent) !important;
+}
