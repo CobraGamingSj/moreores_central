@@ -1,3 +1,19 @@
+@font-face {
+  font-family: "Minecraft";
+  src: url("fonts/Minecraft.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+html[data-font="minecraft"] body,
+html[data-font="minecraft"] button,
+html[data-font="minecraft"] input,
+html[data-font="minecraft"] select,
+html[data-font="minecraft"] textarea {
+  font-family: "Minecraft", system-ui, sans-serif;
+}
+
 :root{color-scheme:light;--page:#f4effa;--paper:#fbf8ff;--line:#dbd0ea;--soft:#eee6f7;--text:#21172c;--muted:#685777;--blue:#7843c2;--green:#1a7f37;--purple:#914ee8}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}.wrap{width:min(calc(100% - 40px),1020px);margin:auto}
 .top{background:white;border-bottom:1px solid var(--line)}.top-inner{min-height:62px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:650;font-size:15px}.brand:hover{text-decoration:none}.brand small{display:block;color:var(--muted);font-weight:400;font-size:11px}.brand-mark{width:32px;height:32px;object-fit:contain;flex:0 0 32px}.account-actions{display:flex;align-items:center;gap:8px}.account-actions form{margin:0}.account-label{font-size:12px;color:var(--muted);margin-right:4px}

@@ -38,28 +38,37 @@
         dark: ["dark", "neutral", "false"],
         "light-inverted": ["light", "purple", "true"],
         red: ["dark", "red", "false"],
-        blue: ["dark", "blue", "false"]
+        blue: ["dark", "blue", "false"],
+        "minecraft-purple": ["dark", "purple", "false", "minecraft"],
+        "minecraft-light": ["light", "purple", "false", "minecraft"],
+        "minecraft-dark": ["dark", "neutral", "false", "minecraft"],
+        "minecraft-light-inverted": ["light", "purple", "true", "minecraft"],
+        "minecraft-red": ["dark", "red", "false", "minecraft"],
+        "minecraft-blue": ["dark", "blue", "false", "minecraft"]
       };
-      if (!themeOptions[savedChoice] && savedChoice !== "system") savedChoice = "purple";
-      var selectedTheme = savedChoice === "system"
+      var isSystemTheme = savedChoice === "system" || savedChoice === "minecraft-system";
+      if (!themeOptions[savedChoice] && !isSystemTheme) savedChoice = "purple";
+      var selectedTheme = isSystemTheme
         ? (window.matchMedia("(prefers-color-scheme: dark)").matches
-            ? ["dark", "neutral", "false"]
-            : ["light", "purple", "false"])
+            ? ["dark", "neutral", "false", savedChoice === "minecraft-system" ? "minecraft" : "default"]
+            : ["light", "purple", "false", savedChoice === "minecraft-system" ? "minecraft" : "default"])
         : themeOptions[savedChoice];
       var themeRoot = document.documentElement;
       themeRoot.dataset.theme = selectedTheme[0];
       themeRoot.dataset.palette = selectedTheme[1];
       themeRoot.dataset.inverted = selectedTheme[2];
+      themeRoot.dataset.font = selectedTheme[3] || "default";
       themeRoot.dataset.selectedTheme = savedChoice;
     } catch (error) {
       document.documentElement.dataset.theme = "dark";
       document.documentElement.dataset.palette = "purple";
       document.documentElement.dataset.inverted = "false";
+      document.documentElement.dataset.font = "default";
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-47">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-47" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-48">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-48" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner{% if not user.is_authenticated and not request.session.guest_mode %} has-guest-actions{% endif %}">
@@ -84,6 +93,15 @@
         <option value="light-inverted">Light (inverted)</option>
         <option value="red">Red theme</option>
         <option value="blue">Blue theme</option>
+        <optgroup label="Minecraft font">
+          <option value="minecraft-system">Minecraft System Default</option>
+          <option value="minecraft-purple">Minecraft Purple</option>
+          <option value="minecraft-light">Minecraft Light</option>
+          <option value="minecraft-dark">Minecraft Dark</option>
+          <option value="minecraft-light-inverted">Minecraft Light (inverted)</option>
+          <option value="minecraft-red">Minecraft Red</option>
+          <option value="minecraft-blue">Minecraft Blue</option>
+        </optgroup>
       </select>
     </label>
     {% if user.is_authenticated %}
