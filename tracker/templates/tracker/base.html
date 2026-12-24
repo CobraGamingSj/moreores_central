@@ -67,19 +67,19 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-56">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-56" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-57">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-57" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner{% if not user.is_authenticated and not request.session.guest_mode %} has-guest-actions{% endif %}">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
   <nav class="main-nav" aria-label="Main navigation">
     <a href="{% url 'home' %}"{% if request.path == '/' %} aria-current="page"{% endif %}>Home</a>
-    <a class="stacked-nav-link" href="{% url 'issues' %}"{% if request.path|slice:":8" == "/issues/" %} aria-current="page"{% endif %}><span>Issue</span> <span>Tracker</span></a>
-    <a class="stacked-nav-link" href="{% url 'suggestions' %}"{% if request.path|slice:":13" == "/suggestions/" %} aria-current="page"{% endif %}><span>Feedback &amp;</span> <span>Suggestions</span></a>
+    <a href="{% url 'issues' %}"{% if request.path|slice:":8" == "/issues/" %} aria-current="page"{% endif %}>Issue Tracker</a>
+    <a href="{% url 'suggestions' %}"{% if request.path|slice:":13" == "/suggestions/" %} aria-current="page"{% endif %}>Feedback &amp; Suggestions</a>
     <a href="{% url 'polls' %}"{% if request.path|slice:":7" == "/polls/" %} aria-current="page"{% endif %}>Polls</a>
-    <a class="stacked-nav-link" href="{% url 'help_tickets' %}"{% if request.path|slice:":6" == "/help/" %} aria-current="page"{% endif %}><span>Get</span> <span>Help</span></a>
-    <a class="stacked-nav-link" href="{% url 'news' %}"{% if request.path|slice:":6" == "/news/" %} aria-current="page"{% endif %}><span>News</span> <span>&amp; Updates</span></a>
+    <a href="{% url 'help_tickets' %}"{% if request.path|slice:":6" == "/help/" %} aria-current="page"{% endif %}>Get Help</a>
+    <a href="{% url 'news' %}"{% if request.path|slice:":6" == "/news/" %} aria-current="page"{% endif %}>News &amp; Updates</a>
     <a href="{% url 'releases' %}"{% if request.path|slice:":10" == "/releases/" %} aria-current="page"{% endif %}>Releases</a>
     <a href="{% url 'wiki' %}"{% if request.path|slice:":6" == "/wiki/" %} aria-current="page"{% endif %}>Wiki</a>
     <a href="https://discord.gg/2kZwPWk5q" target="_blank" rel="noopener noreferrer">Discord</a>

@@ -57,11 +57,6 @@ html[data-font="minecraft"] .main-nav a {
   text-align: center;
 }
 
-html[data-font="minecraft"] .main-nav .stacked-nav-link {
-  flex-direction: column;
-  line-height: 1.05;
-}
-
 html[data-font="minecraft"] .top-inner,
 html[data-font="minecraft"] .brand,
 html[data-font="minecraft"] .account-actions {
@@ -913,16 +908,5 @@ html[data-theme] .landing-links > a.landing-issue-card:is(:hover, :focus-visible
   color: var(--blue);
   font-weight: 700;
   text-shadow: 0 0 8px color-mix(in srgb, var(--blue) 45%, transparent);
-}
-
-.main-nav a[aria-current="page"]::after {
-  content: "";
-  position: absolute;
-  right: 4px;
-  bottom: -3px;
-  left: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--blue);
-  box-shadow: 0 0 8px color-mix(in srgb, var(--blue) 55%, transparent);
+  text-decoration: none;
 }
