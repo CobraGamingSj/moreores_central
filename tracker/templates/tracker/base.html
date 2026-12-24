@@ -77,11 +77,11 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-61">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-61" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-62">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-62" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
-<header class="top"><div class="wrap top-inner{% if not user.is_authenticated and not request.session.guest_mode %} has-guest-actions{% endif %}">
+<header class="top"><div class="wrap top-inner">
   <a href="{% url 'home' %}" class="brand"><img class="brand-mark" src="{% static 'tracker/moreores-gem.png' %}" alt=""><span>MoreOres+ <small>Central</small></span></a>
   <nav class="main-nav" aria-label="Main navigation">
     <a href="{% url 'home' %}"{% if request.path == '/' %} aria-current="page"{% endif %}>Home</a>
@@ -129,9 +129,19 @@
     {% if user.is_authenticated %}
     <a class="profile-nav" href="{% url 'profile' %}" aria-label="Profile" title="Profile"><img src="{% url 'profile_picture' user.pk %}" alt=""></a>
     {% else %}
-    <a class="btn" href="{% url 'login' %}">Log in</a>
-    <a class="btn" href="{% url 'signup' %}">Sign up</a>
-    {% if request.session.guest_mode %}<span class="account-label">Guest account</span>{% else %}<form method="post" action="{% url 'guest' %}">{% csrf_token %}<button class="btn" type="submit">Continue as guest</button></form>{% endif %}
+    <details class="guest-account-menu">
+      <summary class="guest-profile-button" aria-label="Guest profile menu" title="Guest profile"><img src="{% static 'tracker/default-avatar.svg' %}" alt=""></summary>
+      <div class="guest-account-dropdown">
+        <strong class="guest-account-heading">{% if request.session.guest_mode %}Guest profile{% else %}Account{% endif %}</strong>
+        <a class="guest-menu-action" href="{% url 'login' %}">Log in</a>
+        <a class="guest-menu-action" href="{% url 'signup' %}">Sign up</a>
+        {% if request.session.guest_mode %}
+        <span class="guest-account-status">Browsing as a guest</span>
+        {% else %}
+        <form method="post" action="{% url 'guest' %}">{% csrf_token %}<button class="guest-menu-action" type="submit">Continue as guest</button></form>
+        {% endif %}
+      </div>
+    </details>
     {% endif %}
   </nav>
 </div></header>
