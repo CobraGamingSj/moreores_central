@@ -337,24 +337,24 @@ a:not(.brand):not(.feature-banner){transition:color .24s ease,text-decoration-co
 }
 
 [data-theme="dark"][data-palette="red"] {
-  --page: #130d10;
-  --paper: #211619;
-  --line: #493039;
-  --soft: #302026;
-  --blue: #df8995;
+  --page: #100207;
+  --paper: #1d050a;
+  --line: #4a0e1c;
+  --soft: #300812;
+  --blue: #ff657a;
   --green: #8ec99b;
-  --purple: #c36a7c;
-  --accent: #944353;
-  --accent-hover: #ad5263;
-  --accent-bright: #eda4ad;
-  --accent-soft: #39242a;
-  --accent-glow: rgba(225, 94, 119, .62);
-  --button-bg: #2a1b20;
-  --button-line: #55323b;
-  --button-hover: #39242b;
-  --top: #211418;
-  --hero-start: #321b22;
-  --hero-end: #190f13;
+  --purple: #f0445c;
+  --accent: #a60019;
+  --accent-hover: #be001d;
+  --accent-bright: #ff5c72;
+  --accent-soft: #39000b;
+  --accent-glow: rgba(230, 0, 36, .56);
+  --button-bg: #26060c;
+  --button-line: #590d1b;
+  --button-hover: #3b0711;
+  --top: #20040a;
+  --hero-start: #300710;
+  --hero-end: #140307;
 }
 
 [data-theme="dark"][data-palette="blue"] {
