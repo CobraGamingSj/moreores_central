@@ -6,7 +6,7 @@
   <div class="landing-hero-copy">
     <p class="eyebrow">The community hub for MoreOres+</p>
     <h1>MoreOres+ Central</h1>
-    <p>Find the latest mod releases, learn about gems and machines, and keep up with what is being worked on. You can also share ideas and report problems here.</p>
+    <p>Find the latest mod releases, learn about gems and machines, share feedback, and get help from the community.</p>
     <div class="form-actions landing-actions">
       <a class="btn primary" href="{% url 'releases' %}">Browse releases</a>
       <a class="btn" href="{% url 'issues' %}">Open Issue Tracker</a>
@@ -89,7 +89,8 @@
 
 <section class="landing-links" aria-label="Community pages">
   <a href="{% url 'polls' %}"><span class="landing-link-icon">◉</span><strong>Polls</strong><span>Vote on what to build next.</span></a>
-  <a href="{% url 'suggestions' %}"><span class="landing-link-icon">✦</span><strong>Feature Suggestions</strong><span>Share and discuss ideas.</span></a>
+  <a href="{% url 'suggestions' %}"><span class="landing-link-icon">✦</span><strong>Feedback &amp; Suggestions</strong><span>Share feedback and discuss feature ideas.</span></a>
+  <a href="{% url 'help_tickets' %}"><span class="landing-link-icon">?</span><strong>Get Help</strong><span>Ask a question and get help from the community.</span></a>
   <a href="{% url 'news' %}"><span class="landing-link-icon">▤</span><strong>News &amp; Updates</strong><span>Read announcements and dev notes.</span></a>
   <a href="{% url 'issues' %}"><span class="landing-link-icon">⚑</span><strong>Issue Tracker</strong><span>Report bugs and follow tickets.</span></a>
 </section>

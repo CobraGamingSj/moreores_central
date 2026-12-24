@@ -800,3 +800,17 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
   .top-inner.has-guest-actions .main-nav { margin-left: 0; }
   .top-inner.has-guest-actions .theme-picker { margin-left: 0; }
 }
+
+@media (min-width: 761px) and (max-width: 1240px) {
+  .top-inner.has-guest-actions { flex-wrap: wrap; }
+  .top-inner.has-guest-actions .main-nav {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-left: 0;
+    padding: 4px 0;
+  }
+  .top-inner.has-guest-actions .theme-picker { margin-left: 0; }
+}

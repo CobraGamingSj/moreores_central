@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, Issue, NewsAttachment, NewsComment, NewsPost, PollComment, PollOption, PollOptionAttachment, PollVote, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, WikiPage
+from .models import Attachment, Comment, CommentAttachment, FeaturePoll, FeatureSuggestion, HelpComment, HelpTicket, Issue, NewsAttachment, NewsComment, NewsPost, PollComment, PollOption, PollOptionAttachment, PollVote, SuggestionAttachment, SuggestionComment, SuggestionCommentAttachment, WikiPage
 
 
 class AttachmentInline(admin.TabularInline):
@@ -33,6 +33,11 @@ class PollCommentInline(admin.TabularInline):
     extra = 0
 
 
+class HelpCommentInline(admin.TabularInline):
+    model = HelpComment
+    extra = 0
+
+
 class PollOptionInline(admin.TabularInline):
     model = PollOption
     extra = 2
@@ -59,10 +64,18 @@ class AttachmentAdmin(admin.ModelAdmin):
 
 @admin.register(FeatureSuggestion)
 class FeatureSuggestionAdmin(admin.ModelAdmin):
-    list_display = ("title", "status", "author_name", "updated_at")
-    list_filter = ("status",)
+    list_display = ("title", "post_type", "status", "author_name", "updated_at")
+    list_filter = ("post_type", "status")
     search_fields = ("title", "description", "author_name")
     inlines = (SuggestionAttachmentInline, SuggestionCommentInline)
+
+
+@admin.register(HelpTicket)
+class HelpTicketAdmin(admin.ModelAdmin):
+    list_display = ("title", "status", "requester_name", "requester_email", "updated_at")
+    list_filter = ("status",)
+    search_fields = ("title", "description", "requester_name", "requester_email")
+    inlines = (HelpCommentInline,)
 
 
 @admin.register(FeaturePoll)

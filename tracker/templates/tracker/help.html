@@ -1,0 +1,39 @@
+{% extends "tracker/base.html" %}
+{% load avatars %}
+{% block title %}Get Help · MoreOres+ Central{% endblock %}
+{% block content %}
+<section class="heading"><div><h1>Get Help</h1><p>Ask a question or describe what you need help with. The community can reply in the ticket discussion.</p></div><a class="btn primary" href="#new-help-ticket">＋ New help ticket</a></section>
+<section class="list-box" aria-label="Help tickets">
+  <div class="list-toolbar">
+    <form class="search-form" method="get"><label class="search"><span class="sr-only">Search help tickets</span><input type="search" name="q" value="{{ query }}" placeholder="Search help tickets…"></label><button class="btn" type="submit">Search</button></form>
+    <span class="issue-count">{{ tickets|length }} ticket{{ tickets|length|pluralize }}</span>
+  </div>
+  <div class="table-head suggestion-table-head" aria-hidden="true"><span>Help ticket</span><span>Status</span><span>Comments</span><span>Updated</span></div>
+  <div class="issue-list">
+    {% for ticket in tickets %}
+    <article class="issue-row suggestion-row">
+      <div class="issue-primary"><a class="issue-link" href="{% url 'help_detail' ticket.pk %}">{{ ticket.title }}</a><div class="issue-sub"><span>by {% author_avatar ticket.created_by ticket.requester_name %}</span><span>·</span><span>{{ ticket.created_at|date:"M j, Y · g:i A" }} IST</span></div></div>
+      <div class="row-status"><span class="pill {% if ticket.status == 'resolved' %}closed{% else %}open{% endif %}">{{ ticket.get_status_display }}</span></div>
+      <div class="row-comments">◷ {{ ticket.comments.count }} comments</div>
+      <time class="row-updated" datetime="{{ ticket.updated_at|date:'c' }}">{{ ticket.updated_at|timesince }} ago · At {{ ticket.updated_at|date:"g:i A" }} IST</time>
+    </article>
+    {% empty %}<div class="empty"><strong>No help tickets found</strong>{% if query %}Try another search.{% else %}Ask the first question or request help.{% endif %}</div>{% endfor %}
+  </div>
+</section>
+<section class="new-issue" id="new-help-ticket" aria-labelledby="new-help-ticket-title">
+  <div class="section-heading"><div><h2 id="new-help-ticket-title">Create a help ticket</h2><p>Describe your question clearly. You can continue the conversation in the ticket comments.</p></div></div>
+  <form class="ticket-form" method="post" action="{% url 'create_help_ticket' %}">{% csrf_token %}
+    <div class="field"><label for="{{ help_form.title.id_for_label }}">Subject <span class="required">*</span></label>{{ help_form.title }}</div>
+    <div class="field"><label for="{{ help_form.description.id_for_label }}">Question or details <span class="required">*</span></label>{{ help_form.description }}<small>Markdown supported: headings, lists, bold, italic, and inline code.</small></div>
+    {% if user.is_authenticated %}
+    <div class="field"><label for="{{ help_form.email.id_for_label }}">{{ help_form.email.label }}{% if help_form.email.field.required %} <span class="required">*</span>{% endif %}</label>{{ help_form.email }}<small>We’ll email a ticket confirmation here.</small></div>
+    {% else %}
+    <div class="form-row">
+      <div class="field"><label for="help-guest-name">Name</label><input id="help-guest-name" name="guest_name" maxlength="80" placeholder="Guest (optional)"></div>
+      <div class="field"><label for="{{ help_form.email.id_for_label }}">{{ help_form.email.label }} <span class="required">*</span></label>{{ help_form.email }}<small>We’ll email a ticket confirmation here.</small></div>
+    </div>
+    {% endif %}
+    <div class="form-actions"><button class="btn primary" type="submit">Create help ticket</button></div>
+  </form>
+</section>
+{% endblock %}

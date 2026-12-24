@@ -34,6 +34,7 @@ from .forms import (
     EmailOTPCodeForm,
     FeatureSuggestionForm,
     ForgotPasswordForm,
+    HelpTicketForm,
     IssueForm,
     ModrinthReleaseForm,
     ModrinthReleaseEditForm,
@@ -57,6 +58,8 @@ from .models import (
     EmailOTP,
     FeaturePoll,
     FeatureSuggestion,
+    HelpComment,
+    HelpTicket,
     Issue,
     IssueAlias,
     MOD_LOADER_PREFIXES,
@@ -230,6 +233,7 @@ def sitemap(request):
     pages = [
         ("home", [], None),
         ("issues", [], None),
+        ("help_tickets", [], None),
         ("polls", [], None),
         ("suggestions", [], None),
         ("news", [], None),
@@ -1074,22 +1078,23 @@ def create_suggestion(request):
             author_name=suggestion.author_name,
             body=initial_comment[:5000],
         )
+    post_label = suggestion.get_post_type_display()
     owner_email = settings.EMAIL_HOST_USER.strip()
     if owner_email and email_address_preference_enabled(owner_email, "email_suggestion_updates"):
         suggestion_url = request.build_absolute_uri(reverse("suggestion_detail", args=[suggestion.pk]))
         send_tracker_email(
-            subject=f"New Feature Suggestion: {suggestion.title}",
+            subject=f"New {post_label}: {suggestion.title}",
             message=(
-                f"{suggestion.author_name} posted a new feature suggestion.\n\n"
+                f"{suggestion.author_name} posted new {post_label.lower()}.\n\n"
                 f"Title: {suggestion.title}\n\n"
                 f"{suggestion.description[:4000]}\n\n"
                 f"View the suggestion:\n{suggestion_url}\n\n"
                 f"— MoreOres+ Central"
             ),
             recipient_list=[owner_email],
-            sender_name="MoreOres+ Feature Suggestions",
+            sender_name="MoreOres+ Feedback & Suggestions",
         )
-    messages.success(request, "Feature suggestion posted.")
+    messages.success(request, f"{post_label} posted.")
     return redirect("suggestion_detail", suggestion_id=suggestion.pk)
 
 
@@ -1128,6 +1133,107 @@ def add_suggestion_comment(request, suggestion_id):
     suggestion.save(update_fields=["updated_at"])
     messages.success(request, "Comment added.")
     return redirect("suggestion_detail", suggestion_id=suggestion_id)
+
+
+def help_tickets(request):
+    query = request.GET.get("q", "").strip()
+    queryset = HelpTicket.objects.select_related("created_by").prefetch_related("comments")
+    if query:
+        queryset = queryset.filter(title__icontains=query) | queryset.filter(description__icontains=query)
+    return render(request, "tracker/help.html", {
+        "tickets": queryset.distinct(),
+        "query": query,
+        "help_form": HelpTicketForm(user=request.user),
+    })
+
+
+@require_POST
+def create_help_ticket(request):
+    form = HelpTicketForm(request.POST, user=request.user)
+    if not form.is_valid():
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+        return redirect("help_tickets")
+
+    ticket = form.save(commit=False)
+    if request.user.is_authenticated:
+        ticket.created_by = request.user
+        ticket.requester_name = request.user.username
+        ticket.requester_email = form.cleaned_data["email"] or (request.user.email or "").strip()
+    else:
+        ticket.requester_name = request.POST.get("guest_name", "").strip()[:80] or "Guest"
+        ticket.requester_email = form.cleaned_data["email"]
+    ticket.save()
+
+    email_sent = False
+    if ticket.requester_email:
+        ticket_url = request.build_absolute_uri(reverse("help_detail", args=[ticket.pk]))
+        email_sent = send_tracker_email(
+            subject=f"We received your help request: {ticket.title}",
+            message=(
+                f"Hi {ticket.requester_name},\n\n"
+                "Your help request has been created on MoreOres+ Central.\n\n"
+                f"Subject: {ticket.title}\n"
+                "Status: Open\n\n"
+                "You can view the request and follow the community discussion here:\n"
+                f"{ticket_url}\n\n"
+                "— MoreOres+ Central"
+            ),
+            recipient_list=[ticket.requester_email],
+            sender_name="MoreOres+ Help Desk",
+        )
+
+    if email_sent:
+        messages.success(request, f"Help ticket created. A confirmation was sent to {ticket.requester_email}.")
+    else:
+        messages.warning(request, "Help ticket created, but the confirmation email could not be sent. Please save this page link.")
+    return redirect("help_detail", ticket_id=ticket.pk)
+
+
+def help_detail(request, ticket_id):
+    ticket = get_object_or_404(
+        HelpTicket.objects.select_related("created_by").prefetch_related("comments"),
+        pk=ticket_id,
+    )
+    return render(request, "tracker/help_detail.html", {
+        "ticket": ticket,
+        "comment_form": CommentForm(),
+    })
+
+
+@require_POST
+def add_help_comment(request, ticket_id):
+    ticket = get_object_or_404(HelpTicket, pk=ticket_id)
+    form = CommentForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Enter a comment before submitting.")
+        return redirect("help_detail", ticket_id=ticket_id)
+
+    author = request.user if request.user.is_authenticated else None
+    author_name = request.user.username if author else form.cleaned_data["guest_name"].strip() or "Guest"
+    HelpComment.objects.create(
+        ticket=ticket,
+        author=author,
+        author_name=author_name[:80],
+        body=form.cleaned_data["body"],
+    )
+    ticket.save(update_fields=["updated_at"])
+    messages.success(request, "Comment added.")
+    return redirect("help_detail", ticket_id=ticket_id)
+
+
+@user_passes_test(is_admin)
+@require_POST
+def change_help_status(request, ticket_id):
+    ticket = get_object_or_404(HelpTicket, pk=ticket_id)
+    status = request.POST.get("status")
+    if status not in {choice[0] for choice in HelpTicket.STATUS_CHOICES}:
+        raise PermissionDenied
+    ticket.status = status
+    ticket.save(update_fields=["status", "updated_at"])
+    messages.success(request, f"Help ticket marked {ticket.get_status_display().lower()}.")
+    return redirect("help_detail", ticket_id=ticket_id)
 
 
 @user_passes_test(is_admin)

@@ -26,7 +26,7 @@
       <label class="email-switch" for="{{ preferences_form.email_news_updates.id_for_label }}">{{ preferences_form.email_news_updates }}<span class="email-switch-track" aria-hidden="true"><span></span></span></label>
     </div>
     {% if user.is_staff %}<div class="email-preference-row">
-      <div><strong>{{ preferences_form.email_suggestion_updates.label }}</strong><p>Receive an email when someone posts a feature suggestion.</p></div>
+      <div><strong>{{ preferences_form.email_suggestion_updates.label }}</strong><p>Receive an email when someone shares feedback or a feature suggestion.</p></div>
       <label class="email-switch" for="{{ preferences_form.email_suggestion_updates.id_for_label }}">{{ preferences_form.email_suggestion_updates }}<span class="email-switch-track" aria-hidden="true"><span></span></span></label>
     </div>{% endif %}
     <button class="btn primary" type="submit" name="save_email_preferences" value="1">Save email preferences</button>

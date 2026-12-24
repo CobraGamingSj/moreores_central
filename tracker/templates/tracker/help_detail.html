@@ -1,0 +1,22 @@
+{% extends "tracker/base.html" %}
+{% load markdown_extras avatars %}
+{% block title %}{{ ticket.title }} · Get Help · MoreOres+ Central{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="{% url 'help_tickets' %}">Get Help</a> / {{ ticket.title }}</p>
+<section class="detail-box">
+  <div class="detail-header"><div><div class="detail-badges"><span class="pill {% if ticket.status == 'resolved' %}closed{% else %}open{% endif %}">{{ ticket.get_status_display }}</span><span class="muted">Help ticket #{{ ticket.pk }}</span></div><h1>{{ ticket.title }}</h1></div>
+    {% if user.is_staff %}<form class="inline-status-form" method="post" action="{% url 'change_help_status' ticket.pk %}">{% csrf_token %}<select name="status" aria-label="Help ticket status">{% for key,label in ticket.STATUS_CHOICES %}<option value="{{ key }}" {% if ticket.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="btn" type="submit">Update status</button></form>{% endif %}
+  </div>
+  <div class="detail-meta"><span>Asked by <strong>{% author_avatar ticket.created_by ticket.requester_name %}</strong></span><span>{{ ticket.created_at|date:"M j, Y · g:i A" }} IST</span></div>
+  <div class="detail-description markdown-body">{{ ticket.description|markdown }}</div>
+</section>
+<section class="comments-box"><h2>Community discussion <span class="count">{{ ticket.comments.count }}</span></h2>
+  {% for comment in ticket.comments.all %}<article class="comment"><header><strong>{% author_avatar comment.author comment.author_name %}</strong><time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|timesince }} ago · At {{ comment.created_at|date:"g:i A" }} IST</time></header><div class="comment-body markdown-body">{{ comment.body|markdown }}</div></article>
+  {% empty %}<p class="muted">No replies yet. Add a comment to help answer this question.</p>{% endfor %}
+  <form class="comment-form" method="post" action="{% url 'add_help_comment' ticket.pk %}">{% csrf_token %}
+    {% if not user.is_authenticated %}<label class="field">Name<input name="guest_name" maxlength="80" placeholder="Guest (optional)"></label>{% endif %}
+    <div class="field"><label for="help-comment-body">Add a comment</label><textarea id="help-comment-body" name="body" rows="4" maxlength="5000" placeholder="Markdown supported." data-markdown-preview="true" required></textarea></div>
+    <button class="btn primary" type="submit">Comment</button>
+  </form>
+</section>
+{% endblock %}

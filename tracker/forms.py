@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from .models import FeaturePoll, FeatureSuggestion, Issue, NewsPost, UserProfile, WikiPage, VERSION_VALIDATOR
+from .models import FeaturePoll, FeatureSuggestion, HelpTicket, Issue, NewsPost, UserProfile, WikiPage, VERSION_VALIDATOR
 
 
 class ReleaseFileInput(forms.ClearableFileInput):
@@ -118,13 +118,13 @@ class EmailPreferencesForm(forms.ModelForm):
             "email_issue_updates": "Issue tracker emails",
             "email_poll_updates": "New feature polls",
             "email_news_updates": "News & Updates posts",
-            "email_suggestion_updates": "New feature suggestions",
+            "email_suggestion_updates": "New feedback and suggestions",
         }
         widgets = {
             "email_issue_updates": forms.CheckboxInput(attrs={"aria-label": "Issue tracker emails"}),
             "email_poll_updates": forms.CheckboxInput(attrs={"aria-label": "New feature poll emails"}),
             "email_news_updates": forms.CheckboxInput(attrs={"aria-label": "News and updates emails"}),
-            "email_suggestion_updates": forms.CheckboxInput(attrs={"aria-label": "New feature suggestion emails"}),
+            "email_suggestion_updates": forms.CheckboxInput(attrs={"aria-label": "New feedback and suggestion emails"}),
         }
 
 
@@ -246,11 +246,38 @@ class CommentForm(forms.Form):
 class FeatureSuggestionForm(forms.ModelForm):
     class Meta:
         model = FeatureSuggestion
+        fields = ("post_type", "title", "description")
+        widgets = {
+            "post_type": forms.Select(),
+            "title": forms.TextInput(attrs={"maxlength": 120, "placeholder": "A clear title for your post"}),
+            "description": forms.Textarea(attrs={"rows": 7, "placeholder": "Share feedback about the mod or describe a feature you would like to see. Markdown is supported.", "data-markdown-preview": "true"}),
+        }
+
+
+class HelpTicketForm(forms.ModelForm):
+    email = forms.EmailField(
+        required=False,
+        label="Email for the confirmation",
+        widget=forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "you@example.com"}),
+    )
+
+    class Meta:
+        model = HelpTicket
         fields = ("title", "description")
         widgets = {
-            "title": forms.TextInput(attrs={"maxlength": 120, "placeholder": "Short feature idea"}),
-            "description": forms.Textarea(attrs={"rows": 7, "placeholder": "Explain the feature and how it would help. Markdown is supported.", "data-markdown-preview": "true"}),
+            "title": forms.TextInput(attrs={"maxlength": 120, "placeholder": "What do you need help with?"}),
+            "description": forms.Textarea(attrs={
+                "rows": 7,
+                "placeholder": "Describe your question or the help you need. Markdown is supported.",
+                "data-markdown-preview": "true",
+            }),
         }
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        account_email = (getattr(user, "email", "") or "").strip() if getattr(user, "is_authenticated", False) else ""
+        self.fields["email"].initial = account_email
+        self.fields["email"].required = not bool(account_email)
 
 
 class PollForm(forms.ModelForm):

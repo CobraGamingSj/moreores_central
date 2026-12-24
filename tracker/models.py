@@ -98,12 +98,17 @@ class CommentAttachment(models.Model):
 
 
 class FeatureSuggestion(models.Model):
+    POST_TYPE_CHOICES = [
+        ("feedback", "Feedback"),
+        ("suggestion", "Feature suggestion"),
+    ]
     STATUS_CHOICES = [
         ("open", "Open"),
         ("planned", "Planned"),
         ("implemented", "Implemented"),
         ("declined", "Declined"),
     ]
+    post_type = models.CharField(max_length=12, choices=POST_TYPE_CHOICES, default="suggestion")
     title = models.CharField(max_length=120)
     description = models.TextField()
     status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="open")
@@ -131,6 +136,51 @@ class SuggestionComment(models.Model):
 
     def __str__(self):
         return f"Comment on suggestion {self.suggestion_id}"
+
+
+class HelpTicket(models.Model):
+    STATUS_CHOICES = [("open", "Open"), ("resolved", "Resolved")]
+
+    title = models.CharField(max_length=120)
+    description = models.TextField()
+    status = models.CharField(max_length=12, choices=STATUS_CHOICES, default="open")
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="help_tickets",
+    )
+    requester_name = models.CharField(max_length=80, default="Guest")
+    requester_email = models.EmailField(blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class HelpComment(models.Model):
+    ticket = models.ForeignKey(HelpTicket, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="help_comments",
+    )
+    author_name = models.CharField(max_length=80, default="Guest")
+    body = models.TextField(max_length=5000)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"Comment on help ticket {self.ticket_id}"
 
 
 class SuggestionAttachment(models.Model):
