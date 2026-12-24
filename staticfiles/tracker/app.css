@@ -1,17 +1,44 @@
 @font-face {
-  font-family: "Minecraft";
-  src: url("fonts/Minecraft.ttf") format("truetype");
+  font-family: "Minecraft Tweaked";
+  src: url("fonts/Minecraft-Tweaked-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 
-html[data-font="minecraft"] body,
+@font-face {
+  font-family: "Minecraft Tweaked";
+  src: url("fonts/Minecraft-Tweaked-Bold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+html[data-font="minecraft"] body {
+  font-family: "Minecraft Tweaked", system-ui, sans-serif;
+  letter-spacing: 0.045em;
+}
+
 html[data-font="minecraft"] button,
 html[data-font="minecraft"] input,
 html[data-font="minecraft"] select,
 html[data-font="minecraft"] textarea {
-  font-family: "Minecraft", system-ui, sans-serif;
+  font-family: "Minecraft Tweaked", system-ui, sans-serif;
+  letter-spacing: inherit;
+}
+
+html[data-font="minecraft"] .btn {
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  padding-top: 2px;
+}
+
+html[data-font="minecraft"] .theme-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.1;
+  padding-top: 2px;
 }
 
 :root{color-scheme:light;--page:#f4effa;--paper:#fbf8ff;--line:#dbd0ea;--soft:#eee6f7;--text:#21172c;--muted:#685777;--blue:#7843c2;--green:#1a7f37;--purple:#914ee8}
