@@ -908,3 +908,21 @@ html[data-theme] .landing-links > a.landing-issue-card:is(:hover, :focus-visible
   box-shadow: 0 0 0 1px color-mix(in srgb, #a371f7 48%, transparent),
     0 0 20px color-mix(in srgb, #a371f7 48%, transparent) !important;
 }
+
+.main-nav a[aria-current="page"] {
+  color: var(--blue);
+  font-weight: 700;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--blue) 45%, transparent);
+}
+
+.main-nav a[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: -3px;
+  left: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--blue);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--blue) 55%, transparent);
+}
