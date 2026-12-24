@@ -915,26 +915,26 @@ html[data-theme] .landing-links > a.landing-issue-card:is(:hover, :focus-visible
 
 [data-theme="dark"][data-palette="yellow"] {
   color-scheme: dark;
-  --page: #100d03;
-  --paper: #1b1707;
-  --line: #4a3c11;
-  --soft: #2b2308;
-  --text: #f7f1d6;
-  --muted: #b8ad7b;
-  --blue: #e3c44b;
+  --page: #110d00;
+  --paper: #221902;
+  --line: #604500;
+  --soft: #342600;
+  --text: #fff7d2;
+  --muted: #d0b23d;
+  --blue: #ffd21a;
   --green: #80c789;
   --purple: #c9a5f7;
-  --accent: #a88309;
-  --accent-hover: #c59f10;
-  --accent-bright: #f5d84f;
-  --accent-soft: #322908;
-  --accent-glow: rgba(234, 190, 40, .5);
-  --button-bg: #211a08;
-  --button-line: #544316;
-  --button-hover: #31260a;
-  --top: #171203;
-  --hero-start: #2a2107;
-  --hero-end: #130f04;
+  --accent: #e8b800;
+  --accent-hover: #ffcc00;
+  --accent-bright: #ffe04b;
+  --accent-soft: #493700;
+  --accent-glow: rgba(255, 190, 0, .62);
+  --button-bg: #291f00;
+  --button-line: #765800;
+  --button-hover: #3a2c00;
+  --top: #1c1500;
+  --hero-start: #382800;
+  --hero-end: #160f00;
 }
 
 [data-theme="dark"][data-palette="green"] {
@@ -963,26 +963,26 @@ html[data-theme] .landing-links > a.landing-issue-card:is(:hover, :focus-visible
 
 [data-theme="dark"][data-palette="orange"] {
   color-scheme: dark;
-  --page: #120803;
-  --paper: #1b0e07;
-  --line: #482817;
-  --soft: #2d190d;
+  --page: #140600;
+  --paper: #220b00;
+  --line: #612400;
+  --soft: #3b1500;
   --text: #fff0e4;
-  --muted: #c1a28b;
-  --blue: #f08a3c;
+  --muted: #e5a36f;
+  --blue: #ff6a00;
   --green: #91c896;
   --purple: #d2a4ec;
-  --accent: #bf5a17;
-  --accent-hover: #dc6a1a;
-  --accent-bright: #ffad65;
-  --accent-soft: #38200f;
-  --accent-glow: rgba(241, 112, 30, .52);
-  --button-bg: #26140a;
-  --button-line: #57301a;
-  --button-hover: #351b0c;
-  --top: #1a0b04;
-  --hero-start: #2d1508;
-  --hero-end: #160a04;
+  --accent: #f15a00;
+  --accent-hover: #ff6a00;
+  --accent-bright: #ff944d;
+  --accent-soft: #4b1c00;
+  --accent-glow: rgba(255, 85, 0, .62);
+  --button-bg: #2d1000;
+  --button-line: #713000;
+  --button-hover: #421800;
+  --top: #1b0800;
+  --hero-start: #3b1200;
+  --hero-end: #170700;
 }
 
 [data-theme="light"][data-palette="white"] {
