@@ -41,14 +41,39 @@ html[data-font="minecraft"] .brand {
 html[data-font="minecraft"] .main-nav {
   flex-wrap: wrap;
   justify-content: center;
-  gap: 3px 10px;
+  gap: 3px 15px;
   align-content: center;
+  align-items: center;
 }
 
 html[data-font="minecraft"] .main-nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
   font-size: 11px;
   letter-spacing: 0.03em;
   line-height: 1.35;
+  text-align: center;
+}
+
+html[data-font="minecraft"] .main-nav .news-nav-link {
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+html[data-font="minecraft"] .top-inner,
+html[data-font="minecraft"] .brand,
+html[data-font="minecraft"] .account-actions {
+  align-items: center;
+}
+
+html[data-font="minecraft"] .brand > span {
+  line-height: 1.15;
+}
+
+html[data-font="minecraft"] .brand small {
+  line-height: 1.1;
 }
 
 html[data-font="minecraft"] .theme-menu-trigger,

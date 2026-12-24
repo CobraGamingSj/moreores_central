@@ -67,8 +67,8 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-53">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-53" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-54">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-54" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner{% if not user.is_authenticated and not request.session.guest_mode %} has-guest-actions{% endif %}">
@@ -79,7 +79,7 @@
     <a href="{% url 'suggestions' %}">Feedback &amp; Suggestions</a>
     <a href="{% url 'polls' %}">Polls</a>
     <a href="{% url 'help_tickets' %}">Get Help</a>
-    <a href="{% url 'news' %}">News &amp; Updates</a>
+    <a class="news-nav-link" href="{% url 'news' %}"><span>News</span> <span>&amp; Updates</span></a>
     <a href="{% url 'releases' %}">Releases</a>
     <a href="{% url 'wiki' %}">Wiki</a>
     <a href="https://discord.gg/2kZwPWk5q" target="_blank" rel="noopener noreferrer">Discord</a>
