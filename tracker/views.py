@@ -246,6 +246,10 @@ def sitemap(request):
         for issue in Issue.objects.all()
     )
     pages.extend(
+        ("help_detail", [ticket.pk], ticket.updated_at)
+        for ticket in HelpTicket.objects.all()
+    )
+    pages.extend(
         ("suggestion_detail", [suggestion.pk], suggestion.updated_at)
         for suggestion in FeatureSuggestion.objects.all()
     )
