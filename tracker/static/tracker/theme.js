@@ -12,12 +12,22 @@
     "light-inverted": { mode: "light", palette: "purple", inverted: "true" },
     red: { mode: "dark", palette: "red", inverted: "false" },
     blue: { mode: "dark", palette: "blue", inverted: "false" },
+    yellow: { mode: "dark", palette: "yellow", inverted: "false" },
+    green: { mode: "dark", palette: "green", inverted: "false" },
+    orange: { mode: "dark", palette: "orange", inverted: "false" },
+    white: { mode: "light", palette: "white", inverted: "false" },
+    black: { mode: "dark", palette: "black", inverted: "false" },
     "minecraft-purple": { mode: "dark", palette: "purple", inverted: "false", font: "minecraft" },
     "minecraft-light": { mode: "light", palette: "purple", inverted: "false", font: "minecraft" },
     "minecraft-dark": { mode: "dark", palette: "neutral", inverted: "false", font: "minecraft" },
     "minecraft-light-inverted": { mode: "light", palette: "purple", inverted: "true", font: "minecraft" },
     "minecraft-red": { mode: "dark", palette: "red", inverted: "false", font: "minecraft" },
-    "minecraft-blue": { mode: "dark", palette: "blue", inverted: "false", font: "minecraft" }
+    "minecraft-blue": { mode: "dark", palette: "blue", inverted: "false", font: "minecraft" },
+    "minecraft-yellow": { mode: "dark", palette: "yellow", inverted: "false", font: "minecraft" },
+    "minecraft-green": { mode: "dark", palette: "green", inverted: "false", font: "minecraft" },
+    "minecraft-orange": { mode: "dark", palette: "orange", inverted: "false", font: "minecraft" },
+    "minecraft-white": { mode: "light", palette: "white", inverted: "false", font: "minecraft" },
+    "minecraft-black": { mode: "dark", palette: "black", inverted: "false", font: "minecraft" }
   };
 
   function resolveTheme(name) {

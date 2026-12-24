@@ -39,12 +39,22 @@
         "light-inverted": ["light", "purple", "true"],
         red: ["dark", "red", "false"],
         blue: ["dark", "blue", "false"],
+        yellow: ["dark", "yellow", "false"],
+        green: ["dark", "green", "false"],
+        orange: ["dark", "orange", "false"],
+        white: ["light", "white", "false"],
+        black: ["dark", "black", "false"],
         "minecraft-purple": ["dark", "purple", "false", "minecraft"],
         "minecraft-light": ["light", "purple", "false", "minecraft"],
         "minecraft-dark": ["dark", "neutral", "false", "minecraft"],
         "minecraft-light-inverted": ["light", "purple", "true", "minecraft"],
         "minecraft-red": ["dark", "red", "false", "minecraft"],
-        "minecraft-blue": ["dark", "blue", "false", "minecraft"]
+        "minecraft-blue": ["dark", "blue", "false", "minecraft"],
+        "minecraft-yellow": ["dark", "yellow", "false", "minecraft"],
+        "minecraft-green": ["dark", "green", "false", "minecraft"],
+        "minecraft-orange": ["dark", "orange", "false", "minecraft"],
+        "minecraft-white": ["light", "white", "false", "minecraft"],
+        "minecraft-black": ["dark", "black", "false", "minecraft"]
       };
       var isSystemTheme = savedChoice === "system" || savedChoice === "minecraft-system";
       if (!themeOptions[savedChoice] && !isSystemTheme) savedChoice = "purple";
@@ -67,8 +77,8 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-58">
-  <script src="{% static 'tracker/theme.js' %}?v=effects-58" defer></script>
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-59">
+  <script src="{% static 'tracker/theme.js' %}?v=effects-59" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
 <header class="top"><div class="wrap top-inner{% if not user.is_authenticated and not request.session.guest_mode %} has-guest-actions{% endif %}">
@@ -95,6 +105,11 @@
         <option value="light-inverted">Light (inverted)</option>
         <option value="red">Red theme</option>
         <option value="blue">Blue theme</option>
+        <option value="yellow">Yellow theme</option>
+        <option value="green">Green theme</option>
+        <option value="orange">Orange theme</option>
+        <option value="white">White theme</option>
+        <option value="black">Black theme</option>
         <optgroup label="Minecraft font">
           <option value="minecraft-system">Minecraft System Default</option>
           <option value="minecraft-purple">Minecraft Purple</option>
@@ -103,6 +118,11 @@
           <option value="minecraft-light-inverted">Minecraft Light (inverted)</option>
           <option value="minecraft-red">Minecraft Red</option>
           <option value="minecraft-blue">Minecraft Blue</option>
+          <option value="minecraft-yellow">Minecraft Yellow</option>
+          <option value="minecraft-green">Minecraft Green</option>
+          <option value="minecraft-orange">Minecraft Orange</option>
+          <option value="minecraft-white">Minecraft White</option>
+          <option value="minecraft-black">Minecraft Black</option>
         </optgroup>
       </select>
     </label>
