@@ -845,6 +845,7 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 
 .landing-issue-card { --card-glow: #a371f7; }
 .landing-discord-card { --card-glow: #5865f2; }
+.landing-discord-card .landing-link-icon { color: #5865f2; }
 .landing-wide-card .landing-link-icon svg { display: block; width: 22px; height: 22px; }
 
 .landing-wide-card .landing-link-icon {
