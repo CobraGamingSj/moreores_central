@@ -832,8 +832,8 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 }
 .theme-native-select option:checked { background: var(--accent); color: #fff; }
 
-.landing-links > a.landing-issue-card {
-  grid-column: 1 / -1;
+.landing-links > a.landing-wide-card {
+  grid-column: span 2;
   grid-template-columns: 28px minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-content: center;
@@ -841,34 +841,37 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
   row-gap: 2px;
   min-height: 82px;
   padding: 12px 15px;
-  --card-glow: #a371f7;
 }
 
-.landing-issue-card .landing-link-icon {
+.landing-issue-card { --card-glow: #a371f7; }
+.landing-discord-card { --card-glow: #5865f2; }
+.landing-wide-card .landing-link-icon svg { display: block; width: 22px; height: 22px; }
+
+.landing-wide-card .landing-link-icon {
   grid-column: 1;
   grid-row: 1 / 3;
   align-self: center;
 }
 
-.landing-issue-card strong {
+.landing-wide-card strong {
   grid-column: 2;
   grid-row: 1;
 }
 
-.landing-issue-card > span:last-child {
+.landing-wide-card > span:last-child {
   grid-column: 2;
   grid-row: 2;
 }
 
-.landing-issue-card:is(:hover, :focus-visible) {
+.landing-wide-card:is(:hover, :focus-visible) {
   border-color: var(--card-glow);
   background: color-mix(in srgb, var(--card-glow) 12%, var(--paper));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-glow) 36%, transparent),
     0 0 17px color-mix(in srgb, var(--card-glow) 36%, transparent);
 }
 
-.landing-issue-card:is(:hover, :focus-visible) .landing-link-icon,
-.landing-issue-card:is(:hover, :focus-visible) strong {
+.landing-wide-card:is(:hover, :focus-visible) .landing-link-icon,
+.landing-wide-card:is(:hover, :focus-visible) strong {
   color: color-mix(in srgb, var(--card-glow) 72%, var(--text));
 }
 
@@ -878,11 +881,15 @@ html[data-font="minecraft"] .landing-hero h1 {
   letter-spacing: 0.06em;
 }
 
-html[data-theme] .landing-links > a.landing-issue-card:is(:hover, :focus-visible) {
-  border-color: #a371f7 !important;
-  background: color-mix(in srgb, #a371f7 12%, var(--paper)) !important;
-  box-shadow: 0 0 0 1px color-mix(in srgb, #a371f7 48%, transparent),
-    0 0 20px color-mix(in srgb, #a371f7 48%, transparent) !important;
+html[data-theme] .landing-links > a.landing-wide-card:is(:hover, :focus-visible) {
+  border-color: var(--card-glow) !important;
+  background: color-mix(in srgb, var(--card-glow) 12%, var(--paper)) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-glow) 48%, transparent),
+    0 0 20px color-mix(in srgb, var(--card-glow) 48%, transparent) !important;
+}
+
+@media (max-width: 760px) {
+  .landing-links > a.landing-wide-card { grid-column: span 1; }
 }
 
 .main-nav a[aria-current="page"] {
