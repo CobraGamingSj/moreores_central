@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const label = button.dataset.passwordLabel || "password";
     button.classList.add("password-toggle");
-    button.innerHTML = '<svg class="password-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12 5 8h3V6h8v2h3l3 4-3 4h-3v2H8v-2H5z"/><rect x="10" y="10" width="4" height="4" rx=".4"/><path class="password-eye-slash" d="m5 5 14 14"/></svg>';
+    button.innerHTML = '<svg class="password-eye" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="password-eye-slash" d="m4 4 16 16"/></svg>';
     button.setAttribute("aria-label", "Show " + label);
     button.setAttribute("aria-pressed", "false");
     button.addEventListener("click", function () {
