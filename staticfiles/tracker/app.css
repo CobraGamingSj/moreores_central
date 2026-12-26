@@ -1104,3 +1104,7 @@ html[data-theme] .landing-links > a.landing-wide-card:is(:hover, :focus-visible)
   color: var(--muted);
   font-size: 11px;
 }
+
+.auth-card .auth-primary-action {
+  width: 100%;
+}

@@ -34,7 +34,7 @@
       <div class="field"><label for="{{ field.id_for_label }}">One-time administrator setup code</label>{{ field }}<small>Use the code configured by the server owner for the first account.</small></div>
       {% endif %}
     {% endfor %}
-    <button class="btn primary" type="submit">Create account</button>
+    <button class="btn primary auth-primary-action" type="submit">Create account</button>
   </form>
   <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a>.</p>
 </section>
