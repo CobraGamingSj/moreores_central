@@ -844,7 +844,7 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 }
 
 .landing-issue-card { --card-glow: #a371f7; }
-.landing-discord-card { --card-glow: var(--accent); }
+.landing-discord-card { --card-glow: #5865f2; }
 .landing-discord-card .landing-link-icon { color: var(--accent-bright, var(--accent)); }
 .landing-wide-card .landing-link-icon svg { display: block; width: 22px; height: 22px; }
 
@@ -874,6 +874,10 @@ a.profile-nav:is(:hover, :focus-visible) { transform: none !important; }
 .landing-wide-card:is(:hover, :focus-visible) .landing-link-icon,
 .landing-wide-card:is(:hover, :focus-visible) strong {
   color: color-mix(in srgb, var(--card-glow) 72%, var(--text));
+}
+.landing-discord-card:is(:hover, :focus-visible) .landing-link-icon,
+.landing-discord-card:is(:hover, :focus-visible) strong {
+  color: #5865f2;
 }
 
 html[data-font="minecraft"] .landing-hero h1 {
