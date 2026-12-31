@@ -35,7 +35,7 @@ def publish_release(data, files, primary):
     token = getattr(settings, "MODRINTH_TOKEN", "")
     if not token:
         raise ValueError("Set MODRINTH_TOKEN in the server environment first.")
-    project = getattr(settings, "MODRINTH_PROJECT", "moreores-plus-fabric")
+    project = getattr(settings, "MODRINTH_PROJECT", "moreores-plus")
     headers = {"User-Agent": "MoreOresCentral/1.0 (https://moreores-central.vercel.app)"}
     with urlopen(Request(f"https://api.modrinth.com/v2/project/{project}", headers=headers), timeout=8) as response:
         project_id = json.load(response)["id"]
@@ -73,7 +73,7 @@ def get_releases():
     cached = cache.get("moreores_modrinth_releases_v2")
     if cached is not None:
         return cached, True
-    project = getattr(settings, "MODRINTH_PROJECT", "moreores-plus-fabric")
+    project = getattr(settings, "MODRINTH_PROJECT", "moreores-plus")
     request = Request(
         f"https://api.modrinth.com/v2/project/{project}/version?include_changelog=true",
         headers={"User-Agent": "MoreOresCentral/1.0 (https://moreores-central.vercel.app)"},

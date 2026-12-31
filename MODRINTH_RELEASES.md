@@ -9,7 +9,7 @@ Set these environment variables on the Django server:
 - `CURSEFORGE_PROJECT_ID`: the numeric project ID shown in the CurseForge project URL.
 - `CURSEFORGE_NEOFORGE_PROJECT_ID`: NeoForge project ID for the Releases page. Defaults to `1815041`.
 - `CURSEFORGE_API_KEY`: CurseForge for Studios API key used to read releases and changelogs. The site falls back to `CURSEFORGE_TOKEN` if this is not set.
-- `MODRINTH_PROJECT`: project ID or slug. Defaults to `moreores-plus-fabric`.
+- `MODRINTH_PROJECT`: project ID or slug. Defaults to `moreores-plus`.
 
 On Vercel, add the variables in Project Settings → Environment Variables and redeploy. Do not put the token in source control.
 
