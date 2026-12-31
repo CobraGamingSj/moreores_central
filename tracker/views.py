@@ -264,7 +264,9 @@ def sitemap(request):
         if updated_at:
             ET.SubElement(url_node, f"{{{SITEMAP_NAMESPACE}}}lastmod").text = updated_at.isoformat()
     xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-    return HttpResponse(xml, content_type="application/xml; charset=utf-8")
+    response = HttpResponse(xml, content_type="application/xml; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=0, s-maxage=300, stale-while-revalidate=60"
+    return response
 
 
 def robots_txt(request):
@@ -1927,7 +1929,11 @@ def privacy_policy(request):
 def api_notifications(request):
     def json_response(data, status=200):
         response = JsonResponse(data, status=status)
-        response["Cache-Control"] = "public, max-age=60, s-maxage=60"
+        response["Cache-Control"] = (
+            "public, max-age=0, s-maxage=300, stale-while-revalidate=60"
+            if status == 200
+            else "no-store"
+        )
         return response
 
     raw_limit = request.GET.get("limit", "50")
