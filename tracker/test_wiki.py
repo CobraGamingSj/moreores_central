@@ -17,9 +17,13 @@ GUIDE_SLUGS = (
 
 class WikiHubTests(TestCase):
     def assert_ad_rails(self, response):
-        for marker in ("ADSTERRA_LEFT_TOP", "ADSTERRA_LEFT_BOTTOM",
-                       "ADSTERRA_RIGHT_TOP", "ADSTERRA_RIGHT_BOTTOM"):
-            self.assertContains(response, marker)
+        self.assertContains(response, 'class="ad-rail ad-rail-left"')
+        self.assertContains(response, 'class="ad-rail ad-rail-right"')
+        self.assertContains(response, "8ce9a6351eab57fd2d8c03af87b3193c")
+        self.assertContains(response, "7a465c34ca0bc2af175c570b3374de8c")
+        self.assertContains(response, "f49978770f8b3a685679926e03887894")
+        self.assertContains(response, "e9dc10e8d159e26723199b74afb1b330")
+        self.assertEqual(response.content.count(b'data-cfasync="false"'), 4)
 
     def test_overview_and_guides(self):
         overview = self.client.get(reverse("wiki"))
@@ -56,3 +60,9 @@ class WikiHubTests(TestCase):
         response = self.client.get(reverse("home"))
         for slug in ("tier-1-gemstones", "gem-purifier", "gem-crystallizer", "armor-and-tools"):
             self.assertContains(response, reverse("wiki_detail", args=[slug]))
+
+    def test_authentication_pages_do_not_load_ads(self):
+        for route in ("login", "signup"):
+            with self.subTest(route=route):
+                response = self.client.get(reverse(route))
+                self.assertNotContains(response, "bauval.org/22/")

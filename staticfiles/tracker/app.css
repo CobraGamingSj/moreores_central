@@ -232,7 +232,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .page-shell{display:grid;grid-template-columns:160px minmax(0,1020px) 160px;justify-content:center;align-items:start;gap:20px;padding:0 16px}
 .page-shell > main.wrap{width:100%;margin:0;min-width:0}
 .page-shell .ad-rail{position:static;width:160px;display:grid;gap:20px}
-.ad-slot{width:160px;height:600px;min-height:0;background:#fff;overflow:hidden}
+.ad-slot{width:160px;height:300px;min-height:300px;background:transparent;overflow:hidden}
 .ad-slot:has(ins[data-ad-status="unfilled"]){display:none}
 @media(max-width:1412px){
   .page-shell{display:block;padding:0}
@@ -1175,7 +1175,7 @@ html[data-theme] .landing-links > a.landing-wide-card:is(:hover, :focus-visible)
 .wiki-guide-card:is(:hover, :focus-visible) { border-color: var(--blue); }
 .wiki-page h1 { margin: 0 0 6px; }
 .page-shell-no-ads { grid-template-columns: minmax(0, 1020px); }
-.ad-slot { width: 160px; height: 600px; background: transparent; overflow: hidden; }
+.ad-slot { width: 160px; height: 300px; min-height: 300px; background: transparent; overflow: hidden; }
 @media (min-width: 1413px) {
   .page-shell:not(.page-shell-no-ads) {
     grid-template-columns: 160px minmax(0, 1020px) 160px;
