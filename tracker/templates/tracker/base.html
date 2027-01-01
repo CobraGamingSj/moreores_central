@@ -155,7 +155,7 @@
   {% block page_ads_left %}
   <aside class="ad-rail ad-rail-left" aria-label="Advertisement">
     <div class="ad-slot">
-      <script>
+      <template class="desktop-ad-source"><script>
         atOptions = {
           'key': 'dc7961e4165e380e765cdb2c0ce852a5',
           'format': 'iframe',
@@ -165,9 +165,10 @@
         };
       </script>
       <script data-cfasync="false" src="https://bauval.org/22/dc7961e4165e380e765cdb2c0ce852a5"></script>
+      </template>
     </div>
     <div class="ad-slot">
-      <script>
+      <template class="desktop-ad-source"><script>
         atOptions = {
           'key': '28df5f673cf7b8f832fbb6b8d5703e5b',
           'format': 'iframe',
@@ -177,6 +178,7 @@
         };
       </script>
       <script data-cfasync="false" src="https://bauval.org/22/28df5f673cf7b8f832fbb6b8d5703e5b"></script>
+      </template>
     </div>
     {% block page_ads_left_extra %}{% endblock %}
   </aside>
@@ -190,7 +192,7 @@
   {% block page_ads_right %}
   <aside class="ad-rail ad-rail-right" aria-label="Advertisement">
     <div class="ad-slot">
-      <script>
+      <template class="desktop-ad-source"><script>
         atOptions = {
           'key': '443dd404f34b362d05e24b97fb29f6ce',
           'format': 'iframe',
@@ -200,9 +202,10 @@
         };
       </script>
       <script data-cfasync="false" src="https://bauval.org/22/443dd404f34b362d05e24b97fb29f6ce"></script>
+      </template>
     </div>
     <div class="ad-slot">
-      <script>
+      <template class="desktop-ad-source"><script>
         atOptions = {
           'key': '170e1bbc04067a9971abb22d4ebc69ea',
           'format': 'iframe',
@@ -212,6 +215,7 @@
         };
       </script>
       <script data-cfasync="false" src="https://bauval.org/22/170e1bbc04067a9971abb22d4ebc69ea"></script>
+      </template>
     </div>
     {% block page_ads_right_extra %}{% endblock %}
   </aside>
@@ -225,5 +229,47 @@
 </footer>
 <script src="{% static 'tracker/password-toggle.js' %}?v=password-icon-2" defer></script>
 <script src="{% static 'tracker/app.js' %}?v=homepage-carousel-3" defer></script>
+<script>
+  (() => {
+    const desktop = window.matchMedia('(min-width: 1413px)');
+    if (!desktop.matches) return;
+
+    const slots = [...document.querySelectorAll('.page-shell > .ad-rail .ad-slot')];
+    let index = 0;
+
+    function loadNextAd() {
+      if (!desktop.matches || index >= slots.length) return;
+      const slot = slots[index++];
+      const source = slot.querySelector('.desktop-ad-source');
+      if (!source) {
+        loadNextAd();
+        return;
+      }
+
+      const scripts = [...source.content.querySelectorAll('script')];
+      const configure = scripts.find(script => !script.hasAttribute('src'));
+      const invoke = scripts.find(script => script.hasAttribute('src'));
+      if (!configure || !invoke) {
+        loadNextAd();
+        return;
+      }
+
+      const inlineScript = document.createElement('script');
+      inlineScript.textContent = configure.textContent;
+      slot.appendChild(inlineScript);
+
+      const externalScript = document.createElement('script');
+      for (const attribute of invoke.attributes) {
+        externalScript.setAttribute(attribute.name, attribute.value);
+      }
+      externalScript.async = false;
+      externalScript.onload = loadNextAd;
+      externalScript.onerror = loadNextAd;
+      slot.appendChild(externalScript);
+    }
+
+    loadNextAd();
+  })();
+</script>
 </body>
 </html>
