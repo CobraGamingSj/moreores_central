@@ -1178,9 +1178,12 @@ html[data-theme] .landing-links > a.landing-wide-card:is(:hover, :focus-visible)
 .ad-slot { width: 160px; height: 600px; min-height: 600px; background: transparent; overflow: hidden; }
 @media (min-width: 1413px) {
   .page-shell:not(.page-shell-no-ads) {
-    grid-template-columns: 160px minmax(0, 1020px) 160px;
-    gap: 20px;
-    padding-inline: 16px;
+    display: block;
+    padding: 0;
+  }
+  .page-shell:not(.page-shell-no-ads) > main.wrap {
+    width: min(1020px, calc(100% - 400px));
+    margin: 0 auto;
   }
   .page-shell:not(.page-shell-no-ads) .ad-rail {
     position: fixed;
