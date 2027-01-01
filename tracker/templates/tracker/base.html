@@ -28,7 +28,12 @@
       var savedChoice = localStorage.getItem("moreores-theme-choice");
       if (!savedChoice) {
         var oldTheme = localStorage.getItem("moreores-theme");
-        savedChoice = oldTheme === "light" ? "light-inverted" : "purple";
+        var legacyThemes = {
+          light: "light-inverted",
+          dark: "dark",
+          purple: "purple"
+        };
+        savedChoice = legacyThemes[oldTheme] || "system";
       }
       var themeOptions = {
         purple: ["dark", "purple", "false"],
@@ -68,11 +73,15 @@
       themeRoot.dataset.font = selectedTheme[3] || "default";
       themeRoot.dataset.selectedTheme = savedChoice;
     } catch (error) {
-      document.documentElement.dataset.theme = "dark";
-      document.documentElement.dataset.palette = "purple";
+      var prefersDark = false;
+      try {
+        prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      } catch (preferenceError) {}
+      document.documentElement.dataset.theme = prefersDark ? "dark" : "light";
+      document.documentElement.dataset.palette = prefersDark ? "neutral" : "purple";
       document.documentElement.dataset.inverted = "false";
       document.documentElement.dataset.font = "default";
-      document.documentElement.dataset.selectedTheme = "purple";
+      document.documentElement.dataset.selectedTheme = "system";
     }
   </script>
   <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=wiki-ads-1">
