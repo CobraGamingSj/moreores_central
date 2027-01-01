@@ -1182,7 +1182,18 @@ html[data-theme] .landing-links > a.landing-wide-card:is(:hover, :focus-visible)
     gap: 20px;
     padding-inline: 16px;
   }
-  .page-shell .ad-rail { width: 160px; }
+  .page-shell:not(.page-shell-no-ads) .ad-rail {
+    position: fixed;
+    top: 84px;
+    z-index: 5;
+    width: 160px;
+  }
+  .page-shell:not(.page-shell-no-ads) .ad-rail-left {
+    left: max(16px, calc((100vw - 1412px) / 2));
+  }
+  .page-shell:not(.page-shell-no-ads) .ad-rail-right {
+    right: max(16px, calc((100vw - 1412px) / 2));
+  }
 }
 @media (max-width: 760px) {
   .wiki-shell { grid-template-columns: minmax(0, 1fr); gap: 14px; }
