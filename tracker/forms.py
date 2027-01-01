@@ -346,5 +346,5 @@ class SuggestionTitleForm(forms.ModelForm):
 class WikiEditForm(forms.ModelForm):
     class Meta:
         model = WikiPage
-        fields = ("title", "content")
+        fields = ("title", "summary", "content")
         widgets = {"content": forms.Textarea(attrs={"rows": 20, "data-markdown-preview": "true"})}

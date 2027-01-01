@@ -32,7 +32,7 @@ The local server binds only to this computer. In local development, the first ac
 - Feature suggestions, feature polls, and news posts have community discussion threads. Signed-in users and guests can comment.
 - Feature suggestions support file attachments on posts and comments.
 - Issue and suggestion comments accept up to five image, text, log, or zip files, each up to 10 MB.
-- The Wiki starts with the Gem Purifier / Gem Polisher guide imported from the [MoreOres+ GitHub Wiki](https://github.com/CobraGamingSj/MoreOres-Fabric-1.21/wiki/Gem-Polisher). Admins can add or update pages in Django admin at `/admin/`.
+- The Wiki overview links to eight individual guides for gemstones, machines, blocks and energy, equipment, combat, villagers, loot, and in-game announcements. Each guide has a database-backed summary and a separate search-indexable URL. Admins can update page titles, summaries, and content in Django admin at `/admin/`.
 - Google sign-in links to the existing administrator when Google reports a verified email address matching that admin account.
 
 ## Before public deployment
@@ -43,6 +43,6 @@ The login flow uses Django's password hashing, session, CSRF, and permission sys
 
 ## Wiki and advertising deployment
 
-Run `python manage.py migrate` against the deployed database after restoring database access. Migration 0019 splits the existing guide into individual published pages and keeps the original as an unpublished copy.
+Run `python manage.py migrate` against the deployed database after restoring database access. Migration 0019 splits the existing guide; migration 0020 adds per-guide summaries and updates the published page slugs to the eight current Wiki URLs.
 
 The four 160x600 ad slots are in `tracker/templates/tracker/base.html`. Paste each Adsterra banner snippet into its labeled slot. The rails appear at widths of 1413px and above and are omitted on authentication pages. After CSS changes, run `python manage.py collectstatic --noinput` for the Vercel static files.

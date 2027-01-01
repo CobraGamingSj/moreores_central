@@ -1,9 +1,11 @@
 {% extends "tracker/wiki_layout.html" %}
 {% block title %}Wiki overview · MoreOres+ Central{% endblock %}
 {% block meta_description %}Browse MoreOres+ guides to gemstones, ore generation, machines, equipment, combat, villagers, and loot.{% endblock %}
+{% block canonical_url %}{{ canonical_url }}{% endblock %}
+{% block og_url %}{{ canonical_url }}{% endblock %}
 {% block wiki_content %}
 <section class="heading">
-  <div><h1>MoreOres+ Wiki</h1><p>Browse guides and reference tables for exploring the mod.</p></div>
+  <div><h1>MoreOres+ Wiki Overview</h1><p>Explore the gemstones, machines, equipment, and world features of MoreOres+. Choose a guide below for crafting recipes, generation tables, and gameplay mechanics.</p></div>
 </section>
 <div class="wiki-guide-grid">
   {% for guide in guides %}

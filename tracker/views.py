@@ -24,9 +24,8 @@ from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.html import escape, strip_tags
+from django.utils.html import escape
 from django.utils import timezone
-from django.utils.text import Truncator
 from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
@@ -82,7 +81,7 @@ from .models import (
     UserProfile,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
-from .wiki_guides import GUIDE_DESCRIPTIONS
+from .wiki_guides import GUIDE_DESCRIPTIONS, LEGACY_WIKI_SLUGS
 from .curseforge import (
     find_release_file_ids,
     get_file_download_url as get_curseforge_file_download_url,
@@ -818,10 +817,14 @@ def home(request):
         "featured_releases": featured_releases,
         "releases_available": releases_available,
         "feature_banners": [
-            {"title": "Tier I gemstones", "slug": "tier-1-gemstones", "image": "tracker/wiki/tier-i-gems.png", "description": "Find and purify the first set of gemstones."},
-            {"title": "Gem machines", "slug": "gem-crystallizer", "image": "tracker/wiki/gem-crystallizer-gui.png", "description": "Use the Crystallizer and Purifier to process gems."},
-            {"title": "Equipment sets", "slug": "armor-and-tools", "image": "tracker/wiki/equipment-sets.png", "description": "Build gem armor and tools with their upgrades."},
-            {"title": "Radiant equipment", "slug": "armor-and-tools", "image": "tracker/wiki/radiant-equipment.png", "description": "Read about the stronger Radiant set in the wiki."},
+            {"title": "Tier I gemstones", "slug": "tier-1-gemstones", "image": "tracker/wiki/tier-i-gems.png", "description": "Explore gemstone blocks and ore generation levels."},
+            {"title": "Gem Purifier", "slug": "gem-purifier", "image": "tracker/wiki/gem-purifier-gui.png", "description": "Turn raw gems into polished gems."},
+            {"title": "Tier II gemstones", "slug": "tier-2-gemstones", "image": "tracker/wiki/tier-ii-gems.png", "description": "Find crystallization recipes and gemstone blocks."},
+            {"title": "Gem Crystallizer", "slug": "gem-crystallizer", "image": "tracker/wiki/gem-crystallizer-gui.png", "description": "Process gems using Radiant Dust and energy."},
+            {"title": "Blocks & Energy Items", "slug": "blocks-and-energy", "image": "tracker/wiki/tier-ii-gems.png", "description": "Explore gemstone blocks, energy items, and Ruby Lamps."},
+            {"title": "Armor, Tools & Smithing", "slug": "armor-and-tools", "image": "tracker/wiki/equipment-sets.png", "description": "Learn about equipment sets and upgrade templates."},
+            {"title": "Other Items & Combat", "slug": "other-items-and-combat", "image": "tracker/wiki/radiant-equipment.png", "description": "Explore special items, weapons, and their effects."},
+            {"title": "Villagers, Loot & Announcements", "slug": "villagers-loot-and-notifications", "image": "tracker/wiki/ruby-equipment.png", "description": "Find trades, chest loot, armor trims, and in-game notices."},
         ],
     })
 
@@ -1852,22 +1855,29 @@ def create_news_post(request):
 def wiki_navigation():
     guides = []
     for page in WikiPage.objects.filter(is_published=True):
-        description = GUIDE_DESCRIPTIONS.get(page.slug)
-        if not description:
-            text = " ".join(strip_tags(render_markdown(page.content)).split())
-            description = Truncator(text).chars(155) or f"Read the {page.title} guide."
+        description = wiki_summary(page)
         guides.append({"page": page, "description": description})
     return guides
 
 
+def wiki_summary(page):
+    return page.summary or GUIDE_DESCRIPTIONS.get(page.slug) or f"Explore {page.title} in the MoreOres+ Wiki."
+
+
 def wiki(request):
-    return render(request, "tracker/wiki.html", {"guides": wiki_navigation()})
+    return render(request, "tracker/wiki_overview.html", {
+        "guides": wiki_navigation(),
+        "canonical_url": f"{settings.SITE_URL}{reverse('wiki')}",
+    })
 
 
 def wiki_detail(request, slug):
+    if slug in LEGACY_WIKI_SLUGS:
+        target = get_object_or_404(WikiPage, slug=LEGACY_WIKI_SLUGS[slug], is_published=True)
+        return redirect("wiki_detail", slug=target.slug, permanent=True)
     page = get_object_or_404(WikiPage, slug=slug, is_published=True)
     guides = wiki_navigation()
-    description = next(guide["description"] for guide in guides if guide["page"].pk == page.pk)
+    description = wiki_summary(page)
     return render(request, "tracker/wiki_detail.html", {
         "page": page,
         "guides": guides,

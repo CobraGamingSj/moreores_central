@@ -109,4 +109,4 @@ class NewsAttachmentAdmin(admin.ModelAdmin):
 class WikiPageAdmin(admin.ModelAdmin):
     list_display = ("title", "slug", "is_published", "display_order", "updated_at")
     list_editable = ("is_published", "display_order")
-    search_fields = ("title", "content")
+    search_fields = ("title", "summary", "content")

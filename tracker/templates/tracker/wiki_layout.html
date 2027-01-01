@@ -1,10 +1,12 @@
 {% extends "tracker/base.html" %}
+{% block page_ads_left %}{{ block.super }}{% endblock %}
+{% block page_ads_right %}{{ block.super }}{% endblock %}
 {% block content %}
 <div class="wiki-shell">
   <aside class="wiki-sidebar">
     <nav aria-label="Wiki navigation">
       <strong>MoreOres+ Wiki</strong>
-      <a href="{% url 'wiki' %}"{% if not page %} aria-current="page"{% endif %}>Wiki overview</a>
+      <a href="{% url 'wiki' %}"{% if not page %} aria-current="page"{% endif %}>Wiki Overview</a>
       {% for guide in guides %}
       <a href="{% url 'wiki_detail' guide.page.slug %}"{% if page.pk == guide.page.pk %} aria-current="page"{% endif %}>{{ guide.page.title }}</a>
       {% endfor %}

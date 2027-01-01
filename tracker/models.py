@@ -396,6 +396,7 @@ class NewsAttachment(models.Model):
 class WikiPage(models.Model):
     slug = models.SlugField(unique=True)
     title = models.CharField(max_length=180)
+    summary = models.CharField(max_length=300, blank=True, default="")
     content = models.TextField()
     source_url = models.URLField(blank=True)
     is_published = models.BooleanField(default=True)

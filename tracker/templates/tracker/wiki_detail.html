@@ -14,6 +14,7 @@
     <summary>Edit Wiki page</summary>
     <form class="ticket-form" method="post" action="{% url 'edit_wiki' page.pk %}">{% csrf_token %}
       <label class="field">Page title<input name="title" maxlength="180" value="{{ page.title }}" required></label>
+      <label class="field">Summary<input name="summary" maxlength="300" value="{{ page.summary }}"></label>
       <label class="field">Markdown content<textarea name="content" rows="20" data-markdown-preview="true" required>{{ page.content }}</textarea></label>
       <button class="btn primary" type="submit">Save Wiki</button>
     </form>
