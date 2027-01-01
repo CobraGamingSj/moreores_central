@@ -69,7 +69,7 @@
     <div class="feature-banner-track">
       <div class="feature-banner-group">
         {% for feature in feature_banners %}
-        <a class="feature-banner" href="{% url 'wiki' %}">
+        <a class="feature-banner" href="{% url 'wiki_detail' feature.slug %}">
           <div class="feature-banner-image"><img src="{% static feature.image %}?v=armor-sets-2" alt="{{ feature.title }}"></div>
           <div class="feature-banner-copy"><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p></div>
         </a>
@@ -77,7 +77,7 @@
       </div>
       <div class="feature-banner-group" aria-hidden="true">
         {% for feature in feature_banners %}
-        <a class="feature-banner" href="{% url 'wiki' %}" tabindex="-1">
+        <a class="feature-banner" href="{% url 'wiki_detail' feature.slug %}" tabindex="-1">
           <div class="feature-banner-image"><img src="{% static feature.image %}?v=armor-sets-2" alt=""></div>
           <div class="feature-banner-copy"><h3>{{ feature.title }}</h3><p>{{ feature.description }}</p></div>
         </a>

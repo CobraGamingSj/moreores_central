@@ -24,8 +24,10 @@ from django.db.models import Q
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils.html import escape
+from django.utils.html import escape, strip_tags
 from django.utils import timezone
+from django.utils.text import Truncator
+from django.views.decorators.cache import cache_control
 from django.views.decorators.http import require_GET, require_POST
 
 from .forms import (
@@ -80,6 +82,7 @@ from .models import (
     UserProfile,
 )
 from .templatetags.markdown_extras import markdown as render_markdown
+from .wiki_guides import GUIDE_DESCRIPTIONS
 from .curseforge import (
     find_release_file_ids,
     get_file_download_url as get_curseforge_file_download_url,
@@ -227,6 +230,7 @@ def validate_uploads(uploads):
     return ""
 
 
+@cache_control(public=True, s_maxage=300, stale_while_revalidate=60)
 def sitemap(request):
     ET.register_namespace("", SITEMAP_NAMESPACE)
     root = ET.Element(f"{{{SITEMAP_NAMESPACE}}}urlset")
@@ -257,6 +261,10 @@ def sitemap(request):
         ("news_detail", [post.pk], post.published_at)
         for post in NewsPost.objects.all()
     )
+    pages.extend(
+        ("wiki_detail", [page.slug], page.updated_at)
+        for page in WikiPage.objects.filter(is_published=True)
+    )
     for url_name, args, updated_at in pages:
         location = reverse(url_name, args=args)
         url_node = ET.SubElement(root, f"{{{SITEMAP_NAMESPACE}}}url")
@@ -264,9 +272,7 @@ def sitemap(request):
         if updated_at:
             ET.SubElement(url_node, f"{{{SITEMAP_NAMESPACE}}}lastmod").text = updated_at.isoformat()
     xml = ET.tostring(root, encoding="utf-8", xml_declaration=True)
-    response = HttpResponse(xml, content_type="application/xml; charset=utf-8")
-    response["Cache-Control"] = "public, max-age=0, s-maxage=300, stale-while-revalidate=60"
-    return response
+    return HttpResponse(xml, content_type="application/xml; charset=utf-8")
 
 
 def robots_txt(request):
@@ -812,10 +818,10 @@ def home(request):
         "featured_releases": featured_releases,
         "releases_available": releases_available,
         "feature_banners": [
-            {"title": "Tier I gemstones", "image": "tracker/wiki/tier-i-gems.png", "description": "Find and purify the first set of gemstones."},
-            {"title": "Gem machines", "image": "tracker/wiki/gem-crystallizer-gui.png", "description": "Use the Crystallizer and Purifier to process gems."},
-            {"title": "Equipment sets", "image": "tracker/wiki/equipment-sets.png", "description": "Build gem armor and tools with their upgrades."},
-            {"title": "Radiant equipment", "image": "tracker/wiki/radiant-equipment.png", "description": "Read about the stronger Radiant set in the wiki."},
+            {"title": "Tier I gemstones", "slug": "tier-1-gemstones", "image": "tracker/wiki/tier-i-gems.png", "description": "Find and purify the first set of gemstones."},
+            {"title": "Gem machines", "slug": "gem-crystallizer", "image": "tracker/wiki/gem-crystallizer-gui.png", "description": "Use the Crystallizer and Purifier to process gems."},
+            {"title": "Equipment sets", "slug": "armor-and-tools", "image": "tracker/wiki/equipment-sets.png", "description": "Build gem armor and tools with their upgrades."},
+            {"title": "Radiant equipment", "slug": "armor-and-tools", "image": "tracker/wiki/radiant-equipment.png", "description": "Read about the stronger Radiant set in the wiki."},
         ],
     })
 
@@ -1843,8 +1849,31 @@ def create_news_post(request):
     return redirect("news")
 
 
+def wiki_navigation():
+    guides = []
+    for page in WikiPage.objects.filter(is_published=True):
+        description = GUIDE_DESCRIPTIONS.get(page.slug)
+        if not description:
+            text = " ".join(strip_tags(render_markdown(page.content)).split())
+            description = Truncator(text).chars(155) or f"Read the {page.title} guide."
+        guides.append({"page": page, "description": description})
+    return guides
+
+
 def wiki(request):
-    return render(request, "tracker/wiki.html", {"pages": WikiPage.objects.filter(is_published=True)})
+    return render(request, "tracker/wiki.html", {"guides": wiki_navigation()})
+
+
+def wiki_detail(request, slug):
+    page = get_object_or_404(WikiPage, slug=slug, is_published=True)
+    guides = wiki_navigation()
+    description = next(guide["description"] for guide in guides if guide["page"].pk == page.pk)
+    return render(request, "tracker/wiki_detail.html", {
+        "page": page,
+        "guides": guides,
+        "description": description,
+        "canonical_url": f"{settings.SITE_URL}{reverse('wiki_detail', args=[page.slug])}",
+    })
 
 
 def report_edit_errors(request, form):
@@ -1913,7 +1942,7 @@ def edit_wiki(request, page_id):
         messages.success(request, "Wiki page updated.")
     else:
         report_edit_errors(request, form)
-    return redirect(reverse("wiki") + f"#{page.slug}")
+    return redirect("wiki_detail", slug=page.slug)
 
 
 def ads_txt(request):
@@ -1925,15 +1954,13 @@ def privacy_policy(request):
     return render(request, "tracker/privacy_policy.html")
 
 
+@cache_control(public=True, s_maxage=300, stale_while_revalidate=60)
 @require_GET
 def api_notifications(request):
     def json_response(data, status=200):
         response = JsonResponse(data, status=status)
-        response["Cache-Control"] = (
-            "public, max-age=0, s-maxage=300, stale-while-revalidate=60"
-            if status == 200
-            else "no-store"
-        )
+        if status != 200:
+            response["Cache-Control"] = "no-store"
         return response
 
     raw_limit = request.GET.get("limit", "50")

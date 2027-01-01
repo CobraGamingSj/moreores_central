@@ -70,10 +70,10 @@ AUTH_PASSWORD_VALIDATORS = [
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=0,
         ssl_require=bool(os.environ.get("DATABASE_URL")),
     )
 }
+DATABASES["default"]["CONN_MAX_AGE"] = 0
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"

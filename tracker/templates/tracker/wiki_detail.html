@@ -1,0 +1,26 @@
+{% extends "tracker/wiki_layout.html" %}
+{% load markdown_extras %}
+{% block title %}{{ page.title }} · MoreOres+ Wiki · MoreOres+ Central{% endblock %}
+{% block meta_description %}{{ description }}{% endblock %}
+{% block canonical_url %}{{ canonical_url }}{% endblock %}
+{% block og_url %}{{ canonical_url }}{% endblock %}
+{% block wiki_content %}
+{% wiki_markdown page.content page.pk as rendered_page %}
+<article class="detail-box wiki-page">
+  <h1>{{ page.title }}</h1>
+  <p class="wiki-summary">{{ description }}</p>
+  {% if user.is_staff %}
+  <details class="staff-editor">
+    <summary>Edit Wiki page</summary>
+    <form class="ticket-form" method="post" action="{% url 'edit_wiki' page.pk %}">{% csrf_token %}
+      <label class="field">Page title<input name="title" maxlength="180" value="{{ page.title }}" required></label>
+      <label class="field">Markdown content<textarea name="content" rows="20" data-markdown-preview="true" required>{{ page.content }}</textarea></label>
+      <button class="btn primary" type="submit">Save Wiki</button>
+    </form>
+  </details>
+  {% endif %}
+  {% if rendered_page.toc %}<nav class="wiki-page-toc" aria-label="Contents for {{ page.title }}"><strong>On this page</strong>{{ rendered_page.toc }}</nav>{% endif %}
+  <div class="markdown-body">{{ rendered_page.content }}</div>
+  {% if page.source_url %}<p class="wiki-source">Source: <a href="{{ page.source_url }}" target="_blank" rel="noopener noreferrer">Original MoreOres+ Wiki page</a></p>{% endif %}
+</article>
+{% endblock %}

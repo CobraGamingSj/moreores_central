@@ -40,3 +40,9 @@ The local server binds only to this computer. In local development, the first ac
 The included runserver command is for local development. Before public use, configure a unique DJANGO_SECRET_KEY, DJANGO_DEBUG=0, DJANGO_ALLOWED_HOSTS, HTTPS, a production WSGI server, and durable database and file storage. The settings file currently uses SQLite and local disk storage; change those settings for a hosted deployment. Follow Django's deployment checklist. Uploaded files are user-provided content; the app restricts extensions and size and serves them as downloads.
 
 The login flow uses Django's password hashing, session, CSRF, and permission systems. Email verification, password reset email, and login throttling need mail and deployment configuration before a public launch.
+
+## Wiki and advertising deployment
+
+Run `python manage.py migrate` against the deployed database after restoring database access. Migration 0019 splits the existing guide into individual published pages and keeps the original as an unpublished copy.
+
+The four 160x600 ad slots are in `tracker/templates/tracker/base.html`. Paste each Adsterra banner snippet into its labeled slot. The rails appear at widths of 1413px and above and are omitted on authentication pages. After CSS changes, run `python manage.py collectstatic --noinput` for the Vercel static files.

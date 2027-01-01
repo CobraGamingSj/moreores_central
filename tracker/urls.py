@@ -52,6 +52,7 @@ urlpatterns = [
     path("markdown-preview/", views.markdown_preview, name="markdown_preview"),
     path("wiki/", views.wiki, name="wiki"),
     path("wiki/<int:page_id>/edit/", views.edit_wiki, name="edit_wiki"),
+    path("wiki/<slug:slug>/", views.wiki_detail, name="wiki_detail"),
     path("ads.txt", views.ads_txt, name="ads_txt"),
     path("favicon.ico", RedirectView.as_view(url="/static/tracker/moreores-gem.png", permanent=True)),
     path("signup/verify/", views.signup_verify_view, name="signup_verify"),

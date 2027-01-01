@@ -4,16 +4,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3962401365591781"
-     crossorigin="anonymous"></script>
   <meta name="google-site-verification" content="PJuJhu6Rmk4o1Yqg87n3Z7YRYpC3GYpc7JFSU5uqV6I" />
   <title>{% block title %}MoreOres+ Central{% endblock %}</title>
   <meta name="application-name" content="MoreOres+ Central">
-  <meta name="description" content="The MoreOres+ community hub for support, issue tracking, feedback, feature suggestions, polls, news, and wiki guides.">
-  <link rel="canonical" href="https://moreores-central.vercel.app{{ request.path }}">
+  <meta name="description" content="{% block meta_description %}The MoreOres+ community hub for support, issue tracking, feedback, feature suggestions, polls, news, and wiki guides.{% endblock %}">
+  <link rel="canonical" href="{% block canonical_url %}https://moreores-central.vercel.app{{ request.path }}{% endblock %}">
   <meta property="og:site_name" content="MoreOres+ Central">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://moreores-central.vercel.app{{ request.path }}">
+  <meta property="og:url" content="{% block og_url %}https://moreores-central.vercel.app{{ request.path }}{% endblock %}">
   <link rel="icon" type="image/png" sizes="512x512" href="{% static 'tracker/moreores-gem.png' %}?v=brand-1">
   <link rel="apple-touch-icon" href="{% static 'tracker/moreores-gem.png' %}?v=brand-1">
   <script type="application/ld+json">
@@ -77,7 +75,7 @@
       document.documentElement.dataset.selectedTheme = "purple";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=effects-67">
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=wiki-ads-1">
   <script src="{% static 'tracker/theme.js' %}?v=effects-62" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
@@ -144,15 +142,11 @@
   </nav>
 </div></header>
 
-<div class="page-shell">
+<div class="page-shell {% block page_shell_class %}{% endblock %}">
   {% block page_ads_left %}
   <aside class="ad-rail ad-rail-left" aria-label="Advertisement">
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="4223954377" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    </div>
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="7451065165" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    </div>
+    <div class="ad-slot"><!-- ADSTERRA_LEFT_TOP: paste the 160x600 banner scripts here. --></div>
+    <div class="ad-slot"><!-- ADSTERRA_LEFT_BOTTOM: paste the 160x600 banner scripts here. --></div>
   </aside>
   {% endblock %}
 
@@ -163,29 +157,11 @@
 
   {% block page_ads_right %}
   <aside class="ad-rail ad-rail-right" aria-label="Advertisement">
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="8764146831" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    </div>
-    <div class="ad-slot">
-      <ins class="adsbygoogle" style="display:block;width:160px;height:600px" data-ad-client="ca-pub-3962401365591781" data-ad-slot="1656133809" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    </div>
+    <div class="ad-slot"><!-- ADSTERRA_RIGHT_TOP: paste the 160x600 banner scripts here. --></div>
+    <div class="ad-slot"><!-- ADSTERRA_RIGHT_BOTTOM: paste the 160x600 banner scripts here. --></div>
   </aside>
   {% endblock %}
 </div>
-<script>
-  (() => {
-    const desktop = window.matchMedia('(min-width: 1413px)');
-    function loadAds() {
-      if (!desktop.matches) return;
-      document.querySelectorAll('.ad-slot ins.adsbygoogle:not([data-ad-initialized])').forEach(slot => {
-        slot.dataset.adInitialized = 'true';
-        (window.adsbygoogle = window.adsbygoogle || []).push({});
-      });
-    }
-    loadAds();
-    desktop.addEventListener('change', loadAds);
-  })();
-</script>
 <footer>
   <div class="wrap">
     <span>MoreOres+ · Central</span>
