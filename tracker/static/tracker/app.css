@@ -233,6 +233,7 @@ ins.adsbygoogle[data-ad-status="unfilled"] {
 .page-shell > main.wrap{width:100%;margin:0;min-width:0}
 .page-shell .ad-rail{position:static;width:160px;display:grid;gap:20px}
 .ad-slot{width:160px;height:600px;min-height:600px;background:transparent;overflow:hidden}
+.ad-slot.ad-slot-300{height:300px;min-height:300px}
 .ad-slot:has(ins[data-ad-status="unfilled"]){display:none}
 @media(max-width:1412px){
   .page-shell{display:block;padding:0}

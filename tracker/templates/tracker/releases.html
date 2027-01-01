@@ -1,6 +1,58 @@
 {% extends "tracker/base.html" %}
 {% load markdown_extras %}
 {% block title %}Releases · MoreOres+ Central{% endblock %}
+{% block page_ads_left_extra %}
+  <div class="ad-slot ad-slot-300">
+    <script>
+      atOptions = {
+        'key': '8ce9a6351eab57fd2d8c03af87b3193c',
+        'format': 'iframe',
+        'height': 300,
+        'width': 160,
+        'params': {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/8ce9a6351eab57fd2d8c03af87b3193c"></script>
+  </div>
+  <div class="ad-slot ad-slot-300">
+    <script>
+      atOptions = {
+        'key': '7a465c34ca0bc2af175c570b3374de8c',
+        'format': 'iframe',
+        'height': 300,
+        'width': 160,
+        'params': {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/7a465c34ca0bc2af175c570b3374de8c"></script>
+  </div>
+{% endblock %}
+{% block page_ads_right_extra %}
+  <div class="ad-slot ad-slot-300">
+    <script>
+      atOptions = {
+        'key': 'f49978770f8b3a685679926e03887894',
+        'format': 'iframe',
+        'height': 300,
+        'width': 160,
+        'params': {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/f49978770f8b3a685679926e03887894"></script>
+  </div>
+  <div class="ad-slot ad-slot-300">
+    <script>
+      atOptions = {
+        'key': 'e9dc10e8d159e26723199b74afb1b330',
+        'format': 'iframe',
+        'height': 300,
+        'width': 160,
+        'params': {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/e9dc10e8d159e26723199b74afb1b330"></script>
+  </div>
+{% endblock %}
 {% block content %}
 <section class="heading"><div><h1>Releases</h1><p>{% if active_platform == 'curseforge' %}Versions from the MoreOres+ Fabric and NeoForge CurseForge projects.{% else %}Versions and changelogs from the official MoreOres+ Modrinth project.{% endif %}</p></div>{% if user.is_staff %}<a class="btn primary" href="{% url 'create_modrinth_release' %}">Create release</a>{% endif %}</section>
 <div class="release-platform-switch">

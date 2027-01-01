@@ -69,6 +69,25 @@ class WikiHubTests(TestCase):
         for slug in ("tier-1-gemstones", "gem-purifier", "gem-crystallizer", "armor-and-tools"):
             self.assertContains(response, reverse("wiki_detail", args=[slug]))
 
+    @patch("tracker.views.get_curseforge_releases", return_value=([], True))
+    @patch("tracker.views.get_releases", return_value=([], True))
+    def test_release_platforms_load_the_four_300px_units(self, _get_releases, _get_curseforge):
+        keys = (
+            "8ce9a6351eab57fd2d8c03af87b3193c",
+            "7a465c34ca0bc2af175c570b3374de8c",
+            "f49978770f8b3a685679926e03887894",
+            "e9dc10e8d159e26723199b74afb1b330",
+        )
+        for platform in ("modrinth", "curseforge"):
+            with self.subTest(platform=platform):
+                response = self.client.get(reverse("releases"), {"platform": platform})
+                self.assertEqual(response.status_code, 200)
+                for key in keys:
+                    self.assertContains(response, key)
+                self.assertEqual(response.content.count(b"'height': 300"), 4)
+                self.assertEqual(response.content.count(b"'height': 600"), 4)
+                self.assertContains(response, "dc7961e4165e380e765cdb2c0ce852a5")
+
     def test_authentication_pages_do_not_load_ads(self):
         for route in ("login", "signup"):
             with self.subTest(route=route):

@@ -84,7 +84,7 @@
       document.documentElement.dataset.selectedTheme = "system";
     }
   </script>
-  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=rails-static-layout-3">
+  <link rel="stylesheet" href="{% static 'tracker/app.css' %}?v=releases-300-ads-1">
   <script src="{% static 'tracker/theme.js' %}?v=effects-62" defer></script>
 </head>
 <body data-markdown-preview-url="{% url 'markdown_preview' %}">
@@ -178,6 +178,7 @@
       </script>
       <script data-cfasync="false" src="https://bauval.org/22/28df5f673cf7b8f832fbb6b8d5703e5b"></script>
     </div>
+    {% block page_ads_left_extra %}{% endblock %}
   </aside>
   {% endblock %}
 
@@ -212,6 +213,7 @@
       </script>
       <script data-cfasync="false" src="https://bauval.org/22/170e1bbc04067a9971abb22d4ebc69ea"></script>
     </div>
+    {% block page_ads_right_extra %}{% endblock %}
   </aside>
   {% endblock %}
 </div>
